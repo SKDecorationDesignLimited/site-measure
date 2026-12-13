@@ -49,7 +49,7 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .mm .row button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}.mm .sw[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:2px}
 .swrow{display:flex;flex-wrap:wrap;gap:10px}.sw.big{width:40px;height:40px;font-size:11px;color:var(--fg);line-height:1}.cust{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);margin:0}.cust input{width:56px;height:36px;padding:0;margin:0;min-height:0}
 .ptabs{display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line);margin-top:4px}
-.ptabs button{flex:1;min-width:0;min-height:52px;padding:4px 2px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--tab);color:var(--mute);font-size:14px;line-height:1.3;white-space:pre-line}
+.ptabs button{flex:1;min-width:0;min-height:52px;padding:4px 2px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--tab);color:var(--mute);font-size:13px;line-height:1.3;white-space:pre-line}
 .ptabs button[aria-selected=true]{background:var(--bg);color:var(--fg);font-weight:700;min-height:58px;margin-bottom:-1px;border-bottom:1px solid var(--bg)}
 .ptab-body{display:flex;flex-direction:column;gap:12px;padding-top:4px}
 .tri3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.tri3>*{min-height:56px;padding:6px 4px;font-size:14px;text-align:center;height:auto}
@@ -98,20 +98,24 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 #nav{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:10px;z-index:1}
 #nav button{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:0;background:#2bb5a3;display:grid;place-items:center;opacity:.92}#nav button svg{width:26px;height:26px}#nav button:disabled{opacity:.28}
 #panel{z-index:2}
-#datebtn{position:absolute;right:8px;top:8px;z-index:1;min-height:0;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+#ovb{position:absolute;right:8px;top:8px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#ovb button{min-height:0;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #info-ov{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.62);display:flex;align-items:flex-start;justify-content:center;padding:10px;box-sizing:border-box}
 #info-ov .card{max-height:100%;overflow:auto;width:100%;max-width:560px;color:var(--fg);display:flex;flex-direction:column;gap:10px}
 #info-list{display:flex;flex-direction:column;gap:10px}.irow{display:flex;gap:12px;align-items:center}.irow>.ico{flex:0 0 52px;display:grid;place-items:center}.irow>.ico button{pointer-events:none;flex:none;width:auto;min-width:46px;font-size:12px;padding:0 6px}.irow>.ico .ic{width:46px}.irow .tx{flex:1;min-width:0;font-size:14px;line-height:1.4;white-space:pre-line}
 #info-list h4{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pgrid button{position:relative;padding:0;overflow:hidden;border:3px solid var(--line);border-radius:10px;min-height:0;background:var(--card)}.pgrid button[aria-pressed=true]{border-color:var(--acc)}.pgrid canvas{width:100%;display:block}.pgrid .chk{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-size:15px}.pgrid button[aria-pressed=true] .chk{background:var(--acc)}.chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .pgrid .no{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:1px 6px;border-radius:8px}
+.fchk{width:32px;height:32px;min-height:0;min-width:0;padding:0;flex:none;border-radius:8px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);font-size:18px}.fchk[aria-pressed=true]{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+.frow2{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.frow2 .fn{flex:1;min-width:0}.frow2.off{opacity:.55}.fdays{width:64px;min-height:36px;text-align:right;flex:none}
+.pbar2{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}.pbar2 i{display:block;height:100%;background:var(--acc)}
+.chipx{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--tab);color:var(--mute)}.chipx.warn{background:#f6e8cf;color:#9a5b00}.chipx.bad{background:#f6dedb;color:#b0352d}.chipx.ok{background:#ddefe4;color:#2a7a4b}
 </style>
 </head><body>
 <main id="app"><p class="sub">Opening your projects…</p></main>
 <div id="editor" hidden>
   <div class="bar top"><button id="back" class="ic" aria-label="Done 完成" title="Done 完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="undo" class="ic" aria-label="Undo 復原" title="Undo 復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 3.5 9 8 13.5M4 9h9.5a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fit" class="ic" aria-label="Fit 全圖" title="Fit 全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg></button><button id="info" class="ic" aria-label="Information 說明" title="Information 說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.3" r="2" fill="#fff"/><path d="M12 11v7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button><span class="sp"></span><button id="send" class="pri">Send</button></div>
   <div id="styles"></div>
-  <div id="stage"><canvas id="cv"></canvas><button id="datebtn" type="button"></button><div id="nav"><button id="prev" type="button" aria-label="Previous photo 前一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="next" type="button" aria-label="Next photo 下一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="panel" hidden></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="ovb"><button id="datebtn" type="button"></button><button id="stepbtn" type="button"></button></div><div id="nav"><button id="prev" type="button" aria-label="Previous photo 前一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="next" type="button" aria-label="Next photo 下一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="panel" hidden></div></div>
   <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
   <div id="info-ov" hidden><div class="card"><div id="hint"></div><div id="info-list"></div><button id="info-close" type="button" class="pri">Close 關閉</button></div></div>
 </div>
@@ -609,7 +613,7 @@ async function flatten(p){
   const cv=el('canvas',{width:img.naturalWidth,height:img.naturalHeight+Math.round(56*u)}),c=cv.getContext('2d');
   c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0);drawMarks(c,p.marks,u);
   c.fillStyle='#111';c.font=`${24*u}px system-ui,sans-serif`;c.textBaseline='middle';
-  c.fillText(`${pr.name}  ·  ${pr.address||''}  ·  ${pdate(p)}${photos.includes(p)?'  ·  Photo '+(photos.indexOf(p)+1):''}  ·  unit: mm`,16*u,img.naturalHeight+28*u,cv.width-32*u);
+  c.fillText(`${pr.name}  ·  ${pr.address||''}  ·  ${pdate(p)}${photos.includes(p)?'  ·  Photo '+(photos.indexOf(p)+1):''}${p.step&&stepShort(p.step)?'  ·  '+stepShort(p.step):''}  ·  unit: mm`,16*u,img.naturalHeight+28*u,cv.width-32*u);
   return cv;
 }
 const toBlob=(cv,q=.9)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('export')),'image/jpeg',q));
@@ -739,7 +743,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=16;
+const APP_VERSION=17;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -899,6 +903,175 @@ async function doRestore(fs){
     toast(bad||errs.length?`Restored with problems: ${bad} photos, ${errs.length} files unreadable 還原完成，${bad} 張相片、${errs.length} 個檔案無法讀取`:'Restore done 還原完成');
   }catch(e){toast('Could not restore: '+(e.message||e))}
 }
+const FLOW_CATS=[{"code":"A","name":"工程保護","order":1},{"code":"B","name":"棚架/鋁架工程","order":2},{"code":"C","name":"煤氣工程","order":3},{"code":"D","name":"拆除工程","order":4},{"code":"E","name":"現場木器","order":5},{"code":"F","name":"電力工程(前)","order":6},{"code":"P","name":"電力工程(後)","order":7},{"code":"G","name":"水務工程(前)","order":8},{"code":"O","name":"水務工程(後)","order":9},{"code":"H","name":"泥水工程(底)","order":10},{"code":"I","name":"泥水工程(面)","order":11},{"code":"J","name":"雲石工程","order":12},{"code":"K","name":"地板工程","order":13},{"code":"L","name":"油漆工程","order":14},{"code":"M","name":"傢俬工程","order":15},{"code":"N","name":"冷氣工程","order":16},{"code":"Q","name":"鋁窗及玻璃工程","order":17},{"code":"R","name":"鐵閘工程","order":18},{"code":"S","name":"浴屏工程","order":19},{"code":"T","name":"假天花工程","order":20},{"code":"U","name":"鎖類工程","order":21},{"code":"V","name":"清潔工程","order":22},{"code":"W","name":"丈量及放線工程","order":23}];
+const FLOW_STEPS=[{"code":"GX01","stage":1,"cat":"A","name":"工程保護","trig":"必做","k":[],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX02","stage":2,"cat":"B","name":"棚架或鋁架工程","trig":"Y","k":["B"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX03","stage":2,"cat":"C","name":"拆除煤氣爐(保存或棄置) [C01]","trig":"Y","k":["C01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX04","stage":2,"cat":"L","name":"油漆工程(剷牆/剷底)","trig":"Y","k":["L01","L02","L03"],"loc":"現場","pred":"","days":3.0,"note":"報價有 L01、L02 或 L03（有剷牆）才做"},{"code":"GX05","stage":2,"cat":"M","name":"傢俬工程(確定設計)","trig":"Y","k":["M"],"loc":"場外","pred":"","days":7.0,"note":"設計確認，不佔現場日"},{"code":"GX06","stage":3,"cat":"D","name":"拆除工程","trig":"Y","k":["D"],"loc":"現場","pred":"GX02","days":4.0,"note":""},{"code":"GX07","stage":4,"cat":"W","name":"丈量及放線工程","trig":"必做","k":[],"loc":"現場","pred":"GX06","days":1.0,"note":""},{"code":"GX08","stage":4,"cat":"Q","name":"鋁窗及玻璃工程(度尺)","trig":"Y","k":["Q"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX09","stage":5,"cat":"E","name":"現場木器","trig":"Y","k":["E"],"loc":"現場","pred":"GX07","days":4.0,"note":""},{"code":"GX10","stage":5,"cat":"Q","name":"鋁窗及玻璃工程(生產)","trig":"Y","k":["Q"],"loc":"場外","pred":"GX08","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX11","stage":6,"cat":"F","name":"電力工程(前)","trig":"Y","k":["F"],"loc":"現場","pred":"GX09","days":7.0,"note":""},{"code":"GX12","stage":6,"cat":"C","name":"更改煤氣錶位 [C03]","trig":"Y","k":["C03"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX13","stage":6,"cat":"N","name":"冷氣工程(訂機)","trig":"Y","k":["N"],"loc":"場外","pred":"","days":14.0,"note":"訂機等貨，不佔現場日"},{"code":"GX14","stage":7,"cat":"G","name":"水務工程(前)","trig":"Y","k":["G"],"loc":"現場","pred":"GX11","days":3.0,"note":""},{"code":"GX15","stage":7,"cat":"Q","name":"鋁窗及玻璃工程(安裝)","trig":"Y","k":["Q"],"loc":"現場","pred":"GX10","days":1.0,"note":""},{"code":"GX16","stage":8,"cat":"H","name":"泥水工程(底)","trig":"Y","k":["H"],"loc":"現場","pred":"GX14","days":5.0,"note":""},{"code":"GX17","stage":8,"cat":"S","name":"浴屏工程(度尺)","trig":"Y","k":["S"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX18","stage":8,"cat":"M","name":"傢俬工程(覆尺)","trig":"Y","k":["M"],"loc":"現場","pred":"GX05","days":1.0,"note":""},{"code":"GX19","stage":8,"cat":"J","name":"雲石工程(J01 窗邊石度尺及訂造)","trig":"Y","k":["J01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX20","stage":9,"cat":"I","name":"泥水工程(面)(廚廁面磚)","trig":"Y","k":["I01","I02"],"loc":"現場","pred":"GX16","days":6.0,"note":"廚房(I01)、浴室/洗手間(I02) 砌磚才做"},{"code":"GX21","stage":9,"cat":"C","name":"安裝煤氣爐 [C02]","trig":"Y","k":["C02"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX22","stage":9,"cat":"M","name":"傢俬工程(生產及運輸)","trig":"Y","k":["M"],"loc":"場外","pred":"GX18","days":21.0,"note":"生產日數，不佔現場日"},{"code":"GX23","stage":9,"cat":"J","name":"雲石工程(J01 窗邊石生產及運輸)","trig":"Y","k":["J01"],"loc":"場外","pred":"GX19","days":7.0,"note":"生產日數，不佔現場日"},{"code":"GX24","stage":10,"cat":"I","name":"泥水工程(面)(廳房面磚)","trig":"Y","k":["I03","I04"],"loc":"現場","pred":"GX20","days":5.0,"note":"大廳(I03)、睡房(I04) 砌磚才做"},{"code":"GX25","stage":10,"cat":"K","name":"地板工程","trig":"Y","k":["K"],"loc":"現場","pred":"GX20","days":3.0,"note":""},{"code":"GX26","stage":10,"cat":"S","name":"浴屏工程(生產及運輸)","trig":"Y","k":["S"],"loc":"場外","pred":"GX17","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX27","stage":10,"cat":"J","name":"雲石工程(J01 窗邊石安裝)","trig":"Y","k":["J01"],"loc":"現場","pred":"GX23","days":1.0,"note":""},{"code":"GX41","stage":10,"cat":"I","name":"泥水工程(面)(I07 貼磚腳線)","trig":"Y","k":["I07"],"loc":"現場","pred":"","days":1.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX28","stage":11,"cat":"L","name":"油漆工程(批灰>省灰>油1層>油2層)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX24","days":12.0,"note":"報價有 L01 或 L02 才做"},{"code":"GX42","stage":11,"cat":"I","name":"泥水工程(面)(I05 掃口)","trig":"Y","k":["I05"],"loc":"現場","pred":"GX24","days":1.0,"note":"新增（按流程圖）；前置為廚廁及廳房面磚（取較遲的廳房面磚）；圖中此格沒有 Y 菱形，暫以報價有 I05 為條件；日數為假設"},{"code":"GX43","stage":11,"cat":"L","name":"油漆工程(L04 木門油漆(翻新))","trig":"Y","k":["L04"],"loc":"現場","pred":"","days":2.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX29","stage":12,"cat":"S","name":"浴屏工程(安裝)","trig":"Y","k":["S"],"loc":"現場","pred":"GX26","days":1.0,"note":""},{"code":"GX30","stage":12,"cat":"M","name":"傢俬工程(安裝)","trig":"Y","k":["M"],"loc":"現場","pred":"GX22","days":3.0,"note":""},{"code":"GX31","stage":12,"cat":"U","name":"鎖類工程","trig":"Y","k":["U"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX40","stage":12,"cat":"O","name":"水務工程(後)(安裝水龍頭、座廁等)","trig":"Y","k":["O"],"loc":"現場","pred":"GX28","days":2.0,"note":"新增：流程圖階段12；日數為假設"},{"code":"GX35","stage":12,"cat":"J","name":"雲石工程(J02 級咀度尺及訂造)","trig":"Y","k":["J02"],"loc":"現場","pred":"","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX32","stage":13,"cat":"P","name":"電力工程(後期)(安裝掣面/BUILD-IN電器)","trig":"Y","k":["P"],"loc":"現場","pred":"GX28","days":2.0,"note":"單價庫電力(後)為 P，原圖寫 O"},{"code":"GX33","stage":13,"cat":"C","name":"安裝嵌入式或座枱式煤氣爐 [C04]","trig":"Y","k":["C04"],"loc":"現場","pred":"","days":1.0,"note":"名稱跟單價庫 C04；流程圖方格文字請同步更新"},{"code":"GX34","stage":13,"cat":"T","name":"假天花工程","trig":"Y","k":["T"],"loc":"現場","pred":"","days":3.0,"note":""},{"code":"GX37","stage":13,"cat":"J","name":"雲石工程(J02 級咀生產及運輸)","trig":"Y","k":["J02"],"loc":"場外","pred":"GX35","days":7.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX36","stage":14,"cat":"L","name":"油漆工程(執灰>補漆>唧膠)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX32","days":2.0,"note":"報價有 L01 或 L02 才做（L04 木門油漆另有工序，是否也要執灰補漆？待確認）"},{"code":"GX38","stage":14,"cat":"J","name":"雲石工程(J02 級咀安裝)","trig":"Y","k":["J02"],"loc":"現場","pred":"GX37","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX39","stage":15,"cat":"V","name":"清潔工程","trig":"Y","k":["V"],"loc":"現場","pred":"GX36","days":1.0,"note":""}];
+const FLOW_NAMES={"I07":"貼磚腳線","I05":"掃口","C04":"安裝嵌入式或座枱式煤氣爐","J02":"級咀訂造及安裝","I04":"砌磚睡房（鋪貼面磚）","C03":"更改煤氣錶位","L04":"木門油漆(翻新)","J01":"窗邊石訂造及安裝","L02":"全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","L03":"全剷(局部地方剷至石屎面)","I03":"砌磚大廳（鋪貼面磚）","I02":"砌磚浴室/洗手間（鋪貼面磚）","I01":"砌磚廚房（鋪貼面磚）","L01":"剷底、牆身天花批灰及油漆（三批兩油）","C01":"拆除煤氣爐","C02":"安裝煤氣爐"};
+/* ---------- 施工流程 ---------- */
+const FLOW_VER='1.0.7';
+const pad2=n=>String(n).padStart(2,'0');
+const fq=n=>String(Math.round(n*10)/10);
+const dShort=iso=>iso?iso.slice(5).replace('-','/'):'';
+const stepOf=code=>FLOW_STEPS.find(s=>s.code===code);
+function ensureFlow(p){if(!p.flow)p.flow={};const f=p.flow;f.start=f.start||'';f.keys=f.keys||[];f.ov=f.ov||{};f.done=f.done||{};return f}
+function addWorkdays(startISO,n){if(!startISO)return '';const d=new Date(startISO+'T00:00:00');let k=Math.max(0,Math.ceil(n)-1);while(d.getDay()===0)d.setDate(d.getDate()+1);while(k>0){d.setDate(d.getDate()+1);if(d.getDay()!==0)k--}return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function flowCalc(p){
+  const f=ensureFlow(p),keys=new Set(f.keys),ov=f.ov;
+  const rows=FLOW_STEPS.map(s=>{const o=ov[s.code]||{};const auto=s.trig==='必做'||s.k.some(k=>keys.has(k));
+    const on=o.on!=null?!!o.on:auto,days=o.days!=null&&o.days!==''?Number(o.days):Number(s.days);
+    return {...s,auto,on,days,ovOn:o.on!=null,ovDays:o.days!=null&&o.days!==''}});
+  const byCode=new Map(rows.map(r=>[r.code,r])),N=rows.reduce((m,r)=>Math.max(m,r.stage),0),stages=[];let prevEnd=0;
+  for(let k=1;k<=N;k++){
+    const rs=rows.filter(r=>r.stage===k),act=rs.filter(r=>r.on);let pf=0;
+    act.forEach(r=>{const q=r.pred&&byCode.get(r.pred);if(q&&q.on&&q.fin!=null)pf=Math.max(pf,q.fin)});
+    const start=Math.max(prevEnd,pf),days=act.filter(r=>r.loc!=='場外').reduce((m,r)=>Math.max(m,r.days),0),end=start+days;
+    rs.forEach(r=>{r.start=start;r.fin=start+(r.on?r.days:0)});
+    stages.push({n:k,steps:rs,act,on:act.length>0,start,days,end,wait:start-prevEnd});prevEnd=end;
+  }
+  return {rows,stages,total:prevEnd,onStages:stages.filter(s=>s.on)};
+}
+function rangeText(s,st){if(!(s.days>0))return '';const a=s.start+1,b=s.end;let t=a===b?`第 ${a} 日`:`第 ${a}–${b} 日`;if(st)t+=`（${dShort(addWorkdays(st,a))}${a===b?'':' – '+dShort(addWorkdays(st,b))}）`;return t}
+const stepShort=code=>{const s=stepOf(code);return s?s.name:''};
+let flowEdit=false;
+function flowNodes(p){
+  const f=ensureFlow(p),c=flowCalc(p),st=f.start;
+  const act=c.rows.filter(r=>r.on),doneN=act.filter(r=>f.done[r.code]).length,pct=act.length?Math.round(doneN/act.length*100):0;
+  const save=()=>{saveProject(p)};
+  const redraw=()=>showProject(p);
+  const startIn=el('input',{type:'date',id:'f-start',value:st,onchange:()=>{f.start=startIn.value;save();redraw()}});
+  const head=el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px'},
+    el('label',{},'開工日期 Start date（星期一至六計算工作日）',startIn),
+    el('div',{style:'display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap'},
+      el('div',{},el('div',{className:'sub',textContent:'預計總工期 Total'}),el('b',{style:'font-size:24px',textContent:`${fq(c.total)} 日`})),
+      st&&c.total>0?el('div',{},el('div',{className:'sub',textContent:'預計完工 Finish'}),el('b',{style:'font-size:18px',textContent:addWorkdays(st,c.total)})):el('span')),
+    el('div',{},el('div',{className:'sub',textContent:`進度 Progress：${doneN} / ${act.length} 工序 · ${pct}%`}),el('div',{className:'pbar2'},el('i',{style:`width:${pct}%`}))),
+    el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'選擇工程 Works',onclick:()=>selectWorks(p)}),el('button',{type:'button',textContent:flowEdit?'完成編輯 Done':'編輯工序 Edit',onclick:()=>{flowEdit=!flowEdit;redraw()}})),
+    el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 內部版 Internal',onclick:()=>flowPdf(p,true)}),el('button',{type:'button',textContent:'PDF 客人版 Client',onclick:()=>flowPdf(p,false)})),
+    el('p',{className:'sub',style:'margin:0',textContent:f.keys.length?`已選 ${f.keys.length} 項工程；「必做」工序（工程保護、丈量及放線）自動包括。`:'還未選擇工程。按「選擇工程」勾選本項目有的工程，系統會自動排出階段及工期。'}));
+  const today_=today(),out=[head];
+  for(const s of c.stages){
+    if(!s.on&&!flowEdit)continue;
+    const list=flowEdit?s.steps:s.act,dn=s.act.filter(r=>f.done[r.code]).length;
+    const overdue=s.on&&st&&s.days>0&&dn<s.act.length&&today_>addWorkdays(st,s.end);
+    const tags=[el('span',{className:'chipx',textContent:'階段 '+s.n}),
+      el('b',{textContent:s.on?(s.days>0?`現場 ${fq(s.days)} 日`:'只有場外工序'):'本項目不需要'}),
+      ...(s.on&&rangeText(s,st)?[el('span',{className:'sub',textContent:rangeText(s,st)})]:[]),
+      ...(s.on&&s.wait>0?[el('span',{className:'chipx warn',textContent:`等候 ${fq(s.wait)} 日`})]:[]),
+      ...(s.on?[el('span',{className:'chipx '+(dn===s.act.length?'ok':''),textContent:`${dn}/${s.act.length}`})]:[]),
+      ...(overdue?[el('span',{className:'chipx bad',textContent:'已過預計日期'})]:[])];
+    const rowsEl=list.map(r=>{
+      const n=photos.filter(x=>x.step===r.code).length;
+      const info=el('div',{className:'fn'},el('div',{textContent:r.name,style:'font-weight:600'}),
+        el('div',{className:'sub',textContent:[r.loc||'現場',r.pred&&c.rows.find(x=>x.code===r.pred&&x.on)?'前置：'+c.rows.find(x=>x.code===r.pred).name:'',n?'📷 '+n:''].filter(Boolean).join(' · ')}));
+      const days=el('input',{type:'number',className:'fdays',min:0,step:'any',inputmode:'decimal',value:r.days,'aria-label':'日數',onchange:()=>{const o=(f.ov[r.code]=f.ov[r.code]||{}),s0=stepOf(r.code);o.days=days.value;if(Number(days.value)===Number(s0.days)||days.value==='')delete o.days;if(!Object.keys(o).length)delete f.ov[r.code];save();redraw()}});
+      if(flowEdit){
+        const on=el('button',{type:'button',className:'fchk','aria-pressed':r.on,textContent:r.on?'✓':'',onclick:()=>{const o=(f.ov[r.code]=f.ov[r.code]||{}),nv=!r.on;o.on=nv;if(nv===r.auto)delete o.on;if(!Object.keys(o).length)delete f.ov[r.code];save();redraw()}});
+        return el('div',{className:'frow2'+(r.on?'':' off')},on,info,days,el('span',{className:'sub',textContent:'日'}));
+      }
+      const d=f.done[r.code];
+      const chk=el('button',{type:'button',className:'fchk','aria-pressed':!!d,textContent:d?'✓':'','aria-label':'完成 Done',onclick:()=>{if(f.done[r.code])delete f.done[r.code];else f.done[r.code]=today();save();redraw()}});
+      return el('div',{className:'frow2'},chk,info,d?el('button',{type:'button',className:'chipx ok',style:'border:0;min-height:0',textContent:dShort(d),onclick:async()=>{const v=await askDate('完成日期 Done date',d);if(v){f.done[r.code]=v;save();redraw()}}}):el('span',{className:'sub',textContent:fq(r.days)+' 日'}));
+    });
+    out.push(el('div',{className:'card'+(s.on?'':' off'),style:s.on?'':'opacity:.6'},el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px'},...tags),...rowsEl));
+  }
+  out.push(el('p',{className:'sub',textContent:`工序表版本 ${FLOW_VER}（來自裝修工作平台）。場外工序（生產、運輸、訂機）不佔現場日，但後續安裝要等它完成。日數為參考值，實際以現場情況為準。`}));
+  return out;
+}
+function selectWorks(p){
+  const f=ensureFlow(p),box=$('#sheet'),keys=new Set(f.keys),btns=[];
+  const rows=[];
+  for(const c of FLOW_CATS){
+    if(c.code==='A'||c.code==='W')continue;
+    const items=Object.keys(FLOW_NAMES).filter(k=>k[0]===c.code).sort();
+    if(FLOW_STEPS.some(s=>s.k.includes(c.code)))rows.push({key:c.code,label:`${c.code}　${c.name}`});
+    else if(items.length){rows.push({head:`${c.code}　${c.name}`});items.forEach(k=>rows.push({key:k,label:`${k}　${FLOW_NAMES[k]}`,sub:true}))}
+  }
+  const list=el('div',{style:'display:flex;flex-direction:column;gap:6px'},...rows.map(r=>{
+    if(r.head)return el('div',{className:'sub',style:'margin-top:6px',textContent:r.head});
+    const b=el('button',{type:'button',style:`text-align:left;${r.sub?'margin-left:14px':''}`,onclick:()=>{keys.has(r.key)?keys.delete(r.key):keys.add(r.key);upd()}});btns.push([b,r]);return b}));
+  const upd=()=>btns.forEach(([b,r])=>{b.setAttribute('aria-pressed',keys.has(r.key));b.textContent=(keys.has(r.key)?'☑ ':'☐ ')+r.label});
+  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto'},
+    el('h3',{textContent:'選擇本項目的工程 Works',style:'margin:0'}),
+    el('p',{className:'sub',style:'margin:0',textContent:'勾選這個項目有做的工程，系統會自動啟用相關工序、階段和工期。工程保護及丈量放線為必做。'}),
+    list,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),el('button',{type:'button',className:'pri',textContent:'OK 確定',onclick:()=>{f.keys=[...keys];saveProject(p);box.hidden=true;showProject(p)}}))));
+  upd();box.hidden=false;
+}
+function pickStep(ph){
+  const p=projects.find(x=>x.id===ph.pid);if(!p)return;
+  const c=flowCalc(p),box=$('#sheet');
+  const choose=code=>{box.hidden=true;if(code)ph.step=code;else delete ph.step;save();updateNav()};
+  const out=[el('button',{type:'button',textContent:'不指定工序 None',onclick:()=>choose(null)})];
+  for(const s of c.stages.filter(x=>x.on)){
+    out.push(el('div',{className:'sub',style:'margin-top:6px',textContent:`階段 ${s.n}`}));
+    for(const r of s.act){const b=el('button',{type:'button',style:'text-align:left',textContent:(ph.step===r.code?'● ':'')+r.name,onclick:()=>choose(r.code)});b.setAttribute('aria-pressed',ph.step===r.code);out.push(b)}
+  }
+  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px;max-height:88vh;overflow:auto'},el('h3',{textContent:'這張相屬於哪個工序？',style:'margin:0'}),...out,el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true})));
+  box.hidden=false;
+}
+async function flowPdf(p,internal){
+  const c=flowCalc(p),f=ensureFlow(p),st=f.start;
+  if(!c.onStages.length)return toast('未有啟用的工序 No steps yet');
+  if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
+  toast('Making PDF… 製作 PDF 中');
+  try{
+    const W=1587,H=2245,M=110,F='system-ui,"PingFang HK","Noto Sans CJK TC",sans-serif',pages=[];
+    let cv,x,y;
+    const page=()=>{cv=el('canvas',{width:W,height:H});x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';y=M;pages.push(cv)};
+    const wrap=(t,w,font)=>{x.font=font;const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out.length?out:['']};
+    const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+    page();
+    x.fillStyle='#000';x.textAlign='left';x.font=`700 56px ${F}`;x.fillText(internal?'施工流程（內部）':'施工流程表',M,y+56);y+=80;
+    x.font=`700 40px ${F}`;x.fillText(p.name||'',M,y+40);y+=58;
+    x.font=`32px ${F}`;x.fillStyle='#333';x.fillText([p.address,p.client].filter(Boolean).join('  ·  ')||'',M,y+32);y+=50;
+    x.fillStyle='#000';x.fillRect(M,y,W-2*M,5);y+=22;
+    const endTxt=st&&c.total>0?`　預計完工 ${addWorkdays(st,c.total)}`:'';
+    x.font=`700 38px ${F}`;x.fillText(`預計總工期：${fq(c.total)} 個工作日${endTxt}`,M,y+38);y+=52;
+    if(st){x.font=`30px ${F}`;x.fillStyle='#444';x.fillText(`開工日期：${st}`,M,y+30);y+=44}
+    y+=14;
+    const leftW=300,rx=M+leftW+30,rw=W-M-rx,cw=(rw-20)/2,gapY=14;
+    for(const s of c.onStages){
+      // cards layout
+      const cards=s.act.map(r=>{
+        const lines=wrap(r.name,cw-32,`600 30px ${F}`);
+        const sub=internal?`${r.loc==='場外'?'場外':'現場'} ${fq(r.days)} 日${r.pred&&c.rows.find(q=>q.code===r.pred&&q.on)?'　前置：'+c.rows.find(q=>q.code===r.pred).name:''}${f.done[r.code]?'　✓ '+dShort(f.done[r.code]):''}`:(r.loc==='場外'&&r.days>0?'製作／運輸期':'');
+        const sl=sub?wrap(sub,cw-32,`26px ${F}`):[];
+        return {lines,sl,h:lines.length*40+sl.length*34+22,done:internal&&f.done[r.code]};
+      });
+      const rowsH=[];for(let i=0;i<cards.length;i+=2)rowsH.push(Math.max(cards[i].h,cards[i+1]?cards[i+1].h:0));
+      const rightH=rowsH.reduce((a,b)=>a+b+gapY,0);
+      const leftLines=[`工程階段 ${s.n}`,s.days>0?`現場 ${fq(s.days)} 日`:'場外進行'];
+      const rg=rangeText(s,st);const rgl=rg?wrap(rg,leftW-28,`26px ${F}`):[];
+      const leftH=40+leftLines.length*44+rgl.length*34+(internal&&s.wait>0?40:0)+30;
+      const bh=Math.max(rightH,leftH)+22;
+      if(y+bh>H-M-60&&y>M+200)page();
+      x.save();x.strokeStyle='#c33';x.lineWidth=3;x.setLineDash([14,9]);x.beginPath();x.moveTo(rx,y);x.lineTo(W-M,y);x.stroke();x.restore();
+      x.strokeStyle='#1F5C63';x.lineWidth=4;rr(M,y+12,leftW,leftH,22);x.stroke();
+      x.fillStyle='#1F5C63';x.textAlign='center';x.font=`700 34px ${F}`;x.fillText(leftLines[0],M+leftW/2,y+12+56);
+      x.font=`600 30px ${F}`;x.fillText(leftLines[1],M+leftW/2,y+12+100);
+      x.font=`26px ${F}`;x.fillStyle='#444';rgl.forEach((t,i)=>x.fillText(t,M+leftW/2,y+12+138+i*34));
+      if(internal&&s.wait>0){x.fillStyle='#B0352D';x.fillText(`等候 ${fq(s.wait)} 日`,M+leftW/2,y+12+138+rgl.length*34+34)}
+      let cy=y+14;
+      for(let i=0;i<cards.length;i+=2){
+        for(let k=0;k<2&&i+k<cards.length;k++){
+          const cd=cards[i+k],cx=rx+k*(cw+20);
+          x.strokeStyle=cd.done?'#2a7a4b':'#888';x.lineWidth=2;rr(cx,cy,cw,rowsH[i/2],8);x.stroke();
+          x.textAlign='left';x.fillStyle='#111';x.font=`600 30px ${F}`;cd.lines.forEach((t,j)=>x.fillText(t,cx+16,cy+40+j*40));
+          x.fillStyle='#555';x.font=`26px ${F}`;cd.sl.forEach((t,j)=>x.fillText(t,cx+16,cy+36+cd.lines.length*40+j*34));
+        }
+        cy+=rowsH[i/2]+gapY;
+      }
+      y+=bh+18;
+    }
+    if(y+120>H-M)page();
+    x.fillStyle='#555';x.textAlign='left';
+    const note=internal?'日數為內部參考值，可在 App 內逐項調整；場外工序（生產、運輸、訂機）不佔現場日，但安裝要等其完成。':'以上工期按工作日估計（星期一至六），實際日程會因現場情況、天氣及客戶決定而調整，以實際情況為準。';
+    wrap(note,W-2*M,`26px ${F}`).forEach((t,i)=>{x.font=`26px ${F}`;x.fillText(t,M,y+30+i*34)});
+    pages.forEach((q,i)=>{const g=q.getContext('2d');g.font=`26px ${F}`;g.fillStyle='#666';g.textAlign='center';g.fillText(`${p.name||''}  ·  ${i+1} / ${pages.length}`,W/2,H-50)});
+    let pdf;
+    for(const q of pages){if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p',hotfixes:['px_scaling']});else pdf.addPage([W,H],'p');pdf.addImage(q.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
+    await deliver(pdf.output('blob'),`${safeName(p.name||'project')} ${internal?'flow internal':'flow client'} ${today()}.pdf`);
+  }catch(e){toast('Could not make the PDF: '+(e.message||e))}
+}
+
 /* ---------- materials ---------- */
 const DEFAULT_LOCS=['客廳','飯廳','廚房','主人房','睡房1','睡房2','睡房3','工人房','浴室1','浴室2','洗手間','露台','玄關','走廊','儲物室'];
 const ELEC=[
@@ -1194,7 +1367,7 @@ function photoTab(p){
   const grid=el('div',{className:'grid'});
   for(const [n,ph] of photos.entries()){
     const cv=el('canvas',{width:300,height:400});
-    grid.append(el('button',{onclick:()=>openEditor(ph),ariaLabel:'Photo '+(n+1)},cv,el('span',{textContent:`Photo ${n+1} · ${ph.marks.length} marks`}),el('span',{textContent:'📅 '+pdate(ph),style:'padding-top:0'})));
+    grid.append(el('button',{onclick:()=>openEditor(ph),ariaLabel:'Photo '+(n+1)},cv,el('span',{textContent:`Photo ${n+1} · ${ph.marks.length} marks`}),el('span',{textContent:'📅 '+pdate(ph),style:'padding-top:0'}),...(ph.step&&stepShort(ph.step)?[el('span',{textContent:'🔧 '+stepShort(ph.step),style:'padding-top:0'})]:[])));
     photoImg(ph).then(img=>{const u=unit(img);cv.width=img.naturalWidth/4;cv.height=img.naturalHeight/4;const c=cv.getContext('2d');c.scale(.25,.25);c.drawImage(img,0,0);drawMarks(c,ph.marks,u)}).catch(()=>{const c=cv.getContext('2d');c.fillStyle='#8a9490';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#fff';c.font='26px sans-serif';c.textAlign='center';c.fillText('⚠ 無法讀取',cv.width/2,cv.height/2)});
   }
   const report=el('button',{textContent:'Send folder as PDF',disabled:!photos.length,onclick:()=>sendReport(p,report)});
@@ -1207,10 +1380,11 @@ function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
   const edit=el('button',{className:'iconbtn',ariaLabel:'Edit details 修改專案資料',title:'Edit details 修改專案資料',onclick:()=>editProject(p)});
   edit.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>';
-  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','相片紀錄\nPhotos'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial']].map(([k,t])=>{
+  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','相片紀錄\nPhotos'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial'],['flow','施工流程\nFlow']].map(([k,t])=>{
     const b=el('button',{type:'button',textContent:t,role:'tab',onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}));
   let body;
   if(projTab==='rec')body=matRecordNodes(p);
+  else if(projTab==='flow')body=flowNodes(p);
   else if(projTab==='mat'){const host=el('div',{className:'mm inline'});manageMaterials(p,host);body=[host]}
   else body=photoTab(p);
   $('#app').replaceChildren(
@@ -1259,7 +1433,7 @@ async function progressPages(p,list){
       for(let k=0;k<cols&&i+k<arr.length;k++){
         const ph=arr[i+k],x=M+k*(cw+gap);
         try{const f=await flatten(ph),r=Math.min(cw/f.width,chh/f.height),w=f.width*r,h=f.height*r;c.fillStyle='#eee';c.fillRect(x,y,cw,chh);c.drawImage(f,x+(cw-w)/2,y+(chh-h)/2,w,h)}catch(e){c.fillStyle='#ccc';c.fillRect(x,y,cw,chh)}
-        c.fillStyle='#000';c.font=`30px ${F}`;c.textAlign='left';c.fillText(`Photo ${photos.indexOf(ph)+1}${ph.marks.length?' · '+ph.marks.length+' marks':''}`,x,y+chh+34);
+        c.fillStyle='#000';c.font=`30px ${F}`;c.textAlign='left';c.fillText(`Photo ${photos.indexOf(ph)+1}${ph.marks.length?' · '+ph.marks.length+' marks':''}${ph.step&&stepShort(ph.step)?' · '+stepShort(ph.step).slice(0,10):''}`,x,y+chh+34);
       }
       y+=chh+60;
     }
@@ -1287,12 +1461,13 @@ function selectPdf(p){
   const box=$('#sheet'),chosen=new Set(),list=[...photos];let index=true;
   const info=el('p',{className:'sub',style:'margin:0'}),go=el('button',{type:'button',className:'pri',textContent:'Send PDF 傳送'});
   const idxBtn=el('button',{type:'button',onclick:()=>{index=!index;upd()}});
-  const btns=[],dateBtns=[];
+  const btns=[],dateBtns=[],stepBtns=[];
   const dates=[...new Set(list.map(pdate))].sort();
   const upd=()=>{
     info.textContent=`Selected 已選 ${chosen.size} / ${list.length}`;go.disabled=!chosen.size;
     btns.forEach((b,i)=>{b.setAttribute('aria-pressed',chosen.has(list[i]));b.querySelector('.chk').textContent=chosen.has(list[i])?'✓':''});
     dateBtns.forEach(([b,d])=>{const g=list.filter(x=>pdate(x)===d);b.setAttribute('aria-pressed',g.every(x=>chosen.has(x)))});
+    stepBtns.forEach(([b,c])=>{const g=list.filter(x=>x.step===c);b.setAttribute('aria-pressed',g.every(x=>chosen.has(x)))});
     idxBtn.textContent=(index?'☑ ':'☐ ')+'Add progress index page 加入工程進度目錄頁';
   };
   const grid=el('div',{className:'pgrid'});
@@ -1302,6 +1477,8 @@ function selectPdf(p){
     photoImg(ph).then(img=>{const k=.15,u=unit(img);c.width=Math.max(1,img.naturalWidth*k);c.height=Math.max(1,img.naturalHeight*k);const x=c.getContext('2d');x.scale(k,k);x.drawImage(img,0,0);drawMarks(x,ph.marks,u)}).catch(()=>{});
   });
   const chips=el('div',{className:'chips'},...dates.map(d=>{const g=list.filter(x=>pdate(x)===d),b=el('button',{type:'button',textContent:`${d.slice(5)} (${g.length})`,onclick:()=>{const all=g.every(x=>chosen.has(x));g.forEach(x=>all?chosen.delete(x):chosen.add(x));upd()}});dateBtns.push([b,d]);return b}));
+  const stepCodes=[...new Set(list.map(x=>x.step).filter(c=>c&&stepShort(c)))];
+  const stepChips=stepCodes.length?el('div',{className:'chips'},...stepCodes.map(c=>{const g=list.filter(x=>x.step===c),b=el('button',{type:'button',textContent:`🔧 ${stepShort(c)} (${g.length})`,onclick:()=>{const all=g.every(x=>chosen.has(x));g.forEach(x=>all?chosen.delete(x):chosen.add(x));upd()}});stepBtns.push([b,c]);return b})):el('span');
   go.onclick=()=>{
     const out=list.map((x,i)=>[x,i]).filter(([x])=>chosen.has(x)).sort((a,b)=>pdate(a[0]).localeCompare(pdate(b[0]))||a[1]-b[1]).map(x=>x[0]);
     const ds=[...new Set(out.map(pdate))].sort(),tag=ds.length>1?`${ds[0]} to ${ds[ds.length-1]}`:ds[0];
@@ -1310,7 +1487,7 @@ function selectPdf(p){
   box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto'},
     el('h3',{textContent:'Send selected photos 傳送所選相片',style:'margin:0'}),
     el('p',{className:'sub',style:'margin:0',textContent:'Tap a date to pick all photos of that day, or tap single photos. 點日期可選取當日全部相片，也可逐張點選。'}),
-    chips,
+    chips,stepChips,
     el('div',{className:'row'},el('button',{type:'button',textContent:'Select all 全選',onclick:()=>{list.forEach(x=>chosen.add(x));upd()}}),el('button',{type:'button',textContent:'Clear 清除',onclick:()=>{chosen.clear();upd()}})),
     grid,idxBtn,info,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),go)));
   upd();box.hidden=false;
@@ -1514,7 +1691,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const q=point(e),k=Math.max(.
 
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#fit').onclick=fit;
-function updateNav(){const i=photos.indexOf(ph);$('#datebtn').textContent='📅 '+pdate(ph);$('#prev').disabled=i<=0;$('#next').disabled=i>=photos.length-1;$('#prev').title=i>0?`Photo ${i}`:'';$('#next').title=i<photos.length-1?`Photo ${i+2}`:''}
+function updateNav(){const i=photos.indexOf(ph);$('#datebtn').textContent='📅 '+pdate(ph);$('#stepbtn').textContent='🔧 '+(ph.step&&stepShort(ph.step)?stepShort(ph.step):'工序 Step');$('#prev').disabled=i<=0;$('#next').disabled=i>=photos.length-1;$('#prev').title=i>0?`Photo ${i}`:'';$('#next').title=i<photos.length-1?`Photo ${i+2}`:''}
 let switching=false;
 async function gotoPhoto(d){
   if(switching)return;const i=photos.indexOf(ph)+d;if(i<0||i>=photos.length)return;
@@ -1522,6 +1699,7 @@ async function gotoPhoto(d){
   try{commitText();save();await saveChain;await openEditor(photos[i])}finally{switching=false}
 }
 $('#datebtn').onclick=async()=>{const o=ph,d=await askDate('Photo date 相片日期',pdate(o));if(d&&d!==o.date){o.date=d;save();if(ph===o)updateNav()}};
+$('#stepbtn').onclick=()=>pickStep(ph);
 $('#prev').onclick=()=>gotoPhoto(-1);$('#next').onclick=()=>gotoPhoto(1);
 function openInfo(){
   const list=$('#info-list'),ov=$('#info-ov');
@@ -1537,6 +1715,7 @@ function openInfo(){
     row(ico('fit'),'Fit 全圖\n把整張相片縮放到全螢幕'),
     row(ico('info'),'Information 說明\n顯示這個說明頁面'),
     row(el('button',{type:'button',className:'ic',textContent:'📅',style:'background:rgba(0,0,0,.55);border-radius:17px;width:auto;height:34px;font-size:14px'}),'Date 日期\n右上角：更改這張相片的日期'),
+    row(el('button',{type:'button',className:'ic',textContent:'🔧',style:'background:rgba(0,0,0,.55);border-radius:17px;width:auto;height:34px;font-size:14px'}),'Step 工序\n右上角：把這張相片連結到施工流程的某個工序'),
     row(ico('send'),'Send\n把這張相片連同標記傳送出去 (JPG)'),
     row(dots,'顏色及線粗\n選擇箭嘴顏色及線的粗幼'),
     el('h4',{textContent:'Bottom bar 下方按鍵'}),
