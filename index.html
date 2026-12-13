@@ -82,22 +82,35 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 #styles .wd i{display:block;width:100%;background:#fff;border-radius:3px}
 #styles button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
 #styles .gap{width:12px}
-#hint{pointer-events:none;color:#cfd8d5;font-size:12px;line-height:1.35;text-align:center;padding:4px 8px;white-space:pre-line;min-height:5.4em}
+#hint{pointer-events:none;background:#111;color:#fff;border-radius:8px;padding:8px;font-size:13px;line-height:1.45;text-align:center;white-space:pre-line}
 #panel{position:absolute;left:8px;right:8px;bottom:8px;max-height:62%;overflow:auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 #panel .row>*{flex:1 1 110px}#panel input{margin-top:0}#panel .chips{margin:0}.chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 #sheet,#preview{position:fixed;inset:0;background:#0009;z-index:8;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 16px 16px}
 #sheet>form,#preview>div{width:100%;max-width:420px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{min-height:36px;padding:0 10px;font-size:14px}
 #toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 56px);background:var(--fg);color:var(--bg);border-radius:8px;padding:10px 14px;z-index:9;text-align:center}
+
+.bar.top{align-items:center}.bar .ic{flex:0 0 auto;width:46px;height:46px;min-height:0;padding:0;border-radius:12px;display:grid;place-items:center;border:0;color:var(--fg)}
+.ic svg{width:28px;height:28px}
+#back{background:#2e9e4f}#undo{background:#2f6fe0}#fit{background:var(--card);border:1px solid var(--line)!important}#info{background:#f39c12;border-radius:50%!important}
+.bar .sp{flex:1}#editor .bar #send{flex:0 0 auto;min-width:84px;padding:0 18px;font-size:15px}
+#nav{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:10px;z-index:1}
+#nav button{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:0;background:#2bb5a3;display:grid;place-items:center;opacity:.92}#nav button svg{width:26px;height:26px}#nav button:disabled{opacity:.28}
+#panel{z-index:2}
+#info-ov{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.62);display:flex;align-items:flex-start;justify-content:center;padding:10px;box-sizing:border-box}
+#info-ov .card{max-height:100%;overflow:auto;width:100%;max-width:560px;color:var(--fg);display:flex;flex-direction:column;gap:10px}
+#info-list{display:flex;flex-direction:column;gap:10px}.irow{display:flex;gap:12px;align-items:center}.irow>.ico{flex:0 0 52px;display:grid;place-items:center}.irow>.ico button{pointer-events:none;flex:none;width:auto;min-width:46px;font-size:12px;padding:0 6px}.irow>.ico .ic{width:46px}.irow .tx{flex:1;min-width:0;font-size:14px;line-height:1.4;white-space:pre-line}
+#info-list h4{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pgrid button{position:relative;padding:0;overflow:hidden;border:3px solid var(--line);border-radius:10px;min-height:0;background:var(--card)}.pgrid button[aria-pressed=true]{border-color:var(--acc)}.pgrid canvas{width:100%;display:block}.pgrid .chk{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-size:15px}.pgrid button[aria-pressed=true] .chk{background:var(--acc)}.pgrid .no{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:1px 6px;border-radius:8px}
 </style>
 </head><body>
 <main id="app"><p class="sub">Opening your projects…</p></main>
 <div id="editor" hidden>
-  <div class="bar"><button id="back">‹ Done 完成</button><button id="undo">Undo 復原</button><button id="fit">Fit 全圖</button><button id="send" class="pri">Send</button></div>
-  <div id="hint"></div>
+  <div class="bar top"><button id="back" class="ic" aria-label="Done 完成" title="Done 完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="undo" class="ic" aria-label="Undo 復原" title="Undo 復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 3.5 9 8 13.5M4 9h9.5a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fit" class="ic" aria-label="Fit 全圖" title="Fit 全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg></button><button id="info" class="ic" aria-label="Information 說明" title="Information 說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.3" r="2" fill="#fff"/><path d="M12 11v7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button><span class="sp"></span><button id="send" class="pri">Send</button></div>
   <div id="styles"></div>
-  <div id="stage"><canvas id="cv"></canvas><div id="panel" hidden></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="nav"><button id="prev" type="button" aria-label="Previous photo 前一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="next" type="button" aria-label="Next photo 下一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="panel" hidden></div></div>
   <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
+  <div id="info-ov" hidden><div class="card"><div id="hint"></div><div id="info-list"></div><button id="info-close" type="button" class="pri">Close 關閉</button></div></div>
 </div>
 <div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
 <script>/** @license
@@ -707,7 +720,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=14;
+const APP_VERSION=15;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -1132,9 +1145,10 @@ function photoTab(p){
     photoImg(ph).then(img=>{const u=unit(img);cv.width=img.naturalWidth/4;cv.height=img.naturalHeight/4;const c=cv.getContext('2d');c.scale(.25,.25);c.drawImage(img,0,0);drawMarks(c,ph.marks,u)}).catch(()=>{const c=cv.getContext('2d');c.fillStyle='#8a9490';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#fff';c.font='26px sans-serif';c.textAlign='center';c.fillText('⚠ 無法讀取',cv.width/2,cv.height/2)});
   }
   const report=el('button',{textContent:'Send folder as PDF',disabled:!photos.length,onclick:()=>sendReport(p,report)});
+  const some=el('button',{textContent:'Send selected photos as PDF 傳送所選相片',disabled:!photos.length,onclick:()=>selectPdf(p)});
   return [el('div',{className:'tri3'},pick('📷 Take photo','pri',true),pick('From library','',false),el('button',{textContent:'🏷 Tags\n標籤管理',style:'white-space:pre-line;line-height:1.3',onclick:()=>manageTags(p)})),
     photos.length?grid:el('p',{className:'sub',textContent:'This folder is empty. Take a photo to start marking lengths.'}),
-    report,el('button',{className:'bad',textContent:'Delete project',onclick:()=>deleteProject(p)})];
+    some,report,el('button',{className:'bad',textContent:'Delete project',onclick:()=>deleteProject(p)})];
 }
 function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
@@ -1173,19 +1187,39 @@ async function deleteProject(p){
   catch(e){return toast('Delete did not finish. Try again.')}
   projects=projects.filter(x=>x.id!==p.id);showHome();
 }
-async function sendReport(p,btn){
+async function sendPdf(p,list,name,btn){
   if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
-  btn.disabled=true;btn.textContent='Making PDF…';
+  if(btn){btn.disabled=true;btn.textContent='Making PDF…'}else toast('Making PDF… 製作 PDF 中');
   try{
     let pdf;
-    for(const ph of photos){
+    for(const ph of list){
       const cv=await flatten(ph),size=[cv.width,cv.height],o=cv.width>cv.height?'l':'p';
       if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:size,orientation:o,hotfixes:['px_scaling']});else pdf.addPage(size,o);
       pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',0,0,cv.width,cv.height);
     }
-    await deliver(pdf.output('blob'),safeName(p.name)+' '+p.date+'.pdf');
+    await deliver(pdf.output('blob'),name);
   }catch(e){toast('Could not make the PDF. Try again.')}
-  btn.disabled=false;btn.textContent='Send folder as PDF';
+  if(btn){btn.disabled=false;btn.textContent='Send folder as PDF'}
+}
+const sendReport=(p,btn)=>sendPdf(p,photos,safeName(p.name)+' '+p.date+'.pdf',btn);
+function selectPdf(p){
+  const box=$('#sheet'),chosen=new Set(),list=[...photos];
+  const info=el('p',{className:'sub',style:'margin:0'}),go=el('button',{type:'button',className:'pri',textContent:'Send PDF 傳送'});
+  const btns=[];
+  const upd=()=>{info.textContent=`Selected 已選 ${chosen.size} / ${list.length}`;go.disabled=!chosen.size;btns.forEach((b,i)=>{b.setAttribute('aria-pressed',chosen.has(list[i]));b.querySelector('.chk').textContent=chosen.has(list[i])?'✓':''})};
+  const grid=el('div',{className:'pgrid'});
+  list.forEach((ph,n)=>{
+    const c=el('canvas',{width:150,height:200}),b=el('button',{type:'button',ariaLabel:'Photo '+(n+1),onclick:()=>{chosen.has(ph)?chosen.delete(ph):chosen.add(ph);upd()}},c,el('span',{className:'chk'}),el('span',{className:'no',textContent:`${n+1} · ${ph.marks.length}`}));
+    btns.push(b);grid.append(b);
+    photoImg(ph).then(img=>{const k=.15,u=unit(img);c.width=Math.max(1,img.naturalWidth*k);c.height=Math.max(1,img.naturalHeight*k);const x=c.getContext('2d');x.scale(k,k);x.drawImage(img,0,0);drawMarks(x,ph.marks,u)}).catch(()=>{});
+  });
+  go.onclick=()=>{box.hidden=true;sendPdf(p,list.filter(x=>chosen.has(x)),`${safeName(p.name)} ${p.date} selected ${chosen.size} photos.pdf`)};
+  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto'},
+    el('h3',{textContent:'Send selected photos 傳送所選相片',style:'margin:0'}),
+    el('p',{className:'sub',style:'margin:0',textContent:'Tap the photos to include. 點選要傳送的相片。'}),
+    el('div',{className:'row'},el('button',{type:'button',textContent:'Select all 全選',onclick:()=>{list.forEach(x=>chosen.add(x));upd()}}),el('button',{type:'button',textContent:'Clear 清除',onclick:()=>{chosen.clear();upd()}})),
+    grid,info,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),go)));
+  upd();box.hidden=false;
 }
 
 /* ---------- editor ---------- */
@@ -1286,7 +1320,7 @@ function renderPanel(){
 async function openEditor(p){
   ph=p;try{img=await photoImg(p)}catch(e){return toast('This photo could not be loaded. Restore it from a backup. 相片無法讀取，請用備份還原。')}
   history=[];sel=null;selSnap=null;moving=null;pointers.clear();gest=null;multi=false;
-  $('#editor').hidden=false;fit();setTool(p.marks.length?'edit':'dim');
+  $('#editor').hidden=false;$('#info-ov').hidden=true;updateNav();fit();setTool(p.marks.length?'edit':'dim');
 }
 function fit(){
   const r=cv.getBoundingClientRect(),d=dpr();cv.width=r.width*d;cv.height=r.height*d;
@@ -1386,8 +1420,45 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const q=point(e),k=Math.max(.
 
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#fit').onclick=fit;
+function updateNav(){const i=photos.indexOf(ph);$('#prev').disabled=i<=0;$('#next').disabled=i>=photos.length-1;$('#prev').title=i>0?`Photo ${i}`:'';$('#next').title=i<photos.length-1?`Photo ${i+2}`:''}
+let switching=false;
+async function gotoPhoto(d){
+  if(switching)return;const i=photos.indexOf(ph)+d;if(i<0||i>=photos.length)return;
+  switching=true;
+  try{commitText();save();await saveChain;await openEditor(photos[i])}finally{switching=false}
+}
+$('#prev').onclick=()=>gotoPhoto(-1);$('#next').onclick=()=>gotoPhoto(1);
+function openInfo(){
+  const list=$('#info-list'),ov=$('#info-ov');
+  const ico=id=>{const o=$('#'+id),c=o.cloneNode(true);c.removeAttribute('id');c.removeAttribute('data-tool');if(o.classList.contains('ic'))c.style.background=getComputedStyle(o).backgroundColor;return c};
+  const tool=t=>{const c=document.querySelector(`[data-tool="${t}"]`).cloneNode(true);c.removeAttribute('data-tool');c.removeAttribute('aria-pressed');return c};
+  const dots=el('span',{style:'display:flex;gap:3px'},...PAL.slice(0,4).map(p=>el('i',{style:`width:11px;height:11px;border-radius:50%;background:${p.c};display:block`})));
+  const row=(node,t)=>el('div',{className:'irow'},el('div',{className:'ico'},node),el('div',{className:'tx',textContent:t}));
+  const navIc=id=>{const c=$('#'+id).cloneNode(true);c.removeAttribute('id');c.style.pointerEvents='none';return c};
+  list.replaceChildren(
+    el('h4',{textContent:'Top bar 上方按鍵'}),
+    row(ico('back'),'Done 完成\n儲存並返回專案'),
+    row(ico('undo'),'Undo 復原\n復原上一個修改'),
+    row(ico('fit'),'Fit 全圖\n把整張相片縮放到全螢幕'),
+    row(ico('info'),'Information 說明\n顯示這個說明頁面'),
+    row(ico('send'),'Send\n把這張相片連同標記傳送出去 (JPG)'),
+    row(dots,'顏色及線粗\n選擇箭嘴顏色及線的粗幼'),
+    el('h4',{textContent:'Bottom bar 下方按鍵'}),
+    row(tool('dim'),'Length 長度\n長按放十字，雙擊確定第一點；再確定第二點，輸入長度後按 FINISH'),
+    row(tool('tag'),'Tag 標籤\n用同樣方法，在相片上加文字標籤（可從清單選擇）'),
+    row(tool('edit'),'Edit 修改\n點選標記，再修改文字、移動位置或刪除'),
+    row(ico('del'),'Delete 刪相\n刪除這張相片及所有標記'),
+    el('h4',{textContent:'Photos 相片'}),
+    row(navIc('prev'),'Previous photo 前一相片\n切換前會自動儲存所有修改'),
+    row(navIc('next'),'Next photo 下一相片\n切換前會自動儲存所有修改'),
+    el('h4',{textContent:'Gestures 手勢'}),
+    el('div',{className:'tx',style:'font-size:14px;line-height:1.5;white-space:pre-line',textContent:'長按：出現放大鏡及十字\n雙擊：確定位置\n雙指張開／合攏：放大／縮小\n三指拖動：移動整個畫面'}));
+  ov.hidden=false;
+}
+$('#info').onclick=openInfo;$('#info-close').onclick=()=>$('#info-ov').hidden=true;
+$('#info-ov').addEventListener('pointerdown',e=>{if(e.target===$('#info-ov'))$('#info-ov').hidden=true});
 $('#undo').onclick=()=>{if(!history.length)return toast('Nothing to undo 沒有可復原的步驟');commitText();ph.marks=JSON.parse(history.pop());sel=null;selSnap=null;moving=null;resetAdd();save();ui()};
-$('#back').onclick=()=>{commitText();$('#editor').hidden=true;showProject(current)};
+$('#back').onclick=()=>{commitText();save();$('#editor').hidden=true;showProject(current)};
 $('#send').onclick=async()=>{try{const n=photos.indexOf(ph)+1;await deliver(await toBlob(await flatten(ph)),safeName(current.name)+' photo '+n+'.jpg')}catch(e){toast('Could not prepare the picture.')}};
 $('#del').onclick=async()=>{
   if(!await confirmBox('Delete this photo and its marks?'))return;
