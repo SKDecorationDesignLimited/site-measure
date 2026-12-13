@@ -743,7 +743,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=17;
+const APP_VERSION=18;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -905,6 +905,7 @@ async function doRestore(fs){
 }
 const FLOW_CATS=[{"code":"A","name":"工程保護","order":1},{"code":"B","name":"棚架/鋁架工程","order":2},{"code":"C","name":"煤氣工程","order":3},{"code":"D","name":"拆除工程","order":4},{"code":"E","name":"現場木器","order":5},{"code":"F","name":"電力工程(前)","order":6},{"code":"P","name":"電力工程(後)","order":7},{"code":"G","name":"水務工程(前)","order":8},{"code":"O","name":"水務工程(後)","order":9},{"code":"H","name":"泥水工程(底)","order":10},{"code":"I","name":"泥水工程(面)","order":11},{"code":"J","name":"雲石工程","order":12},{"code":"K","name":"地板工程","order":13},{"code":"L","name":"油漆工程","order":14},{"code":"M","name":"傢俬工程","order":15},{"code":"N","name":"冷氣工程","order":16},{"code":"Q","name":"鋁窗及玻璃工程","order":17},{"code":"R","name":"鐵閘工程","order":18},{"code":"S","name":"浴屏工程","order":19},{"code":"T","name":"假天花工程","order":20},{"code":"U","name":"鎖類工程","order":21},{"code":"V","name":"清潔工程","order":22},{"code":"W","name":"丈量及放線工程","order":23}];
 const FLOW_STEPS=[{"code":"GX01","stage":1,"cat":"A","name":"工程保護","trig":"必做","k":[],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX02","stage":2,"cat":"B","name":"棚架或鋁架工程","trig":"Y","k":["B"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX03","stage":2,"cat":"C","name":"拆除煤氣爐(保存或棄置) [C01]","trig":"Y","k":["C01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX04","stage":2,"cat":"L","name":"油漆工程(剷牆/剷底)","trig":"Y","k":["L01","L02","L03"],"loc":"現場","pred":"","days":3.0,"note":"報價有 L01、L02 或 L03（有剷牆）才做"},{"code":"GX05","stage":2,"cat":"M","name":"傢俬工程(確定設計)","trig":"Y","k":["M"],"loc":"場外","pred":"","days":7.0,"note":"設計確認，不佔現場日"},{"code":"GX06","stage":3,"cat":"D","name":"拆除工程","trig":"Y","k":["D"],"loc":"現場","pred":"GX02","days":4.0,"note":""},{"code":"GX07","stage":4,"cat":"W","name":"丈量及放線工程","trig":"必做","k":[],"loc":"現場","pred":"GX06","days":1.0,"note":""},{"code":"GX08","stage":4,"cat":"Q","name":"鋁窗及玻璃工程(度尺)","trig":"Y","k":["Q"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX09","stage":5,"cat":"E","name":"現場木器","trig":"Y","k":["E"],"loc":"現場","pred":"GX07","days":4.0,"note":""},{"code":"GX10","stage":5,"cat":"Q","name":"鋁窗及玻璃工程(生產)","trig":"Y","k":["Q"],"loc":"場外","pred":"GX08","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX11","stage":6,"cat":"F","name":"電力工程(前)","trig":"Y","k":["F"],"loc":"現場","pred":"GX09","days":7.0,"note":""},{"code":"GX12","stage":6,"cat":"C","name":"更改煤氣錶位 [C03]","trig":"Y","k":["C03"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX13","stage":6,"cat":"N","name":"冷氣工程(訂機)","trig":"Y","k":["N"],"loc":"場外","pred":"","days":14.0,"note":"訂機等貨，不佔現場日"},{"code":"GX14","stage":7,"cat":"G","name":"水務工程(前)","trig":"Y","k":["G"],"loc":"現場","pred":"GX11","days":3.0,"note":""},{"code":"GX15","stage":7,"cat":"Q","name":"鋁窗及玻璃工程(安裝)","trig":"Y","k":["Q"],"loc":"現場","pred":"GX10","days":1.0,"note":""},{"code":"GX16","stage":8,"cat":"H","name":"泥水工程(底)","trig":"Y","k":["H"],"loc":"現場","pred":"GX14","days":5.0,"note":""},{"code":"GX17","stage":8,"cat":"S","name":"浴屏工程(度尺)","trig":"Y","k":["S"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX18","stage":8,"cat":"M","name":"傢俬工程(覆尺)","trig":"Y","k":["M"],"loc":"現場","pred":"GX05","days":1.0,"note":""},{"code":"GX19","stage":8,"cat":"J","name":"雲石工程(J01 窗邊石度尺及訂造)","trig":"Y","k":["J01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX20","stage":9,"cat":"I","name":"泥水工程(面)(廚廁面磚)","trig":"Y","k":["I01","I02"],"loc":"現場","pred":"GX16","days":6.0,"note":"廚房(I01)、浴室/洗手間(I02) 砌磚才做"},{"code":"GX21","stage":9,"cat":"C","name":"安裝煤氣爐 [C02]","trig":"Y","k":["C02"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX22","stage":9,"cat":"M","name":"傢俬工程(生產及運輸)","trig":"Y","k":["M"],"loc":"場外","pred":"GX18","days":21.0,"note":"生產日數，不佔現場日"},{"code":"GX23","stage":9,"cat":"J","name":"雲石工程(J01 窗邊石生產及運輸)","trig":"Y","k":["J01"],"loc":"場外","pred":"GX19","days":7.0,"note":"生產日數，不佔現場日"},{"code":"GX24","stage":10,"cat":"I","name":"泥水工程(面)(廳房面磚)","trig":"Y","k":["I03","I04"],"loc":"現場","pred":"GX20","days":5.0,"note":"大廳(I03)、睡房(I04) 砌磚才做"},{"code":"GX25","stage":10,"cat":"K","name":"地板工程","trig":"Y","k":["K"],"loc":"現場","pred":"GX20","days":3.0,"note":""},{"code":"GX26","stage":10,"cat":"S","name":"浴屏工程(生產及運輸)","trig":"Y","k":["S"],"loc":"場外","pred":"GX17","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX27","stage":10,"cat":"J","name":"雲石工程(J01 窗邊石安裝)","trig":"Y","k":["J01"],"loc":"現場","pred":"GX23","days":1.0,"note":""},{"code":"GX41","stage":10,"cat":"I","name":"泥水工程(面)(I07 貼磚腳線)","trig":"Y","k":["I07"],"loc":"現場","pred":"","days":1.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX28","stage":11,"cat":"L","name":"油漆工程(批灰>省灰>油1層>油2層)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX24","days":12.0,"note":"報價有 L01 或 L02 才做"},{"code":"GX42","stage":11,"cat":"I","name":"泥水工程(面)(I05 掃口)","trig":"Y","k":["I05"],"loc":"現場","pred":"GX24","days":1.0,"note":"新增（按流程圖）；前置為廚廁及廳房面磚（取較遲的廳房面磚）；圖中此格沒有 Y 菱形，暫以報價有 I05 為條件；日數為假設"},{"code":"GX43","stage":11,"cat":"L","name":"油漆工程(L04 木門油漆(翻新))","trig":"Y","k":["L04"],"loc":"現場","pred":"","days":2.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX29","stage":12,"cat":"S","name":"浴屏工程(安裝)","trig":"Y","k":["S"],"loc":"現場","pred":"GX26","days":1.0,"note":""},{"code":"GX30","stage":12,"cat":"M","name":"傢俬工程(安裝)","trig":"Y","k":["M"],"loc":"現場","pred":"GX22","days":3.0,"note":""},{"code":"GX31","stage":12,"cat":"U","name":"鎖類工程","trig":"Y","k":["U"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX40","stage":12,"cat":"O","name":"水務工程(後)(安裝水龍頭、座廁等)","trig":"Y","k":["O"],"loc":"現場","pred":"GX28","days":2.0,"note":"新增：流程圖階段12；日數為假設"},{"code":"GX35","stage":12,"cat":"J","name":"雲石工程(J02 級咀度尺及訂造)","trig":"Y","k":["J02"],"loc":"現場","pred":"","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX32","stage":13,"cat":"P","name":"電力工程(後期)(安裝掣面/BUILD-IN電器)","trig":"Y","k":["P"],"loc":"現場","pred":"GX28","days":2.0,"note":"單價庫電力(後)為 P，原圖寫 O"},{"code":"GX33","stage":13,"cat":"C","name":"安裝嵌入式或座枱式煤氣爐 [C04]","trig":"Y","k":["C04"],"loc":"現場","pred":"","days":1.0,"note":"名稱跟單價庫 C04；流程圖方格文字請同步更新"},{"code":"GX34","stage":13,"cat":"T","name":"假天花工程","trig":"Y","k":["T"],"loc":"現場","pred":"","days":3.0,"note":""},{"code":"GX37","stage":13,"cat":"J","name":"雲石工程(J02 級咀生產及運輸)","trig":"Y","k":["J02"],"loc":"場外","pred":"GX35","days":7.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX36","stage":14,"cat":"L","name":"油漆工程(執灰>補漆>唧膠)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX32","days":2.0,"note":"報價有 L01 或 L02 才做（L04 木門油漆另有工序，是否也要執灰補漆？待確認）"},{"code":"GX38","stage":14,"cat":"J","name":"雲石工程(J02 級咀安裝)","trig":"Y","k":["J02"],"loc":"現場","pred":"GX37","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX39","stage":15,"cat":"V","name":"清潔工程","trig":"Y","k":["V"],"loc":"現場","pred":"GX36","days":1.0,"note":""}];
+const FLOW_ITEMS=[["A01","入場前公共地方保護(中空板)","項"],["A02","入場前公共地方保護(纖維板)","項"],["A03","圍街板","直呎"],["A04","圍街板連頂封","直呎"],["A05","街板貼設計","項"],["A06","街板貼裱裝","項"],["B01","8呎冷氣棚架","項"],["B02","渠喉棚架(較低位置)","項"],["B03","窄鋁架","項"],["B04","闊鋁架","項"],["C01","拆除煤氣爐","項"],["C02","安裝煤氣爐","項"],["C03","更改煤氣錶位","項"],["C04","安裝嵌入式或座枱式煤氣爐","項"],["D01","拆除舊地磚打深至40mm(連清理)","平方呎"],["D02","拆除牆磚","平方呎"],["D03","廚房全間打拆","個"],["D04","廁所全間打拆","個"],["D05","建築廢料清運","車"],["D06","清拆門頁及門框","套"],["E01","門框板底","套"],["E02","吊板","丁方呎"],["E03","木殼石膏板木器","丁方呎"],["E04","板底平整","直呎"],["E05","木假天花","丁方呎"],["E06","燈糟","丁方呎"],["F01","新造電箱","項"],["F02","配電箱改高(新公屋或居屋建議改高)","項"],["F03","電箱內加菲士(MCB/RCBO)","個"],["F04","加裝「菲士蘇」(13A 接線蘇)","個"],["F05","新增獨立迴路（由電箱拉新線）","個"],["F06","單次上門最低消費","次"],["F07","新造13A單蘇","個"],["F08","新造13A孖蘇","個"],["F09","新造燈位(出線位)","個"],["F10","單位燈位(掣位)","個"],["F11","雙位燈位(掣位)","個"],["F12","三位燈位(掣位)","個"],["F13","四位燈位(掣位)","個"],["F14","冷氣供電掣位(20A曲架) [3/4匹-2.5匹]","個"],["F15","冷氣供電掣位(32A曲架) [3匹或以上]","個"],["F16","冷氣供電掣位(45A曲架) [3匹或以上三相]","個"],["F17","新造20A電磁爐位","個"],["F18","電話線位","個"],["F19","寬頻線位","個"],["P01","安裝抽油煙機","項"],["P02","安裝電磁嵌入式平面爐","項"],["G01","廚房鋅盤冷水來水","組"],["G02","廚房鋅盤熱水來水","組"],["G03","浴室洗手盆冷水來水","組"],["G04","浴室洗手盆熱水來水","組"],["G05","浴室企缸/浴缸冷水來水","組"],["G06","浴室企缸/浴缸熱水來水","組"],["G07","洗衣機來水","組"],["G08","廚房鋅盤去水","組"],["G09","浴室洗手盆去水","組"],["G10","浴室企缸/浴缸去水","組"],["G11","洗衣機去水","組"],["O01","安裝廚房鋅盤水龍頭","組"],["O02","安裝浴室洗手盤水龍頭","組"],["O03","安裝浴室企缸/浴缸水龍頭","組"],["O04","安裝座廁","套"],["O05","安裝洗手盆連龍頭","套"],["H01","地台平整(厚度50mm以下)","平方呎"],["H02","地台平整(硬底)及鋪貼地磚（人工）","平方呎"],["H03","樑底砌磚","條"],["H04","家用浴室防水層","間"],["H05","砌牆(砂磚)","平方呎"],["I01","砌磚廚房（鋪貼面磚）","平方呎"],["I02","砌磚浴室/洗手間（鋪貼面磚）","平方呎"],["I03","砌磚大廳（鋪貼面磚）","平方呎"],["I04","砌磚睡房（鋪貼面磚）","平方呎"],["I05","掃口","工"],["I06","代購掃口粉","工"],["I07","貼磚腳線","工"],["J01","窗邊石訂造及安裝","條"],["J02","級咀訂造及安裝","條"],["K01","石塑板(裝工)","平方呎"],["K02","無縫地板(裝工)","平方呎"],["K03","石塑板代購","平方呎"],["K04","無縫地板代購","平方呎"],["L01","剷底、牆身天花批灰及油漆（三批兩油）","平方呎"],["L02","全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","平方呎"],["L03","全剷(局部地方剷至石屎面)","平方呎"],["L04","木門油漆(翻新)","套"],["M01","訂造衣櫃(趟門、掩門、或下抽屜)","直呎"],["M02","訂造衣櫃加高","直呎"],["M03","訂造地櫃","直呎"],["M04","訂造吊櫃","直呎"],["M05","室內木門連門框","套"],["N01","分體式冷氣機安裝","套"],["N02","窗口式冷氣機安裝","部"],["Q01","鋁窗訂造及安裝","平方呎"],["Q02","套窗訂造及安裝","平方呎"],["R01","訂造鐵閘","項"],["S01","浴室玻璃趟門","套"],["T01","家用廚房/廁所鋁質假天花","平方呎"],["T02","礦棉紙明架假天花","平方呎"],["U01","代購大門電子鎖","項"],["U02","安裝大門電子鎖","項"],["U03","代購大門機械鎖","項"],["U04","安裝大門機械鎖","項"],["V01","完工後深層清潔","工"],["W01","墨線放樣","項"]];
 const FLOW_NAMES={"I07":"貼磚腳線","I05":"掃口","C04":"安裝嵌入式或座枱式煤氣爐","J02":"級咀訂造及安裝","I04":"砌磚睡房（鋪貼面磚）","C03":"更改煤氣錶位","L04":"木門油漆(翻新)","J01":"窗邊石訂造及安裝","L02":"全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","L03":"全剷(局部地方剷至石屎面)","I03":"砌磚大廳（鋪貼面磚）","I02":"砌磚浴室/洗手間（鋪貼面磚）","I01":"砌磚廚房（鋪貼面磚）","L01":"剷底、牆身天花批灰及油漆（三批兩油）","C01":"拆除煤氣爐","C02":"安裝煤氣爐"};
 /* ---------- 施工流程 ---------- */
 const FLOW_VER='1.0.7';
@@ -915,7 +916,7 @@ const stepOf=code=>FLOW_STEPS.find(s=>s.code===code);
 function ensureFlow(p){if(!p.flow)p.flow={};const f=p.flow;f.start=f.start||'';f.keys=f.keys||[];f.ov=f.ov||{};f.done=f.done||{};return f}
 function addWorkdays(startISO,n){if(!startISO)return '';const d=new Date(startISO+'T00:00:00');let k=Math.max(0,Math.ceil(n)-1);while(d.getDay()===0)d.setDate(d.getDate()+1);while(k>0){d.setDate(d.getDate()+1);if(d.getDay()!==0)k--}return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function flowCalc(p){
-  const f=ensureFlow(p),keys=new Set(f.keys),ov=f.ov;
+  const f=ensureFlow(p),keys=new Set(f.keys),ov=f.ov;f.keys.forEach(k=>{if(k.length>1)keys.add(k[0])});
   const rows=FLOW_STEPS.map(s=>{const o=ov[s.code]||{};const auto=s.trig==='必做'||s.k.some(k=>keys.has(k));
     const on=o.on!=null?!!o.on:auto,days=o.days!=null&&o.days!==''?Number(o.days):Number(s.days);
     return {...s,auto,on,days,ovOn:o.on!=null,ovDays:o.days!=null&&o.days!==''}});
@@ -946,7 +947,7 @@ function flowNodes(p){
     el('div',{},el('div',{className:'sub',textContent:`進度 Progress：${doneN} / ${act.length} 工序 · ${pct}%`}),el('div',{className:'pbar2'},el('i',{style:`width:${pct}%`}))),
     el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'選擇工程 Works',onclick:()=>selectWorks(p)}),el('button',{type:'button',textContent:flowEdit?'完成編輯 Done':'編輯工序 Edit',onclick:()=>{flowEdit=!flowEdit;redraw()}})),
     el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 內部版 Internal',onclick:()=>flowPdf(p,true)}),el('button',{type:'button',textContent:'PDF 客人版 Client',onclick:()=>flowPdf(p,false)})),
-    el('p',{className:'sub',style:'margin:0',textContent:f.keys.length?`已選 ${f.keys.length} 項工程；「必做」工序（工程保護、丈量及放線）自動包括。`:'還未選擇工程。按「選擇工程」勾選本項目有的工程，系統會自動排出階段及工期。'}));
+    el('p',{className:'sub',style:'margin:0',textContent:f.keys.length?`已選 ${f.keys.length} 個單價庫項目；「必做」工序（工程保護、丈量及放線）自動包括。`:'還未選擇工程。按「選擇工程」勾選本項目有的工程，系統會自動排出階段及工期。'}));
   const today_=today(),out=[head];
   for(const s of c.stages){
     if(!s.on&&!flowEdit)continue;
@@ -977,23 +978,32 @@ function flowNodes(p){
   return out;
 }
 function selectWorks(p){
-  const f=ensureFlow(p),box=$('#sheet'),keys=new Set(f.keys),btns=[];
-  const rows=[];
-  for(const c of FLOW_CATS){
-    if(c.code==='A'||c.code==='W')continue;
-    const items=Object.keys(FLOW_NAMES).filter(k=>k[0]===c.code).sort();
-    if(FLOW_STEPS.some(s=>s.k.includes(c.code)))rows.push({key:c.code,label:`${c.code}　${c.name}`});
-    else if(items.length){rows.push({head:`${c.code}　${c.name}`});items.forEach(k=>rows.push({key:k,label:`${k}　${FLOW_NAMES[k]}`,sub:true}))}
-  }
-  const list=el('div',{style:'display:flex;flex-direction:column;gap:6px'},...rows.map(r=>{
-    if(r.head)return el('div',{className:'sub',style:'margin-top:6px',textContent:r.head});
-    const b=el('button',{type:'button',style:`text-align:left;${r.sub?'margin-left:14px':''}`,onclick:()=>{keys.has(r.key)?keys.delete(r.key):keys.add(r.key);upd()}});btns.push([b,r]);return b}));
-  const upd=()=>btns.forEach(([b,r])=>{b.setAttribute('aria-pressed',keys.has(r.key));b.textContent=(keys.has(r.key)?'☑ ':'☐ ')+r.label});
-  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto'},
-    el('h3',{textContent:'選擇本項目的工程 Works',style:'margin:0'}),
-    el('p',{className:'sub',style:'margin:0',textContent:'勾選這個項目有做的工程，系統會自動啟用相關工序、階段和工期。工程保護及丈量放線為必做。'}),
-    list,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),el('button',{type:'button',className:'pri',textContent:'OK 確定',onclick:()=>{f.keys=[...keys];saveProject(p);box.hidden=true;showProject(p)}}))));
-  upd();box.hidden=false;
+  const f=ensureFlow(p),box=$('#sheet'),keys=new Set(f.keys);
+  const trig=new Set(FLOW_STEPS.flatMap(x=>x.k));
+  const byCat=c=>FLOW_ITEMS.filter(i=>i[0][0]===c);
+  // old whole-category choices become all items of that category
+  for(const k of [...keys])if(k.length===1&&byCat(k).length){keys.delete(k);byCat(k).forEach(i=>keys.add(i[0]))}
+  const cats=FLOW_CATS.filter(c=>c.code!=='A'&&c.code!=='W'&&byCat(c.code).length);
+  const info=el('p',{className:'sub',style:'margin:0'});
+  const blocks=cats.map(c=>{
+    const its=byCat(c.code),hasStep=trig.has(c.code)||its.some(i=>trig.has(i[0]));
+    const sum=el('summary',{style:'font-weight:600;padding:6px 0'});
+    const body=el('div',{style:'display:flex;flex-direction:column;gap:6px;margin:6px 0 10px'});
+    const upd=()=>{const n=its.filter(i=>keys.has(i[0])).length;sum.textContent=`${c.code}　${c.name}　${n?'✔ '+n+' / '+its.length:'0 / '+its.length}${hasStep?'':'（沒有對應工序）'}`;
+      btns.forEach(([b,i])=>{b.textContent=(keys.has(i[0])?'☑ ':'☐ ')+i[0]+'　'+i[1];b.setAttribute('aria-pressed',keys.has(i[0]))});
+      info.textContent=`已選 ${keys.size} 個項目 selected`};
+    const btns=[];
+    body.append(el('div',{className:'row'},el('button',{type:'button',textContent:'全選 All',onclick:()=>{its.forEach(i=>keys.add(i[0]));refresh()}}),el('button',{type:'button',textContent:'清除 Clear',onclick:()=>{its.forEach(i=>keys.delete(i[0]));refresh()}})));
+    for(const i of its){const trigger=trig.has(i[0])||trig.has(c.code);const b=el('button',{type:'button',style:'text-align:left;white-space:normal',onclick:()=>{keys.has(i[0])?keys.delete(i[0]):keys.add(i[0]);refresh()}});btns.push([b,i]);body.append(b)}
+    const d=el('details',{className:'wk'},sum,body);d.open=its.some(i=>keys.has(i[0]));d._upd=upd;return d;
+  });
+  const refresh=()=>blocks.forEach(d=>d._upd());
+  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px;max-height:88vh;overflow:auto'},
+    el('h3',{textContent:'選擇本項目的工程項目（單價庫）',style:'margin:0'}),
+    el('p',{className:'sub',style:'margin:0',textContent:'打開類別，勾選這個項目有做的單價庫項目，系統會自動啟用相關工序、階段和工期。工程保護及丈量放線為必做。'}),
+    info,...blocks,
+    el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),el('button',{type:'button',className:'pri',textContent:'OK 確定',onclick:()=>{f.keys=[...keys];saveProject(p);box.hidden=true;showProject(p)}}))));
+  refresh();box.hidden=false;
 }
 function pickStep(ph){
   const p=projects.find(x=>x.id===ph.pid);if(!p)return;
