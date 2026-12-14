@@ -48,8 +48,8 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .mm.inline header{padding:0 0 8px}.mm.inline .tl{overflow:visible;border-top:none;padding:6px 0}.mm.inline footer{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}.mm.inline .mtabs{padding:0 0 8px}
 .mm .row button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}.mm .sw[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:2px}
 .swrow{display:flex;flex-wrap:wrap;gap:10px}.sw.big{width:40px;height:40px;font-size:11px;color:var(--fg);line-height:1}.cust{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);margin:0}.cust input{width:56px;height:36px;padding:0;margin:0;min-height:0}
-.ptabs{display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line);margin-top:4px}
-.ptabs button{flex:1;min-width:0;min-height:52px;padding:4px 2px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--tab);color:var(--mute);font-size:13px;line-height:1.3;white-space:pre-line}
+.ptabs{overflow-x:auto;display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line);margin-top:4px}
+.ptabs button{flex:0 0 auto;min-width:80px;min-height:52px;padding:4px 10px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--tab);color:var(--mute);font-size:13px;line-height:1.3;white-space:pre-line}
 .ptabs button[aria-selected=true]{background:var(--bg);color:var(--fg);font-weight:700;min-height:58px;margin-bottom:-1px;border-bottom:1px solid var(--bg)}
 .ptab-body{display:flex;flex-direction:column;gap:12px;padding-top:4px}
 .tri3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.tri3>*{min-height:56px;padding:6px 4px;font-size:14px;text-align:center;height:auto}
@@ -109,6 +109,14 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .frow2{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.frow2 .fn{flex:1;min-width:0}.frow2.off{opacity:.55}.fdays{width:64px;min-height:36px;text-align:right;flex:none}
 .pbar2{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}.pbar2 i{display:block;height:100%;background:var(--acc)}
 .chipx{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--tab);color:var(--mute)}.chipx.warn{background:#f6e8cf;color:#9a5b00}.chipx.bad{background:#f6dedb;color:#b0352d}.chipx.ok{background:#ddefe4;color:#2a7a4b}
+.ovl{position:fixed;inset:0;z-index:7;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ovl header{padding:14px 16px 8px;display:flex;flex-direction:column;gap:6px}.ovl h2{margin:0;font-size:20px}
+.ovl .tl{flex:1;min-height:0;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line)}
+.ovl footer{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line)}.ovl footer>*{flex:1 1 110px}
+.qrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.qrow input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin-top:4px}
+.qrow .qin{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}.qrow .qin input{min-height:40px;text-align:right}
+.plrow{display:block;text-align:left;white-space:pre-line;width:100%;margin:4px 0}
 </style>
 </head><body>
 <main id="app"><p class="sub">Opening your projects…</p></main>
@@ -119,7 +127,7 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
   <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
   <div id="info-ov" hidden><div class="card"><div id="hint"></div><div id="info-list"></div><button id="info-close" type="button" class="pri">Close 關閉</button></div></div>
 </div>
-<div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
+<div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="plib" class="ovl" hidden></div><div id="qpick" class="ovl" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -656,7 +664,7 @@ const confirmBox=(msg,yes='Delete',no='Keep',cls='bad')=>new Promise(done=>{cons
 async function editProject(p){
   const v=await sheet([
     {k:'name',label:'Project name 項目名稱',v:p?.name,req:true},{k:'address',label:'Address 地址',v:p?.address},
-    {k:'client',label:'Client 客戶',v:p?.client},{k:'date',label:'Date 日期',type:'date',v:p?.date||today()},
+    {k:'client',label:'Client 客戶',v:p?.client},{k:'phone',label:'Phone 電話',v:p?.phone,mode:'tel'},{k:'date',label:'Date 日期',type:'date',v:p?.date||today()},
     {k:'notes',label:'Notes 備註',type:'area',v:p?.notes}],{title:p?'Project details':'New project'});
   if(!v)return;
   const o={...(p||{id:uid(),tags:clone(tagLib),mat:clone(matLib)}),...v};
@@ -743,7 +751,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=19;
+const APP_VERSION=20;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -818,7 +826,7 @@ async function buildPart(plan,i,list,id){
   const pt=plan.parts[i],files=[],ok=[];
   for(const ph of pt.photos){try{const blob=await store.getImage(ph.img);if(blob&&blob.size){files.push({name:`images/${ph.img}.jpg`,blob});ok.push(ph)}}catch(e){}}
   const ps=list.filter(p=>ok.some(x=>x.pid===p.id)||(i===0&&!plan.parts.some(q=>q.photos.some(x=>x.pid===p.id))));
-  const manifest={app:'site-measure',version:2,made:new Date().toISOString(),id,part:i+1,parts:plan.parts.length,library:tagLib,matLib,projects:ps,photos:ok};
+  const manifest={app:'site-measure',version:2,made:new Date().toISOString(),id,part:i+1,parts:plan.parts.length,library:tagLib,matLib,prices:priceRec(),company:coRec(),projects:ps,photos:ok};
   files.unshift({name:'manifest.json',blob:new Blob([JSON.stringify(manifest)],{type:'application/json'})});
   const zip=await makeZip(files);
   const chk=await readZip(zip);
@@ -899,13 +907,14 @@ async function doRestore(fs){
     const m=zs[zs.length-1].m;
     if(Array.isArray(m.library)&&m.library.length===3){tagLib=m.library.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));await store.put('projects',{id:'__tags__',name:'__tags__',date:'',sets:tagLib})}
     if(validMat(m.matLib)){matLib={locs:m.matLib.locs,cats:m.matLib.cats};await store.put('projects',{id:'__mats__',name:'__mats__',date:'',locs:matLib.locs,cats:matLib.cats})}
-    projects=(await store.projects()).filter(x=>x.id!=='__tags__'&&x.id!=='__mats__');imgCache.clear();showHome();
+    if(validPrices(m.prices)){applyPrices(m.prices);await savePrices()}if(m.company){applyCo(m.company);await saveCo()}
+    projects=(await store.projects()).filter(x=>!SPECIAL.has(x.id));imgCache.clear();showHome();
     toast(bad||errs.length?`Restored with problems: ${bad} photos, ${errs.length} files unreadable 還原完成，${bad} 張相片、${errs.length} 個檔案無法讀取`:'Restore done 還原完成');
   }catch(e){toast('Could not restore: '+(e.message||e))}
 }
-const FLOW_CATS=[{"code":"A","name":"工程保護","order":1},{"code":"B","name":"棚架/鋁架工程","order":2},{"code":"C","name":"煤氣工程","order":3},{"code":"D","name":"拆除工程","order":4},{"code":"E","name":"現場木器","order":5},{"code":"F","name":"電力工程(前)","order":6},{"code":"P","name":"電力工程(後)","order":7},{"code":"G","name":"水務工程(前)","order":8},{"code":"O","name":"水務工程(後)","order":9},{"code":"H","name":"泥水工程(底)","order":10},{"code":"I","name":"泥水工程(面)","order":11},{"code":"J","name":"雲石工程","order":12},{"code":"K","name":"地板工程","order":13},{"code":"L","name":"油漆工程","order":14},{"code":"M","name":"傢俬工程","order":15},{"code":"N","name":"冷氣工程","order":16},{"code":"Q","name":"鋁窗及玻璃工程","order":17},{"code":"R","name":"鐵閘工程","order":18},{"code":"S","name":"浴屏工程","order":19},{"code":"T","name":"假天花工程","order":20},{"code":"U","name":"鎖類工程","order":21},{"code":"V","name":"清潔工程","order":22},{"code":"W","name":"丈量及放線工程","order":23}];
+let FLOW_CATS=[{"code":"A","name":"工程保護","order":1},{"code":"B","name":"棚架/鋁架工程","order":2},{"code":"C","name":"煤氣工程","order":3},{"code":"D","name":"拆除工程","order":4},{"code":"E","name":"現場木器","order":5},{"code":"F","name":"電力工程(前)","order":6},{"code":"P","name":"電力工程(後)","order":7},{"code":"G","name":"水務工程(前)","order":8},{"code":"O","name":"水務工程(後)","order":9},{"code":"H","name":"泥水工程(底)","order":10},{"code":"I","name":"泥水工程(面)","order":11},{"code":"J","name":"雲石工程","order":12},{"code":"K","name":"地板工程","order":13},{"code":"L","name":"油漆工程","order":14},{"code":"M","name":"傢俬工程","order":15},{"code":"N","name":"冷氣工程","order":16},{"code":"Q","name":"鋁窗及玻璃工程","order":17},{"code":"R","name":"鐵閘工程","order":18},{"code":"S","name":"浴屏工程","order":19},{"code":"T","name":"假天花工程","order":20},{"code":"U","name":"鎖類工程","order":21},{"code":"V","name":"清潔工程","order":22},{"code":"W","name":"丈量及放線工程","order":23}];
 const FLOW_STEPS=[{"code":"GX01","stage":1,"cat":"A","name":"工程保護","trig":"必做","k":[],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX02","stage":2,"cat":"B","name":"棚架或鋁架工程","trig":"Y","k":["B"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX03","stage":2,"cat":"C","name":"拆除煤氣爐(保存或棄置) [C01]","trig":"Y","k":["C01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX04","stage":2,"cat":"L","name":"油漆工程(剷牆/剷底)","trig":"Y","k":["L01","L02","L03"],"loc":"現場","pred":"","days":3.0,"note":"報價有 L01、L02 或 L03（有剷牆）才做"},{"code":"GX05","stage":2,"cat":"M","name":"傢俬工程(確定設計)","trig":"Y","k":["M"],"loc":"場外","pred":"","days":7.0,"note":"設計確認，不佔現場日"},{"code":"GX06","stage":3,"cat":"D","name":"拆除工程","trig":"Y","k":["D"],"loc":"現場","pred":"GX02","days":4.0,"note":""},{"code":"GX07","stage":4,"cat":"W","name":"丈量及放線工程","trig":"必做","k":[],"loc":"現場","pred":"GX06","days":1.0,"note":""},{"code":"GX08","stage":4,"cat":"Q","name":"鋁窗及玻璃工程(度尺)","trig":"Y","k":["Q"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX09","stage":5,"cat":"E","name":"現場木器","trig":"Y","k":["E"],"loc":"現場","pred":"GX07","days":4.0,"note":""},{"code":"GX10","stage":5,"cat":"Q","name":"鋁窗及玻璃工程(生產)","trig":"Y","k":["Q"],"loc":"場外","pred":"GX08","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX11","stage":6,"cat":"F","name":"電力工程(前)","trig":"Y","k":["F"],"loc":"現場","pred":"GX09","days":7.0,"note":""},{"code":"GX12","stage":6,"cat":"C","name":"更改煤氣錶位 [C03]","trig":"Y","k":["C03"],"loc":"現場","pred":"","days":2.0,"note":""},{"code":"GX13","stage":6,"cat":"N","name":"冷氣工程(訂機)","trig":"Y","k":["N"],"loc":"場外","pred":"","days":14.0,"note":"訂機等貨，不佔現場日"},{"code":"GX14","stage":7,"cat":"G","name":"水務工程(前)","trig":"Y","k":["G"],"loc":"現場","pred":"GX11","days":3.0,"note":""},{"code":"GX15","stage":7,"cat":"Q","name":"鋁窗及玻璃工程(安裝)","trig":"Y","k":["Q"],"loc":"現場","pred":"GX10","days":1.0,"note":""},{"code":"GX16","stage":8,"cat":"H","name":"泥水工程(底)","trig":"Y","k":["H"],"loc":"現場","pred":"GX14","days":5.0,"note":""},{"code":"GX17","stage":8,"cat":"S","name":"浴屏工程(度尺)","trig":"Y","k":["S"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX18","stage":8,"cat":"M","name":"傢俬工程(覆尺)","trig":"Y","k":["M"],"loc":"現場","pred":"GX05","days":1.0,"note":""},{"code":"GX19","stage":8,"cat":"J","name":"雲石工程(J01 窗邊石度尺及訂造)","trig":"Y","k":["J01"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX20","stage":9,"cat":"I","name":"泥水工程(面)(廚廁面磚)","trig":"Y","k":["I01","I02"],"loc":"現場","pred":"GX16","days":6.0,"note":"廚房(I01)、浴室/洗手間(I02) 砌磚才做"},{"code":"GX21","stage":9,"cat":"C","name":"安裝煤氣爐 [C02]","trig":"Y","k":["C02"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX22","stage":9,"cat":"M","name":"傢俬工程(生產及運輸)","trig":"Y","k":["M"],"loc":"場外","pred":"GX18","days":21.0,"note":"生產日數，不佔現場日"},{"code":"GX23","stage":9,"cat":"J","name":"雲石工程(J01 窗邊石生產及運輸)","trig":"Y","k":["J01"],"loc":"場外","pred":"GX19","days":7.0,"note":"生產日數，不佔現場日"},{"code":"GX24","stage":10,"cat":"I","name":"泥水工程(面)(廳房面磚)","trig":"Y","k":["I03","I04"],"loc":"現場","pred":"GX20","days":5.0,"note":"大廳(I03)、睡房(I04) 砌磚才做"},{"code":"GX25","stage":10,"cat":"K","name":"地板工程","trig":"Y","k":["K"],"loc":"現場","pred":"GX20","days":3.0,"note":""},{"code":"GX26","stage":10,"cat":"S","name":"浴屏工程(生產及運輸)","trig":"Y","k":["S"],"loc":"場外","pred":"GX17","days":10.0,"note":"生產日數，不佔現場日"},{"code":"GX27","stage":10,"cat":"J","name":"雲石工程(J01 窗邊石安裝)","trig":"Y","k":["J01"],"loc":"現場","pred":"GX23","days":1.0,"note":""},{"code":"GX41","stage":10,"cat":"I","name":"泥水工程(面)(I07 貼磚腳線)","trig":"Y","k":["I07"],"loc":"現場","pred":"","days":1.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX28","stage":11,"cat":"L","name":"油漆工程(批灰>省灰>油1層>油2層)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX24","days":12.0,"note":"報價有 L01 或 L02 才做"},{"code":"GX42","stage":11,"cat":"I","name":"泥水工程(面)(I05 掃口)","trig":"Y","k":["I05"],"loc":"現場","pred":"GX24","days":1.0,"note":"新增（按流程圖）；前置為廚廁及廳房面磚（取較遲的廳房面磚）；圖中此格沒有 Y 菱形，暫以報價有 I05 為條件；日數為假設"},{"code":"GX43","stage":11,"cat":"L","name":"油漆工程(L04 木門油漆(翻新))","trig":"Y","k":["L04"],"loc":"現場","pred":"","days":2.0,"note":"新增（按流程圖）；日數為假設"},{"code":"GX29","stage":12,"cat":"S","name":"浴屏工程(安裝)","trig":"Y","k":["S"],"loc":"現場","pred":"GX26","days":1.0,"note":""},{"code":"GX30","stage":12,"cat":"M","name":"傢俬工程(安裝)","trig":"Y","k":["M"],"loc":"現場","pred":"GX22","days":3.0,"note":""},{"code":"GX31","stage":12,"cat":"U","name":"鎖類工程","trig":"Y","k":["U"],"loc":"現場","pred":"","days":1.0,"note":""},{"code":"GX40","stage":12,"cat":"O","name":"水務工程(後)(安裝水龍頭、座廁等)","trig":"Y","k":["O"],"loc":"現場","pred":"GX28","days":2.0,"note":"新增：流程圖階段12；日數為假設"},{"code":"GX35","stage":12,"cat":"J","name":"雲石工程(J02 級咀度尺及訂造)","trig":"Y","k":["J02"],"loc":"現場","pred":"","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX32","stage":13,"cat":"P","name":"電力工程(後期)(安裝掣面/BUILD-IN電器)","trig":"Y","k":["P"],"loc":"現場","pred":"GX28","days":2.0,"note":"單價庫電力(後)為 P，原圖寫 O"},{"code":"GX33","stage":13,"cat":"C","name":"安裝嵌入式或座枱式煤氣爐 [C04]","trig":"Y","k":["C04"],"loc":"現場","pred":"","days":1.0,"note":"名稱跟單價庫 C04；流程圖方格文字請同步更新"},{"code":"GX34","stage":13,"cat":"T","name":"假天花工程","trig":"Y","k":["T"],"loc":"現場","pred":"","days":3.0,"note":""},{"code":"GX37","stage":13,"cat":"J","name":"雲石工程(J02 級咀生產及運輸)","trig":"Y","k":["J02"],"loc":"場外","pred":"GX35","days":7.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX36","stage":14,"cat":"L","name":"油漆工程(執灰>補漆>唧膠)","trig":"Y","k":["L01","L02"],"loc":"現場","pred":"GX32","days":2.0,"note":"報價有 L01 或 L02 才做（L04 木門油漆另有工序，是否也要執灰補漆？待確認）"},{"code":"GX38","stage":14,"cat":"J","name":"雲石工程(J02 級咀安裝)","trig":"Y","k":["J02"],"loc":"現場","pred":"GX37","days":1.0,"note":"J02 流程：度尺及訂造(階段12) > 生產及運輸(階段13) > 安裝(階段14)；日數為假設"},{"code":"GX39","stage":15,"cat":"V","name":"清潔工程","trig":"Y","k":["V"],"loc":"現場","pred":"GX36","days":1.0,"note":""}];
-const FLOW_ITEMS=[["A01","入場前公共地方保護(中空板)","項",3500.0,0,"自家工人"],["A02","入場前公共地方保護(纖維板)","項",4200.0,0,"自家工人"],["A03","圍街板","直呎",600.0,3000.0,"判工"],["A04","圍街板連頂封","直呎",900.0,0,"判工"],["A05","街板貼設計","項",3000.0,0,"自家工人"],["A06","街板貼裱裝","項",4000.0,0,"自家工人"],["B01","8呎冷氣棚架","項",3200.0,0,"判工"],["B02","渠喉棚架(較低位置)","項",3200.0,0,"判工"],["B03","窄鋁架","項",3000.0,0,"判工"],["B04","闊鋁架","項",4500.0,0,"判工"],["C01","拆除煤氣爐","項",900.0,0,"判工"],["C02","安裝煤氣爐","項",900.0,0,"判工"],["C03","更改煤氣錶位","項",3000.0,3000.0,"判工"],["C04","安裝嵌入式或座枱式煤氣爐","項",1400.0,0,"判工"],["D01","拆除舊地磚打深至40mm(連清理)","平方呎",48.0,0,"判工"],["D02","拆除牆磚","平方呎",20.0,1500.0,"判工"],["D03","廚房全間打拆","個",6500.0,0,"判工"],["D04","廁所全間打拆","個",6500.0,0,"判工"],["D05","建築廢料清運","車",2800.0,0,"判工"],["D06","清拆門頁及門框","套",1800.0,0,"判工"],["E01","門框板底","套",1000.0,2500.0,"判工"],["E02","吊板","丁方呎",500.0,2500.0,"判工"],["E03","木殼石膏板木器","丁方呎",500.0,2500.0,"判工"],["E04","板底平整","直呎",500.0,2500.0,"判工"],["E05","木假天花","丁方呎",500.0,2500.0,"判工"],["E06","燈糟","丁方呎",500.0,2500.0,"判工"],["F01","新造電箱","項",6500.0,0,"判工"],["F02","配電箱改高(新公屋或居屋建議改高)","項",4000.0,0,"判工"],["F03","電箱內加菲士(MCB/RCBO)","個",1500.0,0,"判工"],["F04","加裝「菲士蘇」(13A 接線蘇)","個",1200.0,0,"判工"],["F05","新增獨立迴路（由電箱拉新線）","個",3200.0,0,"判工"],["F06","單次上門最低消費","次",2000.0,0,"判工"],["F07","新造13A單蘇","個",950.0,0,"判工"],["F08","新造13A孖蘇","個",1300.0,0,"判工"],["F09","新造燈位(出線位)","個",950.0,0,"判工"],["F10","單位燈位(掣位)","個",0.0,0,"自家工人"],["F11","雙位燈位(掣位)","個",0.0,0,"自家工人"],["F12","三位燈位(掣位)","個",0.0,0,"自家工人"],["F13","四位燈位(掣位)","個",0.0,0,"自家工人"],["F14","冷氣供電掣位(20A曲架) [3/4匹-2.5匹]","個",1400.0,0,"判工"],["F15","冷氣供電掣位(32A曲架) [3匹或以上]","個",1600.0,0,"判工"],["F16","冷氣供電掣位(45A曲架) [3匹或以上三相]","個",2000.0,0,"判工"],["F17","新造20A電磁爐位","個",1400.0,0,"判工"],["F18","電話線位","個",950.0,0,"判工"],["F19","寬頻線位","個",950.0,0,"判工"],["P01","安裝抽油煙機","項",1100.0,0,"自家工人"],["P02","安裝電磁嵌入式平面爐","項",900.0,0,"自家工人"],["G01","廚房鋅盤冷水來水","組",2200.0,0,"判工"],["G02","廚房鋅盤熱水來水","組",2200.0,0,"判工"],["G03","浴室洗手盆冷水來水","組",2200.0,0,"判工"],["G04","浴室洗手盆熱水來水","組",2200.0,0,"判工"],["G05","浴室企缸/浴缸冷水來水","組",2200.0,0,"判工"],["G06","浴室企缸/浴缸熱水來水","組",2200.0,0,"判工"],["G07","洗衣機來水","組",2200.0,0,"判工"],["G08","廚房鋅盤去水","組",2200.0,0,"判工"],["G09","浴室洗手盆去水","組",2200.0,0,"判工"],["G10","浴室企缸/浴缸去水","組",2200.0,0,"判工"],["G11","洗衣機去水","組",2200.0,0,"判工"],["O01","安裝廚房鋅盤水龍頭","組",800.0,1400.0,"判工"],["O02","安裝浴室洗手盤水龍頭","組",800.0,1400.0,"判工"],["O03","安裝浴室企缸/浴缸水龍頭","組",800.0,1400.0,"判工"],["O04","安裝座廁","套",950.0,1400.0,"自家工人"],["O05","安裝洗手盆連龍頭","套",800.0,1400.0,"自家工人"],["H01","地台平整(厚度50mm以下)","平方呎",75.0,0,"判工"],["H02","地台平整(硬底)及鋪貼地磚（人工）","平方呎",105.0,0,"判工"],["H03","樑底砌磚","條",2500.0,0,"判工"],["H04","家用浴室防水層","間",3000.0,0,"判工"],["H05","砌牆(砂磚)","平方呎",40.0,2500.0,"判工"],["I01","砌磚廚房（鋪貼面磚）","平方呎",100.0,0,"判工"],["I02","砌磚浴室/洗手間（鋪貼面磚）","平方呎",100.0,0,"判工"],["I03","砌磚大廳（鋪貼面磚）","平方呎",100.0,0,"判工"],["I04","砌磚睡房（鋪貼面磚）","平方呎",100.0,0,"判工"],["I05","掃口","工",2000.0,0,"判工"],["I06","代購掃口粉","工",2000.0,0,"判工"],["I07","貼磚腳線","工",2000.0,0,"判工"],["J01","窗邊石訂造及安裝","條",800.0,1200.0,"自家工人"],["J02","級咀訂造及安裝","條",800.0,1200.0,"自家工人"],["K01","石塑板(裝工)","平方呎",15.0,0,"判工"],["K02","無縫地板(裝工)","平方呎",20.0,0,"判工"],["K03","石塑板代購","平方呎",28.0,0,"自家工人"],["K04","無縫地板代購","平方呎",60.0,0,"自家工人"],["L01","剷底、牆身天花批灰及油漆（三批兩油）","平方呎",40.0,2000.0,"判工"],["L02","全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","平方呎",50.0,2000.0,"判工"],["L03","全剷(局部地方剷至石屎面)","平方呎",25.0,2000.0,"判工"],["L04","木門油漆(翻新)","套",2600.0,0,"判工"],["M01","訂造衣櫃(趟門、掩門、或下抽屜)","直呎",2700.0,0,"判工"],["M02","訂造衣櫃加高","直呎",200.0,0,"判工"],["M03","訂造地櫃","直呎",1800.0,0,"判工"],["M04","訂造吊櫃","直呎",1500.0,0,"判工"],["M05","室內木門連門框","套",3800.0,0,"判工"],["N01","分體式冷氣機安裝","套",5500.0,0,"判工"],["N02","窗口式冷氣機安裝","部",1400.0,0,"判工"],["Q01","鋁窗訂造及安裝","平方呎",200.0,0,"判工"],["Q02","套窗訂造及安裝","平方呎",1500.0,0,"判工"],["R01","訂造鐵閘","項",5000.0,0,"判工"],["S01","浴室玻璃趟門","套",4500.0,0,"判工"],["T01","家用廚房/廁所鋁質假天花","平方呎",45.0,0,"判工"],["T02","礦棉紙明架假天花","平方呎",40.0,0,"判工"],["U01","代購大門電子鎖","項",3500.0,0,"自家工人"],["U02","安裝大門電子鎖","項",1200.0,0,"判工"],["U03","代購大門機械鎖","項",2800.0,0,"自家工人"],["U04","安裝大門機械鎖","項",1200.0,0,"判工"],["V01","完工後深層清潔","工",1500.0,0,"判工"],["W01","墨線放樣","項",4500.0,0,"自家工人"]];
+let FLOW_ITEMS=[["A01","入場前公共地方保護(中空板)","項",3500.0,0,"自家工人"],["A02","入場前公共地方保護(纖維板)","項",4200.0,0,"自家工人"],["A03","圍街板","直呎",600.0,3000.0,"判工"],["A04","圍街板連頂封","直呎",900.0,0,"判工"],["A05","街板貼設計","項",3000.0,0,"自家工人"],["A06","街板貼裱裝","項",4000.0,0,"自家工人"],["B01","8呎冷氣棚架","項",3200.0,0,"判工"],["B02","渠喉棚架(較低位置)","項",3200.0,0,"判工"],["B03","窄鋁架","項",3000.0,0,"判工"],["B04","闊鋁架","項",4500.0,0,"判工"],["C01","拆除煤氣爐","項",900.0,0,"判工"],["C02","安裝煤氣爐","項",900.0,0,"判工"],["C03","更改煤氣錶位","項",3000.0,3000.0,"判工"],["C04","安裝嵌入式或座枱式煤氣爐","項",1400.0,0,"判工"],["D01","拆除舊地磚打深至40mm(連清理)","平方呎",48.0,0,"判工"],["D02","拆除牆磚","平方呎",20.0,1500.0,"判工"],["D03","廚房全間打拆","個",6500.0,0,"判工"],["D04","廁所全間打拆","個",6500.0,0,"判工"],["D05","建築廢料清運","車",2800.0,0,"判工"],["D06","清拆門頁及門框","套",1800.0,0,"判工"],["E01","門框板底","套",1000.0,2500.0,"判工"],["E02","吊板","丁方呎",500.0,2500.0,"判工"],["E03","木殼石膏板木器","丁方呎",500.0,2500.0,"判工"],["E04","板底平整","直呎",500.0,2500.0,"判工"],["E05","木假天花","丁方呎",500.0,2500.0,"判工"],["E06","燈糟","丁方呎",500.0,2500.0,"判工"],["F01","新造電箱","項",6500.0,0,"判工"],["F02","配電箱改高(新公屋或居屋建議改高)","項",4000.0,0,"判工"],["F03","電箱內加菲士(MCB/RCBO)","個",1500.0,0,"判工"],["F04","加裝「菲士蘇」(13A 接線蘇)","個",1200.0,0,"判工"],["F05","新增獨立迴路（由電箱拉新線）","個",3200.0,0,"判工"],["F06","單次上門最低消費","次",2000.0,0,"判工"],["F07","新造13A單蘇","個",950.0,0,"判工"],["F08","新造13A孖蘇","個",1300.0,0,"判工"],["F09","新造燈位(出線位)","個",950.0,0,"判工"],["F10","單位燈位(掣位)","個",0.0,0,"自家工人"],["F11","雙位燈位(掣位)","個",0.0,0,"自家工人"],["F12","三位燈位(掣位)","個",0.0,0,"自家工人"],["F13","四位燈位(掣位)","個",0.0,0,"自家工人"],["F14","冷氣供電掣位(20A曲架) [3/4匹-2.5匹]","個",1400.0,0,"判工"],["F15","冷氣供電掣位(32A曲架) [3匹或以上]","個",1600.0,0,"判工"],["F16","冷氣供電掣位(45A曲架) [3匹或以上三相]","個",2000.0,0,"判工"],["F17","新造20A電磁爐位","個",1400.0,0,"判工"],["F18","電話線位","個",950.0,0,"判工"],["F19","寬頻線位","個",950.0,0,"判工"],["P01","安裝抽油煙機","項",1100.0,0,"自家工人"],["P02","安裝電磁嵌入式平面爐","項",900.0,0,"自家工人"],["G01","廚房鋅盤冷水來水","組",2200.0,0,"判工"],["G02","廚房鋅盤熱水來水","組",2200.0,0,"判工"],["G03","浴室洗手盆冷水來水","組",2200.0,0,"判工"],["G04","浴室洗手盆熱水來水","組",2200.0,0,"判工"],["G05","浴室企缸/浴缸冷水來水","組",2200.0,0,"判工"],["G06","浴室企缸/浴缸熱水來水","組",2200.0,0,"判工"],["G07","洗衣機來水","組",2200.0,0,"判工"],["G08","廚房鋅盤去水","組",2200.0,0,"判工"],["G09","浴室洗手盆去水","組",2200.0,0,"判工"],["G10","浴室企缸/浴缸去水","組",2200.0,0,"判工"],["G11","洗衣機去水","組",2200.0,0,"判工"],["O01","安裝廚房鋅盤水龍頭","組",800.0,1400.0,"判工"],["O02","安裝浴室洗手盤水龍頭","組",800.0,1400.0,"判工"],["O03","安裝浴室企缸/浴缸水龍頭","組",800.0,1400.0,"判工"],["O04","安裝座廁","套",950.0,1400.0,"自家工人"],["O05","安裝洗手盆連龍頭","套",800.0,1400.0,"自家工人"],["H01","地台平整(厚度50mm以下)","平方呎",75.0,0,"判工"],["H02","地台平整(硬底)及鋪貼地磚（人工）","平方呎",105.0,0,"判工"],["H03","樑底砌磚","條",2500.0,0,"判工"],["H04","家用浴室防水層","間",3000.0,0,"判工"],["H05","砌牆(砂磚)","平方呎",40.0,2500.0,"判工"],["I01","砌磚廚房（鋪貼面磚）","平方呎",100.0,0,"判工"],["I02","砌磚浴室/洗手間（鋪貼面磚）","平方呎",100.0,0,"判工"],["I03","砌磚大廳（鋪貼面磚）","平方呎",100.0,0,"判工"],["I04","砌磚睡房（鋪貼面磚）","平方呎",100.0,0,"判工"],["I05","掃口","工",2000.0,0,"判工"],["I06","代購掃口粉","工",2000.0,0,"判工"],["I07","貼磚腳線","工",2000.0,0,"判工"],["J01","窗邊石訂造及安裝","條",800.0,1200.0,"自家工人"],["J02","級咀訂造及安裝","條",800.0,1200.0,"自家工人"],["K01","石塑板(裝工)","平方呎",15.0,0,"判工"],["K02","無縫地板(裝工)","平方呎",20.0,0,"判工"],["K03","石塑板代購","平方呎",28.0,0,"自家工人"],["K04","無縫地板代購","平方呎",60.0,0,"自家工人"],["L01","剷底、牆身天花批灰及油漆（三批兩油）","平方呎",40.0,2000.0,"判工"],["L02","全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","平方呎",50.0,2000.0,"判工"],["L03","全剷(局部地方剷至石屎面)","平方呎",25.0,2000.0,"判工"],["L04","木門油漆(翻新)","套",2600.0,0,"判工"],["M01","訂造衣櫃(趟門、掩門、或下抽屜)","直呎",2700.0,0,"判工"],["M02","訂造衣櫃加高","直呎",200.0,0,"判工"],["M03","訂造地櫃","直呎",1800.0,0,"判工"],["M04","訂造吊櫃","直呎",1500.0,0,"判工"],["M05","室內木門連門框","套",3800.0,0,"判工"],["N01","分體式冷氣機安裝","套",5500.0,0,"判工"],["N02","窗口式冷氣機安裝","部",1400.0,0,"判工"],["Q01","鋁窗訂造及安裝","平方呎",200.0,0,"判工"],["Q02","套窗訂造及安裝","平方呎",1500.0,0,"判工"],["R01","訂造鐵閘","項",5000.0,0,"判工"],["S01","浴室玻璃趟門","套",4500.0,0,"判工"],["T01","家用廚房/廁所鋁質假天花","平方呎",45.0,0,"判工"],["T02","礦棉紙明架假天花","平方呎",40.0,0,"判工"],["U01","代購大門電子鎖","項",3500.0,0,"自家工人"],["U02","安裝大門電子鎖","項",1200.0,0,"判工"],["U03","代購大門機械鎖","項",2800.0,0,"自家工人"],["U04","安裝大門機械鎖","項",1200.0,0,"判工"],["V01","完工後深層清潔","工",1500.0,0,"判工"],["W01","墨線放樣","項",4500.0,0,"自家工人"]];
 const FLOW_NAMES={"I07":"貼磚腳線","I05":"掃口","C04":"安裝嵌入式或座枱式煤氣爐","J02":"級咀訂造及安裝","I04":"砌磚睡房（鋪貼面磚）","C03":"更改煤氣錶位","L04":"木門油漆(翻新)","J01":"窗邊石訂造及安裝","L02":"全剷(至石屎面)、牆身天花批灰及油漆（三批兩油）","L03":"全剷(局部地方剷至石屎面)","I03":"砌磚大廳（鋪貼面磚）","I02":"砌磚浴室/洗手間（鋪貼面磚）","I01":"砌磚廚房（鋪貼面磚）","L01":"剷底、牆身天花批灰及油漆（三批兩油）","C01":"拆除煤氣爐","C02":"安裝煤氣爐"};
 /* ---------- 施工流程 ---------- */
 const FLOW_VER='1.0.7';
@@ -916,7 +925,7 @@ const stepOf=code=>FLOW_STEPS.find(s=>s.code===code);
 function ensureFlow(p){if(!p.flow)p.flow={};const f=p.flow;f.start=f.start||'';f.keys=f.keys||[];f.qty=f.qty||{};f.ov=f.ov||{};f.done=f.done||{};return f}
 function addWorkdays(startISO,n){if(!startISO)return '';const d=new Date(startISO+'T00:00:00');let k=Math.max(0,Math.ceil(n)-1);while(d.getDay()===0)d.setDate(d.getDate()+1);while(k>0){d.setDate(d.getDate()+1);if(d.getDay()!==0)k--}return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function flowCalc(p){
-  const f=ensureFlow(p),keys=new Set(f.keys),ov=f.ov;f.keys.forEach(k=>{if(k.length>1)keys.add(k[0])});
+  const f=ensureFlow(p),keys=new Set(),ov=f.ov;quoteItems(p).forEach(i=>{if(i.code){keys.add(i.code);keys.add(i.code[0])}});
   const rows=FLOW_STEPS.map(s=>{const o=ov[s.code]||{};const auto=s.trig==='必做'||s.k.some(k=>keys.has(k));
     const on=o.on!=null?!!o.on:auto,days=o.days!=null&&o.days!==''?Number(o.days):Number(s.days);
     return {...s,auto,on,days,ovOn:o.on!=null,ovDays:o.days!=null&&o.days!==''}});
@@ -945,10 +954,10 @@ function flowNodes(p){
       el('div',{},el('div',{className:'sub',textContent:'預計總工期 Total'}),el('b',{style:'font-size:24px',textContent:`${fq(c.total)} 日`})),
       st&&c.total>0?el('div',{},el('div',{className:'sub',textContent:'預計完工 Finish'}),el('b',{style:'font-size:18px',textContent:addWorkdays(st,c.total)})):el('span')),
     el('div',{},el('div',{className:'sub',textContent:`進度 Progress：${doneN} / ${act.length} 工序 · ${pct}%`}),el('div',{className:'pbar2'},el('i',{style:`width:${pct}%`}))),
-    el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'選擇工程 Works',onclick:()=>selectWorks(p)}),el('button',{type:'button',textContent:flowEdit?'完成編輯 Done':'編輯工序 Edit',onclick:()=>{flowEdit=!flowEdit;redraw()}})),
+    el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'前往報價 Quote',onclick:()=>{projTab='quote';showProject(p,true)}}),el('button',{type:'button',textContent:flowEdit?'完成編輯 Done':'編輯工序 Edit',onclick:()=>{flowEdit=!flowEdit;redraw()}})),
     el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 內部版 Internal',onclick:()=>flowPdf(p,true)}),el('button',{type:'button',textContent:'PDF 客人版 Client',onclick:()=>flowPdf(p,false)})),
-    el('p',{className:'sub',style:'margin:0',textContent:f.keys.length?`已選 ${f.keys.length} 個單價庫項目；「必做」工序（工程保護、丈量及放線）自動包括。`:'還未選擇工程。按「選擇工程」勾選本項目有的工程，系統會自動排出階段及工期。'}));
-  const today_=today(),out=[head,itemsCard(p)];
+    el('p',{className:'sub',style:'margin:0',textContent:quoteItems(p).length?`工序由報價單的 ${quoteItems(p).length} 個項目自動排出；「必做」工序（工程保護、丈量及放線）自動包括。`:'報價單還未有項目。請先到「報價」加入項目，系統會自動排出階段及工期。'}));
+  const today_=today(),out=[head];
   for(const s of c.stages){
     if(!s.on&&!flowEdit)continue;
     const list=flowEdit?s.steps:s.act,dn=s.act.filter(r=>f.done[r.code]).length;
@@ -981,63 +990,6 @@ const money=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US');
 const itemOf=code=>FLOW_ITEMS.find(i=>i[0]===code);
 const qtyOf=(f,code)=>f.qty[code]!=null?Number(f.qty[code])||0:(f.keys.includes(code)?1:0);
 const itemAmt=(it,q)=>q>0?Math.max(q*it[3],it[4]||0):0;
-function itemsCard(p){
-  const f=ensureFlow(p),rows=FLOW_ITEMS.filter(i=>qtyOf(f,i[0])>0);
-  let total=0;rows.forEach(i=>total+=itemAmt(i,qtyOf(f,i[0])));
-  const d=el('details',{className:'card'});
-  d.open=!!window._itemsOpen;d.ontoggle=()=>{window._itemsOpen=d.open};
-  d.append(el('summary',{style:'font-weight:700',textContent:`工程項目及金額 Items · ${rows.length} 項 · ${money(total)}`}));
-  if(!rows.length){d.append(el('p',{className:'sub',textContent:'還未有項目。按「選擇工程」勾選單價庫項目並輸入數量。'}));return d}
-  for(const c of FLOW_CATS){
-    const its=rows.filter(i=>i[0][0]===c.code);if(!its.length)continue;
-    let sub=0;its.forEach(i=>sub+=itemAmt(i,qtyOf(f,i[0])));
-    d.append(el('div',{style:'display:flex;justify-content:space-between;margin-top:12px;font-weight:600'},el('span',{textContent:`${c.code}　${c.name}`}),el('span',{textContent:money(sub)})));
-    for(const i of its){
-      const q=qtyOf(f,i[0]),amt=itemAmt(i,q),minHit=i[4]&&q*i[3]<i[4];
-      const inp=el('input',{type:'number',min:0,step:'any',inputmode:'decimal',value:q,style:'width:76px;min-height:36px;text-align:right',onchange:()=>{const v=Number(inp.value)||0;if(v>0){f.qty[i[0]]=v;if(!f.keys.includes(i[0]))f.keys.push(i[0])}else{delete f.qty[i[0]];f.keys=f.keys.filter(k=>k!==i[0])}saveProject(p);showProject(p)}});
-      d.append(el('div',{style:'padding:8px 0;border-top:1px solid var(--line)'},
-        el('div',{textContent:i[1],style:'font-weight:500'}),
-        el('div',{style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px'},inp,el('span',{className:'sub',textContent:`${i[2]} × ${money(i[3])}`}),el('span',{style:'flex:1;text-align:right;font-weight:600',textContent:money(amt)})),
-        el('div',{className:'sub',textContent:`${i[0]}${i[5]?' · '+i[5]:''}${minHit?' · 最低收費 '+money(i[4]):''}`})));
-    }
-  }
-  d.append(el('div',{style:'display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:2px solid var(--fg);font-size:18px;font-weight:700'},el('span',{textContent:'合計 Total'}),el('span',{textContent:money(total)})));
-  d.append(el('p',{className:'sub',textContent:'金額 = 數量 × 單價；有最低收費的項目，整張單只收一次最低收費。價錢來自單價庫，僅供估算。'}));
-  return d;
-}
-function selectWorks(p){
-  const f=ensureFlow(p),box=$('#sheet'),qty={};
-  const trig=new Set(FLOW_STEPS.flatMap(x=>x.k));
-  const byCat=c=>FLOW_ITEMS.filter(i=>i[0][0]===c);
-  FLOW_ITEMS.forEach(i=>{const q=qtyOf(f,i[0]);if(q>0)qty[i[0]]=q});
-  // old whole-category choices become all items of that category (qty 1)
-  for(const k of f.keys)if(k.length===1&&byCat(k).length)byCat(k).forEach(i=>{if(!qty[i[0]])qty[i[0]]=1});
-  const cats=FLOW_CATS.filter(c=>c.code!=='A'&&c.code!=='W'&&byCat(c.code).length);
-  const info=el('p',{className:'sub',style:'margin:0'});
-  const blocks=cats.map(c=>{
-    const its=byCat(c.code),hasStep=trig.has(c.code)||its.some(i=>trig.has(i[0]));
-    const sum=el('summary',{style:'font-weight:600;padding:6px 0'}),body=el('div',{style:'display:flex;flex-direction:column;gap:6px;margin:6px 0 10px'});
-    const rowsU=[];
-    const upd=()=>{const n=its.filter(i=>qty[i[0]]>0).length;sum.textContent=`${c.code}　${c.name}　${n?'✔ '+n+' / '+its.length:'0 / '+its.length}${hasStep?'':'（沒有對應工序）'}`;
-      rowsU.forEach(([b,inp,u,i])=>{const on=qty[i[0]]>0;b.textContent=(on?'☑ ':'☐ ')+i[0]+'　'+i[1]+'\n'+i[2]+' × '+money(i[3])+(i[5]?' · '+i[5]:'');inp.hidden=!on;u.hidden=!on;if(on)inp.value=qty[i[0]]});
-      let n2=0,t=0;FLOW_ITEMS.forEach(i=>{if(qty[i[0]]>0){n2++;t+=itemAmt(i,qty[i[0]])}});info.textContent=`已選 ${n2} 個項目 · 估算 ${money(t)}`};
-    body.append(el('div',{className:'row'},el('button',{type:'button',textContent:'全選 All',onclick:()=>{its.forEach(i=>{if(!qty[i[0]])qty[i[0]]=1});refresh()}}),el('button',{type:'button',textContent:'清除 Clear',onclick:()=>{its.forEach(i=>delete qty[i[0]]);refresh()}})));
-    for(const i of its){
-      const b=el('button',{type:'button',style:'flex:1;min-width:0;display:block;text-align:left;white-space:pre-line',onclick:()=>{if(qty[i[0]]>0)delete qty[i[0]];else qty[i[0]]=1;refresh()}});
-      const inp=el('input',{type:'number',min:0,step:'any',inputmode:'decimal','aria-label':'數量',style:'width:72px;min-height:44px;text-align:right',oninput:()=>{const v=Number(inp.value);if(v>0)qty[i[0]]=v;info.textContent=info.textContent},onchange:()=>{const v=Number(inp.value);if(v>0)qty[i[0]]=v;else delete qty[i[0]];refresh()}});
-      const u=el('span',{className:'sub',textContent:i[2]});
-      rowsU.push([b,inp,u,i]);body.append(el('div',{style:'display:flex;gap:6px;align-items:center'},b,inp,u));
-    }
-    const d=el('details',{className:'wk'},sum,body);d.open=its.some(i=>qty[i[0]]>0);d._upd=upd;return d;
-  });
-  const refresh=()=>blocks.forEach(d=>d._upd());
-  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px;max-height:88vh;overflow:auto'},
-    el('h3',{textContent:'選擇本項目的工程項目（單價庫）',style:'margin:0'}),
-    el('p',{className:'sub',style:'margin:0',textContent:'打開類別，勾選這個項目有做的單價庫項目並輸入數量，系統會自動啟用相關工序、階段和工期。工程保護及丈量放線為必做。'}),
-    info,...blocks,
-    el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),el('button',{type:'button',className:'pri',textContent:'OK 確定',onclick:()=>{f.qty=qty;f.keys=Object.keys(qty);saveProject(p);box.hidden=true;showProject(p)}}))));
-  refresh();box.hidden=false;
-}
 function pickStep(ph){
   const p=projects.find(x=>x.id===ph.pid);if(!p)return;
   const c=flowCalc(p),box=$('#sheet');
@@ -1112,6 +1064,364 @@ async function flowPdf(p,internal){
     let pdf;
     for(const q of pages){if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p',hotfixes:['px_scaling']});else pdf.addPage([W,H],'p');pdf.addImage(q.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
     await deliver(pdf.output('blob'),`${safeName(p.name||'project')} ${internal?'flow internal':'flow client'} ${today()}.pdf`);
+  }catch(e){toast('Could not make the PDF: '+(e.message||e))}
+}
+
+/* ---------- V20: 單價庫 → 報價 → 施工流程 → 發票收款 ---------- */
+const SPECIAL=new Set(['__tags__','__mats__','__prices__','__co__']);
+const DEFAULT_TERMS='1. 報價有效期 30 日。\n2. 付款安排：開工前 50%、工程中期 40%、完工驗收後 10%。\n3. 報價不包括政府部門收費及工程範圍以外的項目。\n4. 如需增加或更改工程，將另行報價。';
+let CO={name:'',phone:'',email:'',address:'',pay:'',terms:DEFAULT_TERMS,logo:''};
+const priceRec=()=>({id:'__prices__',name:'__prices__',date:'',cats:FLOW_CATS,items:FLOW_ITEMS});
+const coRec=()=>({id:'__co__',name:'__co__',date:'',...CO});
+const validPrices=m=>!!m&&Array.isArray(m.cats)&&Array.isArray(m.items)&&m.cats.every(c=>c&&c.code&&c.name)&&m.items.every(i=>Array.isArray(i)&&i.length>=5&&String(i[0]).length>=2);
+const applyPrices=m=>{FLOW_CATS=m.cats;FLOW_ITEMS=m.items};
+const applyCo=m=>{if(m&&typeof m==='object')for(const k of Object.keys(CO))if(typeof m[k]==='string')CO[k]=m[k]};
+async function savePrices(){try{await store.put('projects',priceRec())}catch(e){toast('單價庫未能儲存 Not saved')}}
+async function saveCo(){try{await store.put('projects',coRec())}catch(e){toast('公司資料未能儲存 Not saved')}}
+const numv=s=>{const n=Number(String(s).replace(/[$,\s]/g,''));return isFinite(n)?n:0};
+const catName=code=>{const c=FLOW_CATS.find(x=>x.code===code);return c?c.name:'其他'};
+const qAmt=i=>i.qty>0?Math.max(i.qty*i.price,i.min||0):0;
+
+/* ----- price library ----- */
+const plibOpen=new Set();
+function nextItemCode(cat){let m=0;FLOW_ITEMS.forEach(i=>{if(i[0][0]===cat){const n=parseInt(i[0].slice(1),10);if(n>m)m=n}});return cat+pad2(m+1)}
+function nextCatCode(){const pool='XYZabcdefghijklmnopqrstuvw'.split('');return pool.find(c=>!FLOW_CATS.some(x=>x.code===c))||null}
+async function editItem(i,cat){
+  const v=await sheet([{k:'name',label:'項目名稱 Item name',v:i?.[1],req:true},
+    {k:'unit',label:'單位 Unit（項／直呎／平方呎／個…）',v:i?i[2]:'項'},
+    {k:'price',label:'單價 Price $',mode:'decimal',v:i?i[3]:''},
+    {k:'min',label:'最低收費 Minimum charge $（沒有請留空）',mode:'decimal',v:i&&i[4]?i[4]:''},
+    {k:'ptype',label:'類型（判工／自家工人，可留空）',v:i?i[5]:''},
+    {k:'detail',label:'報價單說明（會印在客人版報價單，可留空）',type:'area',v:i?i[6]:''}],
+    {title:i?`${i[0]}　修改項目`:`${cat.code} ${cat.name}　新增項目`,remove:!!i});
+  if(!v)return;
+  if(v==='remove'){if(!await confirmBox(`把「${i[1]}」從單價庫刪除？已做好的報價單不受影響。`,'刪除 Delete','保留 Keep'))return;FLOW_ITEMS=FLOW_ITEMS.filter(x=>x!==i)}
+  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail];
+    if(i)row.forEach((x,k)=>{i[k]=x});else{FLOW_ITEMS.push(row);plibOpen.add(cat.code)}}
+  FLOW_ITEMS.sort((a,b)=>FLOW_CATS.findIndex(c=>c.code===a[0][0])-FLOW_CATS.findIndex(c=>c.code===b[0][0])||a[0].localeCompare(b[0]));
+  await savePrices();return true;
+}
+async function editCat(c){
+  const n=FLOW_ITEMS.filter(i=>i[0][0]===c.code).length;
+  const v=await sheet([{k:'name',label:'類別名稱 Category name',v:c?c.name:'',req:true}],{title:c?`${c.code}　修改類別`:'新增類別',remove:!!c&&n===0});
+  if(!v)return;
+  if(v==='remove'){FLOW_CATS=FLOW_CATS.filter(x=>x!==c)}
+  else if(c)c.name=v.name;
+  else{const code=nextCatCode();if(!code){toast('類別已達上限');return}FLOW_CATS.push({code,name:v.name,order:FLOW_CATS.length+1});plibOpen.add(code)}
+  await savePrices();return true;
+}
+function openPrices(){
+  const box=$('#plib');
+  const search=el('input',{type:'search',id:'plib-q',placeholder:'搜尋項目 Search（名稱或編號）'});
+  const list=el('div',{className:'tl'});
+  const draw=()=>{
+    const kw=search.value.trim().toLowerCase();list.replaceChildren();
+    for(const c of FLOW_CATS){
+      const all=FLOW_ITEMS.filter(i=>i[0][0]===c.code),its=kw?all.filter(i=>(i[0]+i[1]+(i[6]||'')).toLowerCase().includes(kw)):all;
+      if(kw&&!its.length)continue;
+      const d=el('details',{className:'wk'});d.open=!!kw||plibOpen.has(c.code);
+      d.ontoggle=()=>{if(kw)return;d.open?plibOpen.add(c.code):plibOpen.delete(c.code)};
+      d.append(el('summary',{style:'font-weight:600;padding:8px 0',textContent:`${c.code}　${c.name}（${all.length}）`}));
+      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}`,onclick:async()=>{if(await editItem(i))draw()}}));
+      d.append(el('div',{className:'row',style:'margin:6px 0 10px'},
+        el('button',{type:'button',textContent:'＋ 新增項目',onclick:async()=>{if(await editItem(null,c))draw()}}),
+        el('button',{type:'button',textContent:'改類別名稱／刪除',onclick:async()=>{if(await editCat(c))draw()}})));
+      list.append(d);
+    }
+    if(!list.children.length)list.append(el('p',{className:'sub',textContent:'找不到項目。'}));
+  };
+  search.oninput=draw;
+  box.replaceChildren(
+    el('header',{},el('h2',{textContent:'單價庫 Price Library'}),
+      el('p',{className:'sub',style:'margin:0',textContent:`共 ${FLOW_ITEMS.length} 個項目。點項目可修改單價、單位及說明；報價時由這裡揀項目。`}),search),
+    list,
+    el('footer',{},el('button',{type:'button',textContent:'＋ 新增類別',onclick:async()=>{if(await editCat(null))draw()}}),
+      el('button',{type:'button',textContent:'匯出 CSV',onclick:exportPrices}),
+      el('button',{type:'button',className:'pri',textContent:'完成 Done',onclick:()=>{box.hidden=true;if(current)showProject(current);else showHome()}})));
+  draw();box.hidden=false;
+}
+async function exportPrices(){
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明'].map(q).join(',')];
+  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||''].map(q).join(',')));
+  await deliver(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}),`price library ${today()}.csv`);
+}
+
+/* ----- company ----- */
+function openCompany(){
+  const box=$('#sheet'),f={};
+  const mk=(k,label,area)=>{const i=el(area?'textarea':'input',{id:'co-'+k,value:CO[k]||''});if(area)i.rows=4;f[k]=i;return el('label',{},label,i)};
+  let logo=CO.logo;const prev=el('img',{style:'max-height:70px;max-width:100%;display:block;margin-top:6px',alt:'logo'});prev.hidden=!logo;if(logo)prev.src=logo;
+  const file=el('input',{type:'file',accept:'image/*',id:'co-logo',onchange:async()=>{const fl=file.files[0];file.value='';if(!fl)return;try{
+    const u=URL.createObjectURL(fl),img=await loadImg(u);URL.revokeObjectURL(u);const k=Math.min(1,500/img.naturalWidth),cv=el('canvas',{width:Math.round(img.naturalWidth*k),height:Math.round(img.naturalHeight*k)}),g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+    logo=cv.toDataURL('image/jpeg',.85);prev.src=logo;prev.hidden=false}catch(e){toast('Logo 無法讀取')}}});
+  const form=el('form',{className:'card'},el('h3',{textContent:'公司資料 Company（印在報價單及發票）',style:'margin:0 0 10px'}),
+    mk('name','公司名稱 Company name'),mk('phone','電話 Phone'),mk('email','電郵 Email'),mk('address','地址 Address'),
+    el('label',{},'Logo（可選）',file,prev),el('button',{type:'button',textContent:'移除 Logo',onclick:()=>{logo='';prev.hidden=true}}),
+    mk('pay','收款資料（銀行戶口／FPS，印在發票）',true),mk('terms','報價單條款 Terms',true),
+    el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true}),el('button',{className:'pri',textContent:'Save'})));
+  form.onsubmit=async e=>{e.preventDefault();for(const k of Object.keys(f))CO[k]=f[k].value.trim();CO.logo=logo;box.hidden=true;await saveCo();toast('已儲存 Saved')};
+  box.replaceChildren(form);box.hidden=false;
+}
+
+/* ----- quote data ----- */
+const pad4=n=>String(n).padStart(4,'0');
+const qLetter=r=>String.fromCharCode(65+(r||0));
+const qNo=q=>q&&q.seq?`Q${q.year}${pad4(q.seq)}${qLetter(q.rev)}`:'';
+const qItemFrom=(it,qty)=>({id:uid(),code:it[0],name:it[1],unit:it[2],price:it[3],min:it[4]||0,qty,note:'',detail:it[6]||''});
+function ensureQuote(p){
+  if(p.quote)return p.quote;
+  const q={year:0,seq:0,rev:0,date:today(),disc:{t:'amt',v:0},notes:'',items:[],hist:[]},f=p.flow;
+  if(f){const qty={};
+    for(const k of f.keys||[]){if(k.length===1)FLOW_ITEMS.filter(i=>i[0][0]===k).forEach(i=>{qty[i[0]]=qty[i[0]]||1});else qty[k]=qty[k]||1}
+    for(const [k,v] of Object.entries(f.qty||{}))if(Number(v)>0)qty[k]=Number(v);
+    for(const [k,v] of Object.entries(qty)){const it=itemOf(k);if(it&&v>0)q.items.push(qItemFrom(it,v))}}
+  p.quote=q;return q;
+}
+const quoteItems=p=>ensureQuote(p).items.filter(i=>i.qty>0);
+function qTotals(q){
+  const its=q.items.filter(i=>i.qty>0);let sub=0;its.forEach(i=>sub+=qAmt(i));
+  const d=q.disc||{t:'amt',v:0},disc=Math.min(sub,d.t==='pct'?sub*(Number(d.v)||0)/100:Number(d.v)||0);
+  return {sub,disc,total:Math.max(0,sub-disc),n:its.length};
+}
+function touchQuote(p){
+  const q=ensureQuote(p);
+  if(!q.seq&&q.items.length){const y=new Date().getFullYear();let m=0;projects.forEach(x=>{if(x.quote&&x.quote.year===y&&x.quote.seq>m)m=x.quote.seq});q.year=y;q.seq=m+1}
+  saveProject(p);
+}
+const orderQuote=q=>{const ix=c=>{const k=FLOW_ITEMS.findIndex(i=>i[0]===c);return k<0?1e6:k};q.items=q.items.map((x,n)=>[x,n]).sort((a,b)=>ix(a[0].code)-ix(b[0].code)||a[1]-b[1]).map(a=>a[0])};
+const installments=t=>{const a=Math.round(t*.5),b=Math.round(t*.4);return [{n:1,pct:50,amt:a,label:'第一期　開工前'},{n:2,pct:40,amt:b,label:'第二期　工程中期'},{n:3,pct:10,amt:t-a-b,label:'第三期　完工驗收後'}]};
+
+/* ----- item picker (from price library) ----- */
+function pickItems(p){
+  const q=ensureQuote(p),box=$('#qpick'),sel=new Map();
+  q.items.forEach(i=>{if(i.code&&i.qty>0&&!sel.has(i.code))sel.set(i.code,{qty:i.qty,price:i.price})});
+  const info=el('p',{className:'sub',style:'margin:0'}),search=el('input',{type:'search',id:'qp-q',placeholder:'搜尋項目 Search'});
+  const calc=()=>{let n=0,t=0;for(const [c,s] of sel){const it=itemOf(c);if(it&&s.qty>0){n++;t+=Math.max(s.qty*s.price,it[4]||0)}}info.textContent=`已選 ${n} 項 · 合計 ${money(t)}`};
+  const blocks=[];
+  for(const c of FLOW_CATS){
+    const its=FLOW_ITEMS.filter(i=>i[0][0]===c.code);if(!its.length)continue;
+    const sum=el('summary',{style:'font-weight:600;padding:8px 0'}),body=el('div',{});const rows=[];
+    const upd=()=>{const n=its.filter(i=>sel.has(i[0])).length;sum.textContent=`${c.code}　${c.name}　${n?'✔ '+n+' / ':''}${its.length}`};
+    for(const i of its){
+      const s=()=>sel.get(i[0]);
+      const cb=el('input',{type:'checkbox','aria-label':i[1]}),pr=el('input',{type:'text',inputMode:'decimal','aria-label':'單價',style:'width:96px',value:'$'+i[3]}),qt=el('input',{type:'text',inputMode:'decimal','aria-label':'數量',style:'width:64px',value:''});
+      const sync=()=>{const x=s();cb.checked=!!x;if(x){qt.value=x.qty;pr.value='$'+x.price}else{qt.value='';pr.value='$'+i[3]}};
+      cb.onchange=()=>{if(cb.checked)sel.set(i[0],{qty:1,price:numv(pr.value)});else sel.delete(i[0]);sync();upd();calc()};
+      pr.onfocus=()=>{pr.value=String(numv(pr.value));pr.select()};
+      pr.onchange=()=>{const v=numv(pr.value);if(s())s().price=v;pr.value='$'+v;calc()};
+      qt.oninput=()=>{const v=numv(qt.value);if(v>0){if(!s())sel.set(i[0],{qty:v,price:numv(pr.value)});else s().qty=v;cb.checked=true}else{sel.delete(i[0]);cb.checked=false}upd();calc()};
+      const row=el('div',{className:'qrow'},cb,el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:500',textContent:`${i[0]}　${i[1]}`}),el('div',{className:'qin'},pr,el('span',{textContent:'×'}),qt,el('span',{className:'sub',textContent:i[2]+(i[4]?' · 最低 '+money(i[4]):'')}))));
+      rows.push([row,(i[0]+i[1]).toLowerCase()]);body.append(row);sync();
+    }
+    const d=el('details',{className:'wk'},sum,body);d.open=its.some(i=>sel.has(i[0]));upd();blocks.push([d,rows]);
+  }
+  const filter=()=>{const kw=search.value.trim().toLowerCase();blocks.forEach(([d,rows])=>{let any=false;rows.forEach(([r,t])=>{const h=kw&&!t.includes(kw);r.hidden=h;if(!h)any=true});d.hidden=!any;if(kw&&any)d.open=true})};
+  search.oninput=filter;
+  box.replaceChildren(el('header',{},el('h2',{textContent:'從單價庫選擇項目'}),el('p',{className:'sub',style:'margin:0',textContent:'剔選項目，價錢可在這裡直接改（只影響這張報價單），再輸入數量。'}),search,info),
+    el('div',{className:'tl'},...blocks.map(b=>b[0])),
+    el('footer',{},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),
+      el('button',{type:'button',className:'pri',textContent:'加入報價 OK',onclick:()=>{
+        const seen=new Set();
+        q.items=q.items.filter(x=>{if(!x.code||!itemOf(x.code))return true;if(seen.has(x.code))return true;seen.add(x.code);return sel.has(x.code)});
+        for(const [code,s] of sel){const it=itemOf(code);if(!it)continue;const ex=q.items.find(x=>x.code===code);if(ex){ex.qty=s.qty;ex.price=s.price}else{const n=qItemFrom(it,s.qty);n.price=s.price;q.items.push(n)}}
+        orderQuote(q);touchQuote(p);box.hidden=true;showProject(p)}})));
+  calc();box.hidden=false;
+}
+async function editQItem(p,it){
+  const q=ensureQuote(p),isNew=!it;
+  const v=await sheet([{k:'name',label:'項目名稱 Item',v:it?.name,req:true},{k:'unit',label:'單位 Unit',v:it?it.unit:'項'},{k:'price',label:'單價 Price $',mode:'decimal',v:it?it.price:''},{k:'qty',label:'數量 Qty',mode:'decimal',v:it?it.qty:1},{k:'min',label:'最低收費 Minimum $（沒有請留空）',mode:'decimal',v:it&&it.min?it.min:''},{k:'note',label:'備註（會印在報價單）',type:'area',v:it?.note}],{title:isNew?'自訂項目 Custom item':(it.code?it.code+'　':'')+'修改項目',remove:!isNew});
+  if(!v)return;
+  if(v==='remove')q.items=q.items.filter(x=>x!==it);
+  else{const o={name:v.name,unit:v.unit||'項',price:numv(v.price),qty:numv(v.qty),min:numv(v.min),note:v.note};if(isNew)q.items.push({id:uid(),code:'',detail:'',...o});else Object.assign(it,o)}
+  touchQuote(p);showProject(p);
+}
+
+/* ----- quote tab ----- */
+function quoteNodes(p){
+  const q=ensureQuote(p),T=qTotals(q),out=[];
+  const dateIn=el('input',{type:'date',id:'q-date',value:q.date||today(),onchange:()=>{q.date=dateIn.value;touchQuote(p)}});
+  out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px'},
+    el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap'},el('b',{style:'font-size:20px',textContent:qNo(q)?'報價單 '+qNo(q):'報價單（加入項目後自動編號）'}),el('b',{style:'font-size:22px',textContent:money(T.total)})),
+    el('div',{className:'sub',style:'white-space:pre-line',textContent:[`客戶：${p.client||'—'}　電話：${p.phone||'—'}`,`地址：${p.address||'—'}`].join('\n')}),
+    el('div',{className:'row'},el('label',{},'報價日期 Date',dateIn),el('button',{type:'button',textContent:'修改客戶資料',style:'align-self:flex-end',onclick:()=>editProject(p)}))));
+  out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'＋ 從單價庫加入項目',onclick:()=>pickItems(p)}),el('button',{type:'button',textContent:'＋ 自訂項目',onclick:()=>editQItem(p,null)})));
+  if(!q.items.length)out.push(el('p',{className:'sub',textContent:'還未有報價項目。按「從單價庫加入項目」，剔選項目、改價錢、輸入數量。報價做好後，「施工流程」會自動由這些項目排出。'}));
+  const groups=[...new Set(q.items.map(i=>i.code?i.code[0]:''))];
+  groups.sort((a,b)=>{const ix=c=>{const k=FLOW_CATS.findIndex(x=>x.code===c);return c===''||k<0?1e6:k};return ix(a)-ix(b)});
+  for(const g of groups){
+    const its=q.items.filter(i=>(i.code?i.code[0]:'')===g);let sub=0;its.forEach(i=>sub+=qAmt(i));
+    const card=el('div',{className:'card'},el('div',{style:'display:flex;justify-content:space-between;font-weight:700'},el('span',{textContent:g?`${g}　${catName(g)}`:'其他 Other'}),el('span',{textContent:money(sub)})));
+    for(const i of its){
+      const minHit=i.min&&i.qty*i.price<i.min;
+      const inp=el('input',{type:'text',inputMode:'decimal','aria-label':'數量',value:i.qty,style:'width:70px;min-height:38px;text-align:right',onchange:()=>{const v=numv(inp.value);if(v>0)i.qty=v;else q.items=q.items.filter(x=>x!==i);touchQuote(p);showProject(p)}});
+      card.append(el('div',{style:'padding:8px 0;border-top:1px solid var(--line)'},
+        el('button',{type:'button',style:'display:block;width:100%;text-align:left;border:0;background:none;padding:0;min-height:0;font-weight:500',textContent:(i.code?i.code+'　':'')+i.name,onclick:()=>editQItem(p,i)}),
+        el('div',{style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px'},inp,el('span',{className:'sub',textContent:`${i.unit} × ${money(i.price)}`}),el('span',{style:'flex:1;text-align:right;font-weight:600',textContent:money(qAmt(i))})),
+        ...(i.note||minHit?[el('div',{className:'sub',textContent:[i.note,minHit?'最低收費 '+money(i.min):''].filter(Boolean).join(' · ')})]:[])));
+    }
+    out.push(card);
+  }
+  if(q.items.length){
+    const dt=el('select',{id:'q-dt','aria-label':'折扣類型'},el('option',{value:'amt',textContent:'折扣 $'}),el('option',{value:'pct',textContent:'折扣 %'}));dt.value=q.disc.t;
+    const dv=el('input',{type:'text',inputMode:'decimal',id:'q-dv',value:q.disc.v||'',placeholder:'0',style:'text-align:right'});
+    const upd=()=>{q.disc={t:dt.value,v:numv(dv.value)};touchQuote(p);showProject(p)};dt.onchange=upd;dv.onchange=upd;
+    const notes=el('textarea',{id:'q-notes',rows:3,placeholder:'備註（印在客人版報價單）',value:q.notes||'',onchange:()=>{q.notes=notes.value;touchQuote(p)}});
+    const line=(a,b,big)=>el('div',{style:`display:flex;justify-content:space-between;${big?'font-size:20px;font-weight:700;border-top:2px solid var(--fg);padding-top:8px;margin-top:4px':''}`},el('span',{textContent:a}),el('span',{textContent:b}));
+    out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px'},line('小計 Subtotal',money(T.sub)),el('div',{className:'row'},dt,dv),...(T.disc>0?[line('折扣 Discount','−'+money(T.disc))]:[]),line('合計 Total',money(T.total),true),notes,
+      el('p',{className:'sub',style:'margin:0',textContent:'金額 = 數量 × 單價；有最低收費的項目，不足時按最低收費計。'})));
+    const hist=(q.hist||[]).map(h=>`${qLetter(h.rev)}版 ${h.date} ${money(h.total)}`).join('；');
+    out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'PDF 客人版報價單',onclick:()=>quotePdf(p)}),el('button',{type:'button',textContent:'新版本 New revision',onclick:async()=>{
+      if(!q.seq)return toast('請先加入項目');
+      if(!await confirmBox(`把報價單 ${qNo(q)} 存成舊版本，並開新版本 ${qNo({...q,rev:q.rev+1})}？項目會保留，可繼續修改。`,'開新版本','取消','pri'))return;
+      (q.hist=q.hist||[]).push({rev:q.rev,date:q.date,total:T.total});q.rev++;q.date=today();touchQuote(p);showProject(p)}})));
+    if(hist)out.push(el('p',{className:'sub',textContent:'舊版本：'+hist}));
+  }
+  return out;
+}
+
+/* ----- PDF helpers ----- */
+function canvasDoc(){
+  const W=1587,H=2245,M=100,F='system-ui,"PingFang HK","Noto Sans CJK TC",sans-serif',pages=[];
+  const D={W,H,M,F,pages,y:M,x:null};
+  D.page=()=>{const cv=el('canvas',{width:W,height:H});D.x=cv.getContext('2d');D.x.fillStyle='#fff';D.x.fillRect(0,0,W,H);D.x.textBaseline='alphabetic';D.y=M;pages.push(cv)};
+  D.wrap=(t,w,font)=>{D.x.font=font;const out=[];for(const para of String(t||'').split('\n')){let line='';for(const ch of para){if(D.x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)}return out};
+  D.room=(h,after)=>{if(D.y+h>H-M-50){D.page();if(after)after()}};
+  D.t=(s,xp,yp,sz=30,wt=400,col='#111',al='left')=>{const g=D.x;g.font=`${wt} ${sz}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(String(s),xp,yp)};
+  D.rule=(yp,col='#111',th=3)=>{D.x.fillStyle=col;D.x.fillRect(M,yp,W-2*M,th)};
+  D.finish=async(footer,fname)=>{
+    pages.forEach((q,i)=>{const g=q.getContext('2d');g.font=`24px ${F}`;g.fillStyle='#777';g.textAlign='center';g.fillText(`${footer}  ·  ${i+1} / ${pages.length}`,W/2,H-45)});
+    let pdf;for(const q of pages){if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p',hotfixes:['px_scaling']});else pdf.addPage([W,H],'p');pdf.addImage(q.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
+    return deliver(pdf.output('blob'),fname);
+  };
+  D.page();return D;
+}
+async function docHeader(D,title,no,date){
+  const {M,W}=D;let lx=M;
+  if(CO.logo){try{const im=await loadImg(CO.logo),h=100,w=im.naturalWidth*h/im.naturalHeight;D.x.drawImage(im,M,D.y,w,h);lx=M+w+24}catch(e){}}
+  D.t(CO.name||'（請在「公司資料」輸入公司名稱）',lx,D.y+44,44,700);
+  let ly=D.y+88;[CO.address,[CO.phone,CO.email].filter(Boolean).join('　')].filter(Boolean).forEach(s=>{D.t(s,lx,ly,28,400,'#444');ly+=38});
+  D.t(title,W-M,D.y+50,52,700,'#111','right');D.t(no||'',W-M,D.y+100,34,600,'#333','right');D.t(date||'',W-M,D.y+142,30,400,'#444','right');
+  D.y=Math.max(ly,D.y+170)+10;D.rule(D.y,'#111',5);D.y+=34;
+}
+function clientBlock(D,p,extra){
+  const {M,W}=D,rows=[['客戶',p.client],['電話',p.phone],['地址',p.address],['項目',p.name],...(extra||[])].filter(r=>r[1]);
+  for(const [a,b] of rows){const ls=D.wrap(b,W-2*M-150,`30px ${D.F}`);D.t(a,M,D.y+30,28,600,'#555');ls.forEach((s,i)=>D.t(s,M+150,D.y+30+i*38,30));D.y+=Math.max(1,ls.length)*38+8}
+  D.y+=14;
+}
+async function quotePdf(p){
+  const q=ensureQuote(p),its=q.items.filter(i=>i.qty>0);
+  if(!its.length)return toast('未有報價項目 No items');
+  if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
+  toast('Making PDF… 製作 PDF 中');
+  try{
+    const D=canvasDoc(),{M,W,F}=D,T=qTotals(q),no=qNo(q);
+    await docHeader(D,'報價單 QUOTATION',no,q.date);clientBlock(D,p,[]);
+    const cN=M+14,cQ=1000,cU=1030,cP=1320,cA=W-M-14,nameW=cQ-cN-110;
+    const head=()=>{D.x.fillStyle='#e9eceb';D.x.fillRect(M,D.y,W-2*M,56);D.t('項目',cN,D.y+38,28,700);D.t('數量',cQ,D.y+38,28,700,'#111','right');D.t('單位',cU,D.y+38,28,700);D.t('單價',cP,D.y+38,28,700,'#111','right');D.t('金額',cA,D.y+38,28,700,'#111','right');D.y+=56};
+    head();
+    const groups=[...new Set(its.map(i=>i.code?i.code[0]:''))].sort((a,b)=>{const ix=c=>{const k=FLOW_CATS.findIndex(x=>x.code===c);return c===''||k<0?1e6:k};return ix(a)-ix(b)});
+    for(const g of groups){
+      const gi=its.filter(i=>(i.code?i.code[0]:'')===g);let sub=0;gi.forEach(i=>sub+=qAmt(i));
+      D.room(120,head);D.t(g?`${g}　${catName(g)}`:'其他',cN,D.y+44,32,700,'#1F5C63');D.t(money(sub),cA,D.y+44,30,700,'#1F5C63','right');D.y+=60;
+      for(const i of gi){
+        const nl=D.wrap((i.code?i.code+'　':'')+i.name,nameW,`600 30px ${F}`);
+        const minHit=i.min&&i.qty*i.price<i.min;
+        const dl=D.wrap([i.detail,i.note,minHit?'（最低收費 '+money(i.min)+'）':''].filter(Boolean).join('\n'),nameW,`25px ${F}`);
+        const h=16+nl.length*40+dl.length*33+14;D.room(h,head);
+        nl.forEach((s,k)=>D.t(s,cN,D.y+16+30+k*40,30,600));
+        const y0=D.y+16+30;D.t(fq(i.qty),cQ,y0,30,400,'#111','right');D.t(i.unit,cU,y0,28,400,'#444');D.t(money(i.price),cP,y0,30,400,'#111','right');D.t(money(qAmt(i)),cA,y0,30,600,'#111','right');
+        dl.forEach((s,k)=>D.t(s,cN,D.y+16+nl.length*40+24+k*33,25,400,'#666'));
+        D.y+=h;D.x.fillStyle='#d5d9d8';D.x.fillRect(M,D.y-2,W-2*M,2);
+      }
+      D.y+=8;
+    }
+    D.room(330);D.y+=14;const lx=1080;
+    const tl=(a,b,big)=>{D.t(a,lx,D.y+36,big?36:30,big?700:400);D.t(b,cA,D.y+36,big?38:30,big?700:400,'#111','right');D.y+=big?58:46};
+    tl('小計',money(T.sub));if(T.disc>0)tl(q.disc.t==='pct'?`折扣 ${q.disc.v}%`:'折扣','−'+money(T.disc));
+    D.x.fillStyle='#111';D.x.fillRect(lx,D.y,W-M-lx,4);D.y+=10;tl('合計 HK$',money(T.total),true);D.y+=20;
+    D.room(300);D.t('付款安排',M,D.y+34,32,700);D.y+=52;
+    installments(T.total).forEach(s=>{D.t(`${s.label}（${s.pct}%）`,M+14,D.y+32,28);D.t(money(s.amt),cA,D.y+32,28,600,'#111','right');D.y+=44});D.y+=20;
+    const terms=[q.notes,CO.terms].filter(Boolean).join('\n');
+    if(terms){const ls=D.wrap(terms,W-2*M,`25px ${F}`);D.room(60+ls.length*34);D.t('備註及條款',M,D.y+34,30,700);D.y+=50;ls.forEach(s=>{D.t(s,M,D.y+26,25,400,'#444');D.y+=34});D.y+=20}
+    D.room(220);D.y+=50;D.x.fillStyle='#111';D.x.fillRect(M,D.y+60,560,2);D.x.fillRect(W-M-460,D.y+60,460,2);
+    D.t('客戶確認簽署',M,D.y+100,26,400,'#555');D.t('日期',W-M-460,D.y+100,26,400,'#555');
+    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} quote ${no}.pdf`);
+  }catch(e){toast('Could not make the PDF: '+(e.message||e))}
+}
+
+/* ----- invoices & payments ----- */
+const invNo=(q,n)=>q.seq?`I${q.year}${pad4(q.seq)}${qLetter(q.rev)}-${n}`:'';
+function ensurePay(p){if(!p.payments)p.payments=[];if(!p.invDate)p.invDate={};return p}
+function paidFor(p,n){return ensurePay(p).payments.filter(x=>x.inv===n).reduce((a,x)=>a+x.amt,0)}
+function payNodes(p){
+  ensurePay(p);const q=ensureQuote(p),T=qTotals(q),out=[];
+  if(!q.items.length||!q.seq){out.push(el('p',{className:'sub',textContent:'請先在「報價」加入項目，系統會按報價總額計出 50% / 40% / 10% 三期發票。'}),el('button',{type:'button',className:'pri',textContent:'前往報價',onclick:()=>{projTab='quote';showProject(p,true)}}));return out}
+  const ins=installments(T.total),paid=p.payments.reduce((a,x)=>a+x.amt,0);
+  out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:4px'},
+    el('b',{textContent:`報價單 ${qNo(q)}`}),
+    el('div',{style:'display:flex;justify-content:space-between'},el('span',{textContent:'報價總額'}),el('b',{textContent:money(T.total)})),
+    el('div',{style:'display:flex;justify-content:space-between'},el('span',{textContent:'已收款'}),el('b',{textContent:money(paid)})),
+    el('div',{style:'display:flex;justify-content:space-between;font-size:18px'},el('span',{textContent:'未收款'}),el('b',{style:paid<T.total?'color:#B0352D':'',textContent:money(Math.max(0,T.total-paid))}))));
+  for(const s of ins){
+    const pd=paidFor(p,s.n),st=pd>=s.amt&&s.amt>0?'已收':pd>0?'部分已收':'未收';
+    const di=el('input',{type:'date',id:'inv-d'+s.n,value:p.invDate[s.n]||'',onchange:()=>{p.invDate[s.n]=di.value;saveProject(p)}});
+    out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px'},
+      el('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'},el('b',{textContent:`${s.label}（${s.pct}%）`}),el('b',{textContent:money(s.amt)})),
+      el('div',{className:'sub',textContent:`發票 ${invNo(q,s.n)} · 已收 ${money(pd)} · `}),
+      el('span',{className:'chipx '+(st==='已收'?'ok':st==='未收'?'warn':''),textContent:st,style:'align-self:flex-start'}),
+      el('label',{},'發票日期 Issue date',di),
+      el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 發票',onclick:()=>invoicePdf(p,s.n)}),el('button',{type:'button',className:'pri',textContent:'＋ 記錄收款',onclick:()=>editPayment(p,null,s.n,Math.max(0,s.amt-pd))}))));
+  }
+  out.push(el('h3',{textContent:'收款記錄 Payments',style:'margin:8px 0 0'}));
+  if(!p.payments.length)out.push(el('p',{className:'sub',textContent:'還未有收款記錄。'}));
+  for(const x of [...p.payments].sort((a,b)=>(a.date||'').localeCompare(b.date||''))){
+    out.push(el('button',{type:'button',className:'plrow',style:'white-space:pre-line',textContent:`${x.date}　${money(x.amt)}　${x.inv?'第'+x.inv+'期':'其他'}${x.img?'　📎':''}\n${x.note||''}`,onclick:()=>editPayment(p,x)}));
+  }
+  out.push(el('button',{type:'button',textContent:'＋ 其他收款記錄',onclick:()=>editPayment(p,null,0,0)}));
+  return out;
+}
+function editPayment(p,x,inv,amt){
+  const box=$('#sheet'),isNew=!x;let file=null;
+  const d=el('input',{type:'date',id:'pay-d',value:x?x.date:today(),required:true}),a=el('input',{type:'text',inputMode:'decimal',id:'pay-a',value:x?x.amt:(amt||''),required:true});
+  const iv=el('select',{id:'pay-i'},...[[0,'其他'],[1,'第一期'],[2,'第二期'],[3,'第三期']].map(([v,t])=>el('option',{value:v,textContent:t})));iv.value=x?x.inv:inv||0;
+  const nt=el('input',{type:'text',id:'pay-n',value:x?x.note||'':'',placeholder:'例如：FPS／轉帳／支票'});
+  const fi=el('input',{type:'file',accept:'image/*',id:'pay-f',onchange:()=>{file=fi.files[0]||null;fnote.textContent=file?'已選擇：'+file.name:''}});
+  const fnote=el('div',{className:'sub',textContent:x&&x.img?'已有轉帳截圖（選新檔可更換）':''});
+  const view=x&&x.img?el('button',{type:'button',textContent:'查看轉帳截圖',onclick:async()=>{try{const u=URL.createObjectURL(await store.getImage(x.img));const w=el('div',{style:'background:#000;padding:8px'},el('img',{src:u,style:'width:100%'}),el('button',{type:'button',textContent:'Close',onclick:()=>{URL.revokeObjectURL(u);edit()}}));box.replaceChildren(w)}catch(e){toast('找不到截圖')}}}):null;
+  const edit=()=>{
+    const form=el('form',{className:'card'},el('h3',{textContent:isNew?'記錄收款':'修改收款記錄',style:'margin:0 0 10px'}),el('label',{},'收款日期',d),el('label',{},'金額 $',a),el('label',{},'對應發票',iv),el('label',{},'備註',nt),el('label',{},'轉帳截圖（可選）',fi),fnote,...(view?[view]:[]),
+      el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true}),...(!isNew?[el('button',{type:'button',className:'bad',textContent:'Remove',onclick:async()=>{if(!await confirmBox('刪除這筆收款記錄？'))return;await dropShot(x);p.payments=p.payments.filter(y=>y!==x);saveProject(p);box.hidden=true;showProject(p)}})]:[]),el('button',{className:'pri',textContent:'Save'})));
+    form.onsubmit=async e=>{e.preventDefault();
+      const o={id:x?x.id:uid(),date:d.value,amt:numv(a.value),inv:Number(iv.value)||0,note:nt.value.trim(),img:x?x.img:'',rec:x?x.rec:''};
+      if(!(o.amt>0))return toast('請輸入金額');
+      try{if(file){await dropShot(o);const u=URL.createObjectURL(file),im=await loadImg(u),k=Math.min(1,PHOTO[photoQ].px/Math.max(im.naturalWidth,im.naturalHeight)),cv=el('canvas',{width:Math.round(im.naturalWidth*k),height:Math.round(im.naturalHeight*k)});cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+        o.img=await store.saveImage(await toBlob(cv,PHOTO[photoQ].q));o.rec=uid();await store.put('photos',{id:o.rec,pid:p.id,img:o.img,marks:[],date:o.date,created:Date.now(),pay:true})}}
+      catch(err){return toast('截圖未能儲存 Screenshot not saved')}
+      if(x)Object.assign(x,o);else p.payments.push(o);
+      saveProject(p);box.hidden=true;showProject(p)};
+    box.replaceChildren(form);box.hidden=false;
+  };
+  edit();
+}
+async function dropShot(x){if(x&&x.rec){try{await store.remove('photos',x.rec);await store.deleteImage(x.img)}catch(e){}x.rec='';x.img=''}}
+async function invoicePdf(p,n){
+  const q=ensureQuote(p),T=qTotals(q),s=installments(T.total)[n-1];
+  if(!s||!(T.total>0))return toast('未有報價金額');
+  if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
+  ensurePay(p);if(!p.invDate[n]){p.invDate[n]=today();saveProject(p)}
+  toast('Making PDF… 製作 PDF 中');
+  try{
+    const D=canvasDoc(),{M,W,F}=D,no=invNo(q,n),pd=paidFor(p,n),all=p.payments.reduce((a,x)=>a+x.amt,0);
+    await docHeader(D,'發票 INVOICE',no,p.invDate[n]);clientBlock(D,p,[['報價單',qNo(q)]]);
+    D.x.fillStyle='#e9eceb';D.x.fillRect(M,D.y,W-2*M,56);D.t('說明',M+14,D.y+38,28,700);D.t('金額',W-M-14,D.y+38,28,700,'#111','right');D.y+=56;
+    const ls=D.wrap(`${p.name||'裝修工程'}　工程款項\n報價單 ${qNo(q)}　總額 ${money(T.total)}\n${s.label}（${s.pct}%）`,W-2*M-300,`30px ${F}`);
+    ls.forEach((t,i)=>D.t(t,M+14,D.y+50+i*42,30,i===0?600:400,i===0?'#111':'#444'));D.t(money(s.amt),W-M-14,D.y+50,32,700,'#111','right');D.y+=ls.length*42+50;D.rule(D.y,'#d5d9d8',2);D.y+=40;
+    const row=(a,b,big,col)=>{D.t(a,1000,D.y+36,big?36:30,big?700:400,col);D.t(b,W-M-14,D.y+36,big?38:30,big?700:600,col||'#111','right');D.y+=big?60:46};
+    row('本期金額',money(s.amt));row('本期已收',money(pd));D.x.fillStyle='#111';D.x.fillRect(1000,D.y,W-M-1000,4);D.y+=10;row('本期應付 HK$',money(Math.max(0,s.amt-pd)),true,'#B0352D');D.y+=16;
+    row('報價總額',money(T.total));row('累計已收',money(all));row('尚餘總額',money(Math.max(0,T.total-all)));D.y+=30;
+    if(CO.pay){const pl=D.wrap(CO.pay,W-2*M,`28px ${F}`);D.room(80+pl.length*38);D.t('收款方式',M,D.y+34,30,700);D.y+=54;pl.forEach(t=>{D.t(t,M,D.y+28,28,400,'#222');D.y+=38})}
+    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} invoice ${no}.pdf`);
   }catch(e){toast('Could not make the PDF: '+(e.message||e))}
 }
 
@@ -1393,18 +1703,18 @@ function showHome(){
     if(!hit.length)list.append(el('p',{className:'sub',textContent:projects.length?'No project matches.':'No projects yet. Tap “New project” before you start measuring.'}));
   };
   q.oninput=fill;
-  $('#app').replaceChildren((()=>{const g=el('button',{className:'iconbtn',ariaLabel:'Settings 設定',title:'Settings 設定',onclick:openSettings});g.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';return el('div',{className:'cardhead'},el('h1',{textContent:'Site Measure 度尺'}),g)})(),el('button',{className:'pri',textContent:'+ New project',onclick:()=>editProject()}),el('div',{className:'row'},el('button',{textContent:'🏷 Default tags 預設標籤',onclick:()=>manageTags('lib')}),el('button',{textContent:'Default material 預設物料',onclick:()=>manageMaterials('lib')})),(()=>{const b=el('button',{textContent:'💾 Backup 備份',onclick:backupDialog});return el('div',{className:'row'},b,el('button',{textContent:'♻ Restore 還原',onclick:restoreAll}))})(),q,list);
+  $('#app').replaceChildren((()=>{const g=el('button',{className:'iconbtn',ariaLabel:'Settings 設定',title:'Settings 設定',onclick:openSettings});g.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';return el('div',{className:'cardhead'},el('h1',{textContent:'Site Measure 度尺'}),g)})(),el('button',{className:'pri',textContent:'+ New project',onclick:()=>editProject()}),el('div',{className:'row'},el('button',{textContent:'💲 Price library 單價庫',onclick:openPrices}),el('button',{textContent:'🏢 Company 公司資料',onclick:openCompany})),el('div',{className:'row'},el('button',{textContent:'🏷 Default tags 預設標籤',onclick:()=>manageTags('lib')}),el('button',{textContent:'Default material 預設物料',onclick:()=>manageMaterials('lib')})),(()=>{const b=el('button',{textContent:'💾 Backup 備份',onclick:backupDialog});return el('div',{className:'row'},b,el('button',{textContent:'♻ Restore 還原',onclick:restoreAll}))})(),q,list);
   $('#app').append(el('p',{className:'sub',textContent:backupNote()}));
   if(!store.cloud)$('#app').append(el('p',{className:'sub',textContent:store.persistent?'Saved on this device only.':'This view cannot keep data. Projects are lost when you close it.'}));
   fill();
 }
 async function openProject(p){
-  current=p;projTab='photo';$('#app').replaceChildren(el('p',{className:'sub',textContent:'Opening folder…'}));
-  try{photos=(await store.photos(p.id)).sort((a,b)=>a.created-b.created)}
+  current=p;projTab='quote';$('#app').replaceChildren(el('p',{className:'sub',textContent:'Opening folder…'}));
+  try{photos=(await store.photos(p.id)).filter(x=>!x.pay).sort((a,b)=>a.created-b.created)}
   catch(e){$('#app').replaceChildren(el('p',{textContent:'Could not open this folder. Please try again.'}),el('button',{textContent:'Try again',onclick:()=>openProject(p)}),el('button',{textContent:'‹ Projects',onclick:showHome}));return}
   showProject(p);
 }
-let projTab='photo';
+let projTab='quote';
 function photoTab(p){
   const pick=(text,cls,cam)=>{const i=el('input',{type:'file',accept:'image/*',multiple:!cam,disabled:!store.canUpload,id:cam?'cam':'lib'});if(cam)i.setAttribute('capture','environment');i.onchange=async()=>{const fs=[...i.files];i.value='';if(!fs.length)return;if(cam)return addPhotos(fs,today());const d=await askDate('Photo date 相片日期（可選擇過去日子）',today());if(d)addPhotos(fs,d)};return el('span',{className:'btn file '+cls},text,i)};
   const grid=el('div',{className:'grid'});
@@ -1423,10 +1733,12 @@ function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
   const edit=el('button',{className:'iconbtn',ariaLabel:'Edit details 修改專案資料',title:'Edit details 修改專案資料',onclick:()=>editProject(p)});
   edit.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>';
-  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','相片紀錄\nPhotos'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial'],['flow','施工流程\nFlow']].map(([k,t])=>{
+  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['quote','報價\nQuote'],['pay','發票收款\nInvoice'],['flow','施工流程\nFlow'],['photo','工程管理\n相片 Photos'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial']].map(([k,t])=>{
     const b=el('button',{type:'button',textContent:t,role:'tab',onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}));
   let body;
-  if(projTab==='rec')body=matRecordNodes(p);
+  if(projTab==='quote')body=quoteNodes(p);
+  else if(projTab==='pay')body=payNodes(p);
+  else if(projTab==='rec')body=matRecordNodes(p);
   else if(projTab==='flow')body=flowNodes(p);
   else if(projTab==='mat'){const host=el('div',{className:'mm inline'});manageMaterials(p,host);body=[host]}
   else body=photoTab(p);
@@ -1434,6 +1746,7 @@ function showProject(p,fresh){
     el('div',{},el('button',{textContent:'‹ Projects',onclick:showHome})),
     el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),edit),
     tabs,el('div',{className:'ptab-body'},...body));
+  {const sl=tabs.querySelector('[aria-selected=true]');if(sl)tabs.scrollLeft=Math.max(0,sl.offsetLeft-24)}
   window.scrollTo(0,keep);
 }
 async function addPhotos(files,date){
@@ -1453,7 +1766,7 @@ async function addPhotos(files,date){
 }
 async function deleteProject(p){
   if(!await confirmBox(`Delete “${p.name}” and all its photos? This cannot be undone.`))return;
-  try{for(const ph of photos){await store.remove('photos',ph.id);await store.deleteImage(ph.img)}await store.remove('projects',p.id)}
+  try{for(const ph of await store.photos(p.id)){await store.remove('photos',ph.id);await store.deleteImage(ph.img)}await store.remove('projects',p.id)}
   catch(e){return toast('Delete did not finish. Try again.')}
   projects=projects.filter(x=>x.id!==p.id);showHome();
 }
@@ -1788,7 +2101,7 @@ $('#del').onclick=async()=>{
 async function start(){
   try{await navigator.storage?.persist?.()}catch(e){}
   store=await localStore();
-  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__');projects=projects.filter(x=>x.id!=='__tags__'&&x.id!=='__mats__');if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&Array.isArray(tg.sets)&&tg.sets.length===3)tagLib=tg.sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));
+  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__'),pr=projects.find(x=>x.id==='__prices__'),co=projects.find(x=>x.id==='__co__');projects=projects.filter(x=>!SPECIAL.has(x.id));if(validPrices(pr))applyPrices(pr);applyCo(co);if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&Array.isArray(tg.sets)&&tg.sets.length===3)tagLib=tg.sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));
     else if(tg&&Array.isArray(tg.list)){const old=pad(tg.list),was=pad(['插座 Socket','燈掣 Switch','電箱 DB box','對講機 Intercom','窗 Window','門 Door','橫樑 Beam','水喉 Pipe']);if(JSON.stringify(old)!==JSON.stringify(was))tagLib[0].list=old}
     showHome();store.migrate?.().catch(()=>{})}
   catch(e){$('#app').replaceChildren(el('p',{textContent:'Could not load your projects. Please try again.'}),el('button',{textContent:'Try again',onclick:start}))}
