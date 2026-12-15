@@ -627,13 +627,13 @@ async function flatten(p){
 const toBlob=(cv,q=.9)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('export')),'image/jpeg',q));
 const safeName=s=>s.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'site';
 
-async function deliver(blob,filename){
+async function deliver(blob,filename,text){
   if(downloads){
     try{await downloads.save({filename,data:blob});return true}
     catch(e){if(e.code==='declined')return false;toast('Could not save the file ('+e.code+'). Try again.');return false}
   }
   const file=new File([blob],filename,{type:blob.type});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share(text?{files:[file],text}:{files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
   if(blob.type.startsWith('image/')){
     const r=new FileReader;r.onload=()=>{const box=$('#preview');box.replaceChildren(el('div',{},el('p',{textContent:'Press and hold the picture to save or share it.',style:'color:#fff'}),el('img',{src:r.result,alt:filename}),el('button',{textContent:'Close',onclick:()=>box.hidden=true})));box.hidden=false};r.readAsDataURL(blob);
   }else{const a=el('a',{href:URL.createObjectURL(blob),download:filename});document.body.append(a);a.click();a.remove();return true}
@@ -649,7 +649,7 @@ function sheet(fields,{title,chips,remove}={}){
     for(const f of fields){
       const i=el(f.type==='area'?'textarea':'input',{id:'f-'+f.k,value:f.v||'',required:!!f.req,placeholder:f.ph||''});
       if(f.type!=='area')i.type=f.type||'text';if(f.mode)i.inputMode=f.mode;
-      inputs[f.k]=i;form.append(el('label',{},f.label,i));
+      inputs[f.k]=i;if(f.list){i.setAttribute('list','dl-'+f.k);form.append(el('datalist',{id:'dl-'+f.k},...f.list.map(t=>el('option',{value:t}))))}if(f.onpick)i.addEventListener('change',()=>f.onpick(i.value.trim(),inputs));form.append(el('label',{},f.label,i));
     }
     if(chips)form.append(el('div',{className:'chips'},...chips.map(t=>el('button',{type:'button',textContent:t,onclick:()=>inputs.text.value=t}))));
     const row=el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel',onclick:()=>close(null)}));
@@ -664,7 +664,7 @@ const confirmBox=(msg,yes='Delete',no='Keep',cls='bad')=>new Promise(done=>{cons
 async function editProject(p){
   const v=await sheet([
     {k:'name',label:'Project name 項目名稱',v:p?.name,req:true},{k:'address',label:'Address 地址',v:p?.address},
-    {k:'client',label:'Client 客戶',v:p?.client},{k:'phone',label:'Phone 電話',v:p?.phone,mode:'tel'},{k:'date',label:'Date 日期',type:'date',v:p?.date||today()},
+    {k:'client',label:'Client 客戶（可揀舊客戶）',v:p?.client,list:[...new Set(projects.map(x=>x.client).filter(Boolean))],onpick:(val,inp)=>{const m=projects.find(x=>x.client===val&&(x.phone||x.address));if(m){if(!inp.phone.value&&m.phone)inp.phone.value=m.phone;if(!inp.address.value&&m.address)inp.address.value=m.address}}},{k:'phone',label:'Phone 電話',v:p?.phone,mode:'tel'},{k:'date',label:'Date 日期',type:'date',v:p?.date||today()},
     {k:'notes',label:'Notes 備註',type:'area',v:p?.notes}],{title:p?'Project details':'New project'});
   if(!v)return;
   const o={...(p||{id:uid(),tags:clone(tagLib),mat:clone(matLib)}),...v};
@@ -751,7 +751,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=20;
+const APP_VERSION=21;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -1070,11 +1070,13 @@ async function flowPdf(p,internal){
 /* ---------- V20: 單價庫 → 報價 → 施工流程 → 發票收款 ---------- */
 const SPECIAL=new Set(['__tags__','__mats__','__prices__','__co__']);
 const DEFAULT_TERMS='1. 報價有效期 30 日。\n2. 付款安排：開工前 50%、工程中期 40%、完工驗收後 10%。\n3. 報價不包括政府部門收費及工程範圍以外的項目。\n4. 如需增加或更改工程，將另行報價。';
-let CO={name:'',phone:'',email:'',address:'',pay:'',terms:DEFAULT_TERMS,logo:''};
-const priceRec=()=>({id:'__prices__',name:'__prices__',date:'',cats:FLOW_CATS,items:FLOW_ITEMS});
+const DEF_MSG='{客戶} 您好，附上「{項目}」{類型} {單號}，金額 {金額}。如有任何問題請隨時聯絡。{公司}';
+let PKGS=[];
+let CO={name:'',phone:'',email:'',address:'',pay:'',terms:DEFAULT_TERMS,msg:DEF_MSG,logo:''};
+const priceRec=()=>({id:'__prices__',name:'__prices__',date:'',cats:FLOW_CATS,items:FLOW_ITEMS,pkgs:PKGS});
 const coRec=()=>({id:'__co__',name:'__co__',date:'',...CO});
 const validPrices=m=>!!m&&Array.isArray(m.cats)&&Array.isArray(m.items)&&m.cats.every(c=>c&&c.code&&c.name)&&m.items.every(i=>Array.isArray(i)&&i.length>=5&&String(i[0]).length>=2);
-const applyPrices=m=>{FLOW_CATS=m.cats;FLOW_ITEMS=m.items};
+const applyPrices=m=>{FLOW_CATS=m.cats;FLOW_ITEMS=m.items;PKGS=Array.isArray(m.pkgs)?m.pkgs:[]};
 const applyCo=m=>{if(m&&typeof m==='object')for(const k of Object.keys(CO))if(typeof m[k]==='string')CO[k]=m[k]};
 async function savePrices(){try{await store.put('projects',priceRec())}catch(e){toast('單價庫未能儲存 Not saved')}}
 async function saveCo(){try{await store.put('projects',coRec())}catch(e){toast('公司資料未能儲存 Not saved')}}
@@ -1092,11 +1094,12 @@ async function editItem(i,cat){
     {k:'price',label:'單價 Price $',mode:'decimal',v:i?i[3]:''},
     {k:'min',label:'最低收費 Minimum charge $（沒有請留空）',mode:'decimal',v:i&&i[4]?i[4]:''},
     {k:'ptype',label:'類型（判工／自家工人，可留空）',v:i?i[5]:''},
+    {k:'cost',label:'成本價 Cost $（內部用，不會印在報價單；可留空）',mode:'decimal',v:i&&i[7]?i[7]:''},
     {k:'detail',label:'報價單說明（會印在客人版報價單，可留空）',type:'area',v:i?i[6]:''}],
     {title:i?`${i[0]}　修改項目`:`${cat.code} ${cat.name}　新增項目`,remove:!!i});
   if(!v)return;
   if(v==='remove'){if(!await confirmBox(`把「${i[1]}」從單價庫刪除？已做好的報價單不受影響。`,'刪除 Delete','保留 Keep'))return;FLOW_ITEMS=FLOW_ITEMS.filter(x=>x!==i)}
-  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail];
+  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail,numv(v.cost)];
     if(i)row.forEach((x,k)=>{i[k]=x});else{FLOW_ITEMS.push(row);plibOpen.add(cat.code)}}
   FLOW_ITEMS.sort((a,b)=>FLOW_CATS.findIndex(c=>c.code===a[0][0])-FLOW_CATS.findIndex(c=>c.code===b[0][0])||a[0].localeCompare(b[0]));
   await savePrices();return true;
@@ -1122,7 +1125,7 @@ function openPrices(){
       const d=el('details',{className:'wk'});d.open=!!kw||plibOpen.has(c.code);
       d.ontoggle=()=>{if(kw)return;d.open?plibOpen.add(c.code):plibOpen.delete(c.code)};
       d.append(el('summary',{style:'font-weight:600;padding:8px 0',textContent:`${c.code}　${c.name}（${all.length}）`}));
-      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}`,onclick:async()=>{if(await editItem(i))draw()}}));
+      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}${i[7]?' · 成本 '+money(i[7]):''}`,onclick:async()=>{if(await editItem(i))draw()}}));
       d.append(el('div',{className:'row',style:'margin:6px 0 10px'},
         el('button',{type:'button',textContent:'＋ 新增項目',onclick:async()=>{if(await editItem(null,c))draw()}}),
         el('button',{type:'button',textContent:'改類別名稱／刪除',onclick:async()=>{if(await editCat(c))draw()}})));
@@ -1142,8 +1145,8 @@ function openPrices(){
 }
 async function exportPrices(){
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明'].map(q).join(',')];
-  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||''].map(q).join(',')));
+  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明','成本'].map(q).join(',')];
+  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||'',i[7]||''].map(q).join(',')));
   await deliver(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}),`price library ${today()}.csv`);
 }
 
@@ -1158,7 +1161,7 @@ function openCompany(){
   const form=el('form',{className:'card'},el('h3',{textContent:'公司資料 Company（印在報價單及發票）',style:'margin:0 0 10px'}),
     mk('name','公司名稱 Company name'),mk('phone','電話 Phone'),mk('email','電郵 Email'),mk('address','地址 Address'),
     el('label',{},'Logo（可選）',file,prev),el('button',{type:'button',textContent:'移除 Logo',onclick:()=>{logo='';prev.hidden=true}}),
-    mk('pay','收款資料（銀行戶口／FPS，印在發票）',true),mk('terms','報價單條款 Terms',true),
+    mk('pay','收款資料（銀行戶口／FPS，印在發票）',true),mk('terms','報價單條款 Terms',true),mk('msg','分享訊息範本（可用 {客戶} {項目} {類型} {單號} {金額} {公司}）',true),
     el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true}),el('button',{className:'pri',textContent:'Save'})));
   form.onsubmit=async e=>{e.preventDefault();for(const k of Object.keys(f))CO[k]=f[k].value.trim();CO.logo=logo;box.hidden=true;await saveCo();toast('已儲存 Saved')};
   box.replaceChildren(form);box.hidden=false;
@@ -1168,7 +1171,7 @@ function openCompany(){
 const pad4=n=>String(n).padStart(4,'0');
 const qLetter=r=>String.fromCharCode(65+(r||0));
 const qNo=q=>q&&q.seq?`Q${q.year}${pad4(q.seq)}${qLetter(q.rev)}`:'';
-const qItemFrom=(it,qty)=>({id:uid(),code:it[0],name:it[1],unit:it[2],price:it[3],min:it[4]||0,qty,note:'',detail:it[6]||''});
+const qItemFrom=(it,qty)=>({id:uid(),code:it[0],name:it[1],unit:it[2],price:it[3],min:it[4]||0,qty,note:'',detail:it[6]||'',cost:it[7]||0});
 function ensureQuote(p){
   if(p.quote)return p.quote;
   const q={year:0,seq:0,rev:0,date:today(),disc:{t:'amt',v:0},notes:'',items:[],hist:[]},f=p.flow;
@@ -1182,7 +1185,8 @@ const quoteItems=p=>ensureQuote(p).items.filter(i=>i.qty>0);
 function qTotals(q){
   const its=q.items.filter(i=>i.qty>0);let sub=0;its.forEach(i=>sub+=qAmt(i));
   const d=q.disc||{t:'amt',v:0},disc=Math.min(sub,d.t==='pct'?sub*(Number(d.v)||0)/100:Number(d.v)||0);
-  return {sub,disc,total:Math.max(0,sub-disc),n:its.length};
+  let cost=0,nocost=0;its.forEach(i=>{if(i.cost>0)cost+=i.qty*i.cost;else nocost++});
+  const total=Math.max(0,sub-disc);return {sub,disc,total,n:its.length,cost,nocost,profit:total-cost,margin:total>0?(total-cost)/total*100:0};
 }
 function touchQuote(p){
   const q=ensureQuote(p);
@@ -1230,10 +1234,10 @@ function pickItems(p){
 }
 async function editQItem(p,it){
   const q=ensureQuote(p),isNew=!it;
-  const v=await sheet([{k:'name',label:'項目名稱 Item',v:it?.name,req:true},{k:'unit',label:'單位 Unit',v:it?it.unit:'項'},{k:'price',label:'單價 Price $',mode:'decimal',v:it?it.price:''},{k:'qty',label:'數量 Qty',mode:'decimal',v:it?it.qty:1},{k:'min',label:'最低收費 Minimum $（沒有請留空）',mode:'decimal',v:it&&it.min?it.min:''},{k:'note',label:'備註（會印在報價單）',type:'area',v:it?.note}],{title:isNew?'自訂項目 Custom item':(it.code?it.code+'　':'')+'修改項目',remove:!isNew});
+  const v=await sheet([{k:'name',label:'項目名稱 Item',v:it?.name,req:true},{k:'unit',label:'單位 Unit',v:it?it.unit:'項'},{k:'price',label:'單價 Price $',mode:'decimal',v:it?it.price:''},{k:'qty',label:'數量 Qty',mode:'decimal',v:it?it.qty:1},{k:'min',label:'最低收費 Minimum $（沒有請留空）',mode:'decimal',v:it&&it.min?it.min:''},{k:'cost',label:'成本單價 Cost $（內部用）',mode:'decimal',v:it&&it.cost?it.cost:''},{k:'note',label:'備註（會印在報價單）',type:'area',v:it?.note}],{title:isNew?'自訂項目 Custom item':(it.code?it.code+'　':'')+'修改項目',remove:!isNew});
   if(!v)return;
   if(v==='remove')q.items=q.items.filter(x=>x!==it);
-  else{const o={name:v.name,unit:v.unit||'項',price:numv(v.price),qty:numv(v.qty),min:numv(v.min),note:v.note};if(isNew)q.items.push({id:uid(),code:'',detail:'',...o});else Object.assign(it,o)}
+  else{const o={name:v.name,unit:v.unit||'項',price:numv(v.price),qty:numv(v.qty),min:numv(v.min),cost:numv(v.cost),note:v.note};if(isNew)q.items.push({id:uid(),code:'',detail:'',...o});else Object.assign(it,o)}
   touchQuote(p);showProject(p);
 }
 
@@ -1246,6 +1250,7 @@ function quoteNodes(p){
     el('div',{className:'sub',style:'white-space:pre-line',textContent:[`客戶：${p.client||'—'}　電話：${p.phone||'—'}`,`地址：${p.address||'—'}`].join('\n')}),
     el('div',{className:'row'},el('label',{},'報價日期 Date',dateIn),el('button',{type:'button',textContent:'修改客戶資料',style:'align-self:flex-end',onclick:()=>editProject(p)}))));
   out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'＋ 從單價庫加入項目',onclick:()=>pickItems(p)}),el('button',{type:'button',textContent:'＋ 自訂項目',onclick:()=>editQItem(p,null)})));
+  out.push(el('div',{className:'row'},el('button',{type:'button',textContent:'📦 套餐 Packages',onclick:()=>openPackages(p)}),el('button',{type:'button',textContent:'📋 複製其他項目報價',onclick:()=>copyQuote(p)})));
   if(!q.items.length)out.push(el('p',{className:'sub',textContent:'還未有報價項目。按「從單價庫加入項目」，剔選項目、改價錢、輸入數量。報價做好後，「施工流程」會自動由這些項目排出。'}));
   const groups=[...new Set(q.items.map(i=>i.code?i.code[0]:''))];
   groups.sort((a,b)=>{const ix=c=>{const k=FLOW_CATS.findIndex(x=>x.code===c);return c===''||k<0?1e6:k};return ix(a)-ix(b)});
@@ -1270,8 +1275,12 @@ function quoteNodes(p){
     const line=(a,b,big)=>el('div',{style:`display:flex;justify-content:space-between;${big?'font-size:20px;font-weight:700;border-top:2px solid var(--fg);padding-top:8px;margin-top:4px':''}`},el('span',{textContent:a}),el('span',{textContent:b}));
     out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px'},line('小計 Subtotal',money(T.sub)),el('div',{className:'row'},dt,dv),...(T.disc>0?[line('折扣 Discount','−'+money(T.disc))]:[]),line('合計 Total',money(T.total),true),notes,
       el('p',{className:'sub',style:'margin:0',textContent:'金額 = 數量 × 單價；有最低收費的項目，不足時按最低收費計。'})));
+    if(T.cost>0)out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:4px;background:var(--bg2,transparent)'},el('b',{textContent:'內部成本及毛利（不會印在客人版）'}),
+      el('div',{style:'display:flex;justify-content:space-between'},el('span',{textContent:'成本'}),el('b',{textContent:money(T.cost)})),
+      el('div',{style:'display:flex;justify-content:space-between'},el('span',{textContent:'毛利'}),el('b',{style:T.profit<0?'color:#B0352D':'',textContent:`${money(T.profit)}（${T.margin.toFixed(1)}%）`})),
+      ...(T.nocost?[el('div',{className:'sub',textContent:`有 ${T.nocost} 個項目未輸入成本，毛利未計這些項目的成本。`})]:[])));
     const hist=(q.hist||[]).map(h=>`${qLetter(h.rev)}版 ${h.date} ${money(h.total)}`).join('；');
-    out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'PDF 客人版報價單',onclick:()=>quotePdf(p)}),el('button',{type:'button',textContent:'新版本 New revision',onclick:async()=>{
+    out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'PDF 客人版報價單',onclick:()=>quotePdf(p)}),el('button',{type:'button',textContent:'WhatsApp 客戶',onclick:()=>waOpen(p,'報價單',qNo(q),T.total)}),el('button',{type:'button',textContent:'新版本 New revision',onclick:async()=>{
       if(!q.seq)return toast('請先加入項目');
       if(!await confirmBox(`把報價單 ${qNo(q)} 存成舊版本，並開新版本 ${qNo({...q,rev:q.rev+1})}？項目會保留，可繼續修改。`,'開新版本','取消','pri'))return;
       (q.hist=q.hist||[]).push({rev:q.rev,date:q.date,total:T.total});q.rev++;q.date=today();touchQuote(p);showProject(p)}})));
@@ -1289,10 +1298,10 @@ function canvasDoc(){
   D.room=(h,after)=>{if(D.y+h>H-M-50){D.page();if(after)after()}};
   D.t=(s,xp,yp,sz=30,wt=400,col='#111',al='left')=>{const g=D.x;g.font=`${wt} ${sz}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(String(s),xp,yp)};
   D.rule=(yp,col='#111',th=3)=>{D.x.fillStyle=col;D.x.fillRect(M,yp,W-2*M,th)};
-  D.finish=async(footer,fname)=>{
+  D.finish=async(footer,fname,text)=>{
     pages.forEach((q,i)=>{const g=q.getContext('2d');g.font=`24px ${F}`;g.fillStyle='#777';g.textAlign='center';g.fillText(`${footer}  ·  ${i+1} / ${pages.length}`,W/2,H-45)});
     let pdf;for(const q of pages){if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p',hotfixes:['px_scaling']});else pdf.addPage([W,H],'p');pdf.addImage(q.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
-    return deliver(pdf.output('blob'),fname);
+    return deliver(pdf.output('blob'),fname,text);
   };
   D.page();return D;
 }
@@ -1346,8 +1355,53 @@ async function quotePdf(p){
     if(terms){const ls=D.wrap(terms,W-2*M,`25px ${F}`);D.room(60+ls.length*34);D.t('備註及條款',M,D.y+34,30,700);D.y+=50;ls.forEach(s=>{D.t(s,M,D.y+26,25,400,'#444');D.y+=34});D.y+=20}
     D.room(220);D.y+=50;D.x.fillStyle='#111';D.x.fillRect(M,D.y+60,560,2);D.x.fillRect(W-M-460,D.y+60,460,2);
     D.t('客戶確認簽署',M,D.y+100,26,400,'#555');D.t('日期',W-M-460,D.y+100,26,400,'#555');
-    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} quote ${no}.pdf`);
+    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} quote ${no}.pdf`,shareMsg(p,'報價單',no,T.total));
   }catch(e){toast('Could not make the PDF: '+(e.message||e))}
+}
+
+
+/* ----- share / packages / copy ----- */
+function shareMsg(p,type,no,amt){return (CO.msg||DEF_MSG).replace(/\{客戶\}/g,p.client||'').replace(/\{項目\}/g,p.name||'').replace(/\{類型\}/g,type).replace(/\{單號\}/g,no||'').replace(/\{金額\}/g,money(amt)).replace(/\{公司\}/g,CO.name||'').trim()}
+function waOpen(p,type,no,amt){
+  let n=String(p.phone||'').replace(/\D/g,'');if(n.length===8)n='852'+n;
+  const a=el('a',{href:`https://wa.me/${n}?text=${encodeURIComponent(shareMsg(p,type,no,amt))}`,target:'_blank',rel:'noopener'});document.body.append(a);a.click();a.remove();
+}
+function openPackages(p){
+  const box=$('#sheet'),q=ensureQuote(p);
+  const draw=()=>{
+    const rows=PKGS.map(k=>{const its=k.items.filter(x=>itemOf(x.code));
+      return el('div',{style:'display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)'},
+        el('div',{style:'flex:1;min-width:0'},el('b',{textContent:k.name}),el('div',{className:'sub',textContent:`${its.length} 個項目`})),
+        el('button',{type:'button',className:'pri',textContent:'加入',onclick:()=>{let n=0;for(const x of its){if(!q.items.some(y=>y.code===x.code)){q.items.push(qItemFrom(itemOf(x.code),x.qty||1));n++}}orderQuote(q);touchQuote(p);box.hidden=true;showProject(p);toast(n?`已加入 ${n} 項`:'這些項目已在報價內')}}),
+        el('button',{type:'button',className:'bad',textContent:'✕','aria-label':'刪除套餐',onclick:async()=>{if(await confirmBox(`刪除套餐「${k.name}」？`,'刪除','保留')){PKGS=PKGS.filter(x=>x!==k);await savePrices()}draw()}}))});
+    box.replaceChildren(el('div',{className:'card'},el('h3',{textContent:'套餐 Packages',style:'margin:0 0 6px'}),
+      el('p',{className:'sub',style:'margin:0 0 6px',textContent:'把一組常用項目存成套餐，一按加入報價。已在報價內的項目不會重複加入。'}),
+      ...(rows.length?rows:[el('p',{className:'sub',textContent:'還未有套餐。先在報價加好項目，再按下面「存成新套餐」。'})]),
+      el('div',{className:'row',style:'margin-top:8px'},el('button',{type:'button',textContent:'把目前報價存成新套餐',onclick:async()=>{
+        const its=q.items.filter(i=>i.code&&i.qty>0&&itemOf(i.code));if(!its.length){toast('報價內未有單價庫項目');return}
+        const v=await sheet([{k:'name',label:'套餐名稱（例如：廚房全套）',req:true}],{title:'存成新套餐'});
+        if(v){PKGS.push({id:uid(),name:v.name,items:its.map(i=>({code:i.code,qty:i.qty}))});await savePrices();toast('已儲存套餐')}draw()}}),
+        el('button',{type:'button',textContent:'Close',onclick:()=>box.hidden=true}))));
+    box.hidden=false;
+  };
+  draw();
+}
+async function copyQuote(p){
+  const box=$('#sheet'),q=ensureQuote(p),src=projects.filter(x=>x.id!==p.id&&x.quote&&x.quote.items.length).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!src.length){toast('未有其他項目的報價可以複製');return}
+  box.replaceChildren(el('div',{className:'card'},el('h3',{textContent:'複製其他項目的報價',style:'margin:0 0 6px'}),
+    el('p',{className:'sub',style:'margin:0 0 6px',textContent:'項目、單價、折扣和備註會複製過來，客戶資料及報價單號不變。'}),
+    ...src.map(x=>el('button',{type:'button',className:'plrow',textContent:`${x.name}${x.client?' · '+x.client:''}\n${qNo(x.quote)||'—'} · ${money(qTotals(x.quote).total)}`,onclick:async()=>{
+      if(q.items.length&&!await confirmBox(`報價內已有 ${q.items.length} 個項目，用「${x.name}」的報價取代？`,'取代 Replace','取消 Cancel','pri'))return;
+      q.items=x.quote.items.map(i=>({...i,id:uid()}));q.disc={...x.quote.disc};q.notes=x.quote.notes||'';orderQuote(q);touchQuote(p);box.hidden=true;showProject(p);toast('已複製報價')}})),
+    el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true})));
+  box.hidden=false;
+}
+function projSummary(p){
+  if(!p.quote||!p.quote.items.some(i=>i.qty>0))return null;
+  const T=qTotals(p.quote),paid=(p.payments||[]).reduce((a,x)=>a+x.amt,0);
+  const c=flowCalc(p),act=c.rows.filter(r=>r.on),done=act.filter(r=>p.flow.done[r.code]).length;
+  return {no:qNo(p.quote),total:T.total,paid,left:Math.max(0,T.total-paid),pct:act.length?Math.round(done/act.length*100):0};
 }
 
 /* ----- invoices & payments ----- */
@@ -1371,7 +1425,7 @@ function payNodes(p){
       el('div',{className:'sub',textContent:`發票 ${invNo(q,s.n)} · 已收 ${money(pd)} · `}),
       el('span',{className:'chipx '+(st==='已收'?'ok':st==='未收'?'warn':''),textContent:st,style:'align-self:flex-start'}),
       el('label',{},'發票日期 Issue date',di),
-      el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 發票',onclick:()=>invoicePdf(p,s.n)}),el('button',{type:'button',className:'pri',textContent:'＋ 記錄收款',onclick:()=>editPayment(p,null,s.n,Math.max(0,s.amt-pd))}))));
+      el('div',{className:'row'},el('button',{type:'button',textContent:'PDF 發票',onclick:()=>invoicePdf(p,s.n)}),el('button',{type:'button',textContent:'WhatsApp 提醒',onclick:()=>waOpen(p,'發票',invNo(q,s.n),Math.max(0,s.amt-pd))}),el('button',{type:'button',className:'pri',textContent:'＋ 記錄收款',onclick:()=>editPayment(p,null,s.n,Math.max(0,s.amt-pd))}))));
   }
   out.push(el('h3',{textContent:'收款記錄 Payments',style:'margin:8px 0 0'}));
   if(!p.payments.length)out.push(el('p',{className:'sub',textContent:'還未有收款記錄。'}));
@@ -1421,7 +1475,7 @@ async function invoicePdf(p,n){
     row('本期金額',money(s.amt));row('本期已收',money(pd));D.x.fillStyle='#111';D.x.fillRect(1000,D.y,W-M-1000,4);D.y+=10;row('本期應付 HK$',money(Math.max(0,s.amt-pd)),true,'#B0352D');D.y+=16;
     row('報價總額',money(T.total));row('累計已收',money(all));row('尚餘總額',money(Math.max(0,T.total-all)));D.y+=30;
     if(CO.pay){const pl=D.wrap(CO.pay,W-2*M,`28px ${F}`);D.room(80+pl.length*38);D.t('收款方式',M,D.y+34,30,700);D.y+=54;pl.forEach(t=>{D.t(t,M,D.y+28,28,400,'#222');D.y+=38})}
-    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} invoice ${no}.pdf`);
+    await D.finish(`${CO.name||''} ${no}`.trim(),`${safeName(p.name||'project')} invoice ${no}.pdf`,shareMsg(p,'發票',no,s.amt));
   }catch(e){toast('Could not make the PDF: '+(e.message||e))}
 }
 
@@ -1699,7 +1753,7 @@ function showHome(){
   const q=el('input',{type:'text',id:'search',placeholder:'Search name or address'});
   const fill=()=>{
     const hit=projects.filter(p=>(p.name+' '+p.address+' '+p.client).toLowerCase().includes(q.value.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
-    list.replaceChildren(...hit.map(p=>el('button',{className:'proj',onclick:()=>openProject(p)},el('b',{textContent:'📁 '+p.name}),el('span',{className:'sub',textContent:[p.date,p.address].filter(Boolean).join(' · ')}))));
+    list.replaceChildren(...hit.map(p=>el('button',{className:'proj',onclick:()=>openProject(p)},el('b',{textContent:'📁 '+p.name}),el('span',{className:'sub',textContent:[p.date,p.client,p.address].filter(Boolean).join(' · ')}),...(()=>{const m=projSummary(p);if(!m)return [];return [el('span',{className:'sub',style:'display:flex;gap:10px;flex-wrap:wrap'},el('span',{textContent:(m.no?m.no+' ':'')+money(m.total)}),el('span',{textContent:'已收 '+money(m.paid)}),el('span',{style:m.left>0?'color:#B0352D;font-weight:600':'color:#2E7D4F;font-weight:600',textContent:m.left>0?'未收 '+money(m.left):'已收齊'}),el('span',{textContent:'施工 '+m.pct+'%'}))]})())));
     if(!hit.length)list.append(el('p',{className:'sub',textContent:projects.length?'No project matches.':'No projects yet. Tap “New project” before you start measuring.'}));
   };
   q.oninput=fill;
