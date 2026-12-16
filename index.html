@@ -751,7 +751,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=21;
+const APP_VERSION=22;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -1076,7 +1076,7 @@ let CO={name:'',phone:'',email:'',address:'',pay:'',terms:DEFAULT_TERMS,msg:DEF_
 const priceRec=()=>({id:'__prices__',name:'__prices__',date:'',cats:FLOW_CATS,items:FLOW_ITEMS,pkgs:PKGS});
 const coRec=()=>({id:'__co__',name:'__co__',date:'',...CO});
 const validPrices=m=>!!m&&Array.isArray(m.cats)&&Array.isArray(m.items)&&m.cats.every(c=>c&&c.code&&c.name)&&m.items.every(i=>Array.isArray(i)&&i.length>=5&&String(i[0]).length>=2);
-const applyPrices=m=>{FLOW_CATS=m.cats;FLOW_ITEMS=m.items;PKGS=Array.isArray(m.pkgs)?m.pkgs:[]};
+const applyPrices=m=>{FLOW_CATS=m.cats;FLOW_ITEMS=m.items;PKGS=Array.isArray(m.pkgs)?m.pkgs:[];applyRefs()};
 const applyCo=m=>{if(m&&typeof m==='object')for(const k of Object.keys(CO))if(typeof m[k]==='string')CO[k]=m[k]};
 async function savePrices(){try{await store.put('projects',priceRec())}catch(e){toast('單價庫未能儲存 Not saved')}}
 async function saveCo(){try{await store.put('projects',coRec())}catch(e){toast('公司資料未能儲存 Not saved')}}
@@ -1084,6 +1084,17 @@ const numv=s=>{const n=Number(String(s).replace(/[$,\s]/g,''));return isFinite(n
 const catName=code=>{const c=FLOW_CATS.find(x=>x.code===code);return c?c.name:'其他'};
 const qAmt=i=>i.qty>0?Math.max(i.qty*i.price,i.min||0):0;
 
+
+const REFS={D01:[15,35,'拆舊瓷磚（Wanhelp）；你的項目含打深40mm及清理，通常較高'],D02:[15,35,'拆舊瓷磚（Wanhelp）'],
+D03:[6500,10945,'廚房打拆（藝創／HK Create）'],D04:[6000,10945,'浴室打拆（藝創／HK Create）'],D05:[2300,4620,'每車／每趟（藝創／HK Create）'],
+F01:[6500,7480,'更換電箱（藝創／HK Create）'],F05:[3685,3685,'獨立電路（HK Create）'],F07:[704,750,'13A 單蘇（HK Create／藝創）'],F08:[1150,1300,'13A 孖蘇（HK Create／藝創）'],
+F18:[1150,1300,'電話／網絡位（藝創／HK Create）'],F19:[1150,1300,'電話／網絡位（藝創／HK Create）'],B01:[1500,5000,'冷氣棚架（Wanhelp，視高度及位置）'],
+H01:[24,70,'地台平整（HK Create／Wanhelp）'],H02:[40,130,'鋪地磚人工：大磚40–70、小磚70–130（Wanhelp）'],H04:[3500,5335,'浴室防水（藝創／HK Create）'],H05:[110,110,'新砌磚牆（藝創，可能已連料）'],
+I01:[40,130,'鋪磚人工（Wanhelp）'],I02:[40,130,'鋪磚人工（Wanhelp）'],I03:[40,130,'鋪磚人工（Wanhelp）'],I04:[40,130,'鋪磚人工（Wanhelp）'],
+K01:[20,30,'石塑地板安裝工資（都市智選）'],K02:[20,30,'石塑地板安裝工資（都市智選）'],L01:[23,43,'批灰油漆（HK Create／藝創）'],L02:[28,43,'全剷批灰油漆（HK Create／藝創）'],
+M01:[1500,3190,'訂造衣櫃每呎（佳華／藝創／HK Create）'],M03:[1800,1800,'廚房地櫃連石枱面（藝創）'],M04:[1100,1100,'廚房吊櫃（藝創）'],M05:[3300,3300,'更換平板門（HK Create）']};
+function applyRefs(){FLOW_ITEMS.forEach(i=>{const r=REFS[i[0]];if(r&&i[8]==null)i[8]={lo:r[0],hi:r[1],note:r[2]}})}
+const refText=i=>{const r=i[8];if(!r)return '';const rg=r.lo===r.hi?money(r.lo):money(r.lo)+'–'+money(r.hi);const f=i[3]>r.hi*1.02?'　▲高於參考':i[3]<r.lo*.98?'　▼低於參考':'　✔在範圍內';return `參考 ${rg}（${r.note}）${i[3]>0?f:''}`};
 /* ----- price library ----- */
 const plibOpen=new Set();
 function nextItemCode(cat){let m=0;FLOW_ITEMS.forEach(i=>{if(i[0][0]===cat){const n=parseInt(i[0].slice(1),10);if(n>m)m=n}});return cat+pad2(m+1)}
@@ -1099,7 +1110,7 @@ async function editItem(i,cat){
     {title:i?`${i[0]}　修改項目`:`${cat.code} ${cat.name}　新增項目`,remove:!!i});
   if(!v)return;
   if(v==='remove'){if(!await confirmBox(`把「${i[1]}」從單價庫刪除？已做好的報價單不受影響。`,'刪除 Delete','保留 Keep'))return;FLOW_ITEMS=FLOW_ITEMS.filter(x=>x!==i)}
-  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail,numv(v.cost)];
+  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail,numv(v.cost),i?i[8]:(REFS[''] )];
     if(i)row.forEach((x,k)=>{i[k]=x});else{FLOW_ITEMS.push(row);plibOpen.add(cat.code)}}
   FLOW_ITEMS.sort((a,b)=>FLOW_CATS.findIndex(c=>c.code===a[0][0])-FLOW_CATS.findIndex(c=>c.code===b[0][0])||a[0].localeCompare(b[0]));
   await savePrices();return true;
@@ -1125,7 +1136,7 @@ function openPrices(){
       const d=el('details',{className:'wk'});d.open=!!kw||plibOpen.has(c.code);
       d.ontoggle=()=>{if(kw)return;d.open?plibOpen.add(c.code):plibOpen.delete(c.code)};
       d.append(el('summary',{style:'font-weight:600;padding:8px 0',textContent:`${c.code}　${c.name}（${all.length}）`}));
-      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}${i[7]?' · 成本 '+money(i[7]):''}`,onclick:async()=>{if(await editItem(i))draw()}}));
+      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}${i[7]?' · 成本 '+money(i[7]):''}${i[8]?'\n'+refText(i):''}`,onclick:async()=>{if(await editItem(i))draw()}}));
       d.append(el('div',{className:'row',style:'margin:6px 0 10px'},
         el('button',{type:'button',textContent:'＋ 新增項目',onclick:async()=>{if(await editItem(null,c))draw()}}),
         el('button',{type:'button',textContent:'改類別名稱／刪除',onclick:async()=>{if(await editCat(c))draw()}})));
@@ -1145,8 +1156,8 @@ function openPrices(){
 }
 async function exportPrices(){
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明','成本'].map(q).join(',')];
-  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||'',i[7]||''].map(q).join(',')));
+  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明','成本','市價參考低','市價參考高','參考來源'].map(q).join(',')];
+  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||'',i[7]||'',i[8]?i[8].lo:'',i[8]?i[8].hi:'',i[8]?i[8].note:''].map(q).join(',')));
   await deliver(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}),`price library ${today()}.csv`);
 }
 
@@ -2155,7 +2166,7 @@ $('#del').onclick=async()=>{
 async function start(){
   try{await navigator.storage?.persist?.()}catch(e){}
   store=await localStore();
-  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__'),pr=projects.find(x=>x.id==='__prices__'),co=projects.find(x=>x.id==='__co__');projects=projects.filter(x=>!SPECIAL.has(x.id));if(validPrices(pr))applyPrices(pr);applyCo(co);if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&Array.isArray(tg.sets)&&tg.sets.length===3)tagLib=tg.sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));
+  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__'),pr=projects.find(x=>x.id==='__prices__'),co=projects.find(x=>x.id==='__co__');projects=projects.filter(x=>!SPECIAL.has(x.id));if(validPrices(pr))applyPrices(pr);else applyRefs();applyCo(co);if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&Array.isArray(tg.sets)&&tg.sets.length===3)tagLib=tg.sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));
     else if(tg&&Array.isArray(tg.list)){const old=pad(tg.list),was=pad(['插座 Socket','燈掣 Switch','電箱 DB box','對講機 Intercom','窗 Window','門 Door','橫樑 Beam','水喉 Pipe']);if(JSON.stringify(old)!==JSON.stringify(was))tagLib[0].list=old}
     showHome();store.migrate?.().catch(()=>{})}
   catch(e){$('#app').replaceChildren(el('p',{textContent:'Could not load your projects. Please try again.'}),el('button',{textContent:'Try again',onclick:start}))}
