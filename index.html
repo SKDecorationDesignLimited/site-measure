@@ -751,7 +751,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=22;
+const APP_VERSION=24;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -1101,18 +1101,24 @@ function nextItemCode(cat){let m=0;FLOW_ITEMS.forEach(i=>{if(i[0][0]===cat){cons
 function nextCatCode(){const pool='XYZabcdefghijklmnopqrstuvw'.split('');return pool.find(c=>!FLOW_CATS.some(x=>x.code===c))||null}
 async function editItem(i,cat){
   const v=await sheet([{k:'name',label:'項目名稱 Item name',v:i?.[1],req:true},
+    {k:'area',label:'位置／區域（廚房、浴室…可自行輸入新的）',v:i?i[9]:'',list:areaList()},
     {k:'unit',label:'單位 Unit（項／直呎／平方呎／個…）',v:i?i[2]:'項'},
-    {k:'price',label:'單價 Price $',mode:'decimal',v:i?i[3]:''},
+    {k:'price',label:'單價 Price $（0 = 待報價）',mode:'decimal',v:i?i[3]:''},
     {k:'min',label:'最低收費 Minimum charge $（沒有請留空）',mode:'decimal',v:i&&i[4]?i[4]:''},
-    {k:'ptype',label:'類型（判工／自家工人，可留空）',v:i?i[5]:''},
     {k:'cost',label:'成本價 Cost $（內部用，不會印在報價單；可留空）',mode:'decimal',v:i&&i[7]?i[7]:''},
-    {k:'detail',label:'報價單說明（會印在客人版報價單，可留空）',type:'area',v:i?i[6]:''}],
+    {k:'ptype',label:'價格類型（判工／代購／物料／包料）',v:i?i[5]:'',list:PTYPES},
+    {k:'cmode',label:'成本方式（包料包工／淨工／判工）',v:i?i[11]:'',list:CMODES},
+    {k:'on',label:'啟用 Y／N（N = 報價時不出現）',v:i&&!isOn(i)?'N':'Y',list:['Y','N']},
+    {k:'detail',label:'項目詳情（規格／包與不包，會印在客人版報價單）',type:'area',v:i?i[6]:''},
+    {k:'cnote',label:'客人備註（會印在客人版報價單）',type:'area',v:i?i[12]:''},
+    {k:'inote',label:'內部備註（只在 App 內提示，不會印出）',type:'area',v:i?i[13]:''}],
     {title:i?`${i[0]}　修改項目`:`${cat.code} ${cat.name}　新增項目`,remove:!!i});
   if(!v)return;
-  if(v==='remove'){if(!await confirmBox(`把「${i[1]}」從單價庫刪除？已做好的報價單不受影響。`,'刪除 Delete','保留 Keep'))return;FLOW_ITEMS=FLOW_ITEMS.filter(x=>x!==i)}
-  else{const row=[i?i[0]:nextItemCode(cat.code),v.name,v.unit||'項',numv(v.price),numv(v.min),v.ptype,v.detail,numv(v.cost),i?i[8]:(REFS[''] )];
-    if(i)row.forEach((x,k)=>{i[k]=x});else{FLOW_ITEMS.push(row);plibOpen.add(cat.code)}}
-  FLOW_ITEMS.sort((a,b)=>FLOW_CATS.findIndex(c=>c.code===a[0][0])-FLOW_CATS.findIndex(c=>c.code===b[0][0])||a[0].localeCompare(b[0]));
+  if(v==='remove'){if(!await confirmBox(`把「${i[1]}」從單價庫刪除？已做好的報價單不受影響。（只想暫時隱藏，可改為「啟用 N」。）`,'刪除 Delete','保留 Keep'))return;FLOW_ITEMS=FLOW_ITEMS.filter(x=>x!==i)}
+  else{const row=i?[...i]:[];row[0]=i?i[0]:nextItemCode(cat.code);row[1]=v.name;row[2]=v.unit||'項';row[3]=numv(v.price);row[4]=numv(v.min);row[5]=v.ptype;row[6]=v.detail;row[7]=numv(v.cost);
+    row[9]=v.area;row[10]=/^(n|no|否|0)$/i.test(v.on||'')?0:1;row[11]=v.cmode;row[12]=v.cnote;row[13]=v.inote;
+    if(i){for(let k=0;k<17;k++)i[k]=row[k]}else{FLOW_ITEMS.push(row);plibOpen.add(cat.code)}}
+  FLOW_ITEMS.sort((a,b)=>FLOW_CATS.findIndex(c=>c.code===a[0][0])-FLOW_CATS.findIndex(c=>c.code===b[0][0])||a[0].localeCompare(b[0],'en',{numeric:true}));
   await savePrices();return true;
 }
 async function editCat(c){
@@ -1124,41 +1130,181 @@ async function editCat(c){
   else{const code=nextCatCode();if(!code){toast('類別已達上限');return}FLOW_CATS.push({code,name:v.name,order:FLOW_CATS.length+1});plibOpen.add(code)}
   await savePrices();return true;
 }
+/* ----- Excel import / export (單價庫) ----- */
+const AREAS_DEFAULT=['門','玄關','大廳','睡房/書房','廚房','浴室','通用/露台','翻新/附加服務','工藝加價','五金配件'];
+const PTYPES=['判工','代購','物料','包料'],CMODES=['包料包工','淨工','判工'];
+const areaList=()=>[...new Set([...AREAS_DEFAULT,...FLOW_ITEMS.map(i=>i[9]).filter(Boolean)])];
+const isOn=i=>i[10]!==0;
+const XHEAD=['類別\n編號','類別','位置/\n區域','項目\n編號','啟用\n(Y/N)','項目名稱','單位','單價\n(HK$)','參考價格\n(最低)','參考價格\n(最高)','價格與市場\n比較(自動)','價格\n類型','最低收費\n(HK$)','成本方式','成本單價\n(HK$)','關連物料\n編號','關連物料\n名稱','關連物料\n單位','項目詳情(規格/包與不包)','客人備註(報價單顯示)','內部備註(報價留意)'];
+const XW=[8,14,14,9,8,38,8,11,11,11,16,10,11,11,11,11,16,11,46,34,34];
+const xesc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=n=>String.fromCharCode(65+n);
+const cmpText=(p,lo,hi)=>!(p>0)?'待報價':(lo===''&&hi==='')?'無參考':p<lo?'低於參考價':p>hi?'高於參考價':'範圍內';
+function itemRow(i){const r=i[8]||{};return [i[0][0],catName(i[0][0]),i[9]||'',i[0],isOn(i)?'Y':'N',i[1],i[2],i[3],r.lo??'',r.hi??'',null,i[5]||'',i[4]||'',i[11]||'',i[7]||'',i[14]||'',i[15]||'',i[16]||'',i[6]||'',i[12]||'',i[13]||'']}
+async function buildXlsx(items){
+  const n=items.length,last=Math.max(n+1,2),rows=[];
+  const cell=(r,c,v,st)=>{const ref=colL(c)+r;
+    if(v===null||v===''||v===undefined)return `<c r="${ref}" s="${st}"/>`;
+    if(typeof v==='number')return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`};
+  rows.push(`<row r="1" ht="42" customHeight="1">${XHEAD.map((h,c)=>cell(1,c,h,1)).join('')}</row>`);
+  items.forEach((it,k)=>{const r=k+2,v=itemRow(it),num=new Set([7,8,9,12,14]);
+    const f=`IF(H${r}=0,"待報價",IF(AND(I${r}="",J${r}=""),"無參考",IF(H${r}&lt;I${r},"低於參考價",IF(H${r}&gt;J${r},"高於參考價","範圍內"))))`;
+    rows.push(`<row r="${r}">${v.map((x,c)=>c===10?`<c r="K${r}" s="2" t="str"><f>${f}</f><v>${cmpText(Number(it[3])||0,v[8],v[9])}</v></c>`:cell(r,c,num.has(c)&&x!==''&&x!==null?Number(x):x,c===7?4:2)).join('')}</row>`)});
+  const al=areaList().join(',');
+  const dv=(sq,list)=>`<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="0" sqref="${sq}"><formula1>"${xesc(list)}"</formula1></dataValidation>`;
+  const dvs=[al.length<250?dv('C2:C1000',al):'',dv('E2:E1000','Y,N'),dv('L2:L1000',PTYPES.join(',')),dv('N2:N1000',CMODES.join(','))].filter(Boolean);
+  const sheet1=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:U${last}"/><sheetViews><sheetView workbookViewId="0" tabSelected="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${XW.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A1:U${last}"/><dataValidations count="${dvs.length}">${dvs.join('')}</dataValidations></worksheet>`;
+  const help=['單價庫 使用說明','','1. 每行是一個項目。「項目編號」是識別碼（例如 C01），匯入時以它判斷是更新舊項目還是新增項目，請不要隨便改。','2. 項目編號的第一個字母是類別（C = 煤氣工程）。新類別請在「類別編號」和「類別」填寫。','3. 「啟用」填 N 的項目會留在單價庫，但報價時不會出現。','4. 「單價」留空或 0 = 待報價。參考價格最低／最高只作比較，不影響報價。','5. 「項目詳情」和「客人備註」會印在客人版報價單；「內部備註」只在 App 內提示，不會印出。','6. 「位置/區域」用來篩選項目（廚房、浴室……），可用下拉選單，也可自行輸入新的位置。','7. 「價格與市場比較」是自動公式，匯入時會被忽略。','8. 在 App 按「匯入 Excel」，選擇這個檔案。只會更新檔案內有的項目，其他項目不受影響。'];
+  const sheet2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="110" customWidth="1"/></cols><sheetData>${help.map((t,k)=>`<row r="${k+1}">${t?`<c r="A${k+1}" s="${k===0?5:0}" t="inlineStr"><is><t>${xesc(t)}</t></is></c>`:''}</row>`).join('')}</sheetData></worksheet>`;
+  const border='<border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom><diagonal/></border>';
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F5C63"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF3C4"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${border}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="單價庫(主表)" sheetId="1" r:id="rId1"/><sheet name="使用說明" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'單價庫(主表)'!$A$1:$U$${last}</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>`;
+  const wrel=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const B=t=>new Blob([t],{type:'application/xml'});
+  return makeZip([{name:'[Content_Types].xml',blob:B(ct)},{name:'_rels/.rels',blob:B(rels)},{name:'xl/workbook.xml',blob:B(wb)},{name:'xl/_rels/workbook.xml.rels',blob:B(wrel)},{name:'xl/styles.xml',blob:B(styles)},{name:'xl/worksheets/sheet1.xml',blob:B(sheet1)},{name:'xl/worksheets/sheet2.xml',blob:B(sheet2)}]);
+}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function exportXlsx(cat,blank){
+  const items=blank?[]:FLOW_ITEMS.filter(i=>!cat||i[0][0]===cat.code);
+  const z=await buildXlsx(items),blob=new Blob([await z.arrayBuffer()],{type:XLSX_MIME});
+  const nm=blank?'price library template':cat?`price library ${cat.code} ${today()}`:`price library all ${today()}`;
+  await deliver(blob,nm+'.xlsx');
+}
+async function xlsxRead(file){
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer),dec=new TextDecoder();
+  let e=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('這不是有效的 .xlsx 檔案（舊式 .xls 請先另存為 .xlsx）');
+  const cnt=dv.getUint16(e+10,true),ents=new Map;let p=dv.getUint32(e+16,true);
+  for(let k=0;k<cnt;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    ents.set(dec.decode(buf.subarray(p+46,p+46+nl)).replace(/^\//,''),{method,csize,off});p+=46+nl+xl+cl}
+  const get=async name=>{const en=ents.get(name);if(!en)return null;const nl=dv.getUint16(en.off+26,true),xl=dv.getUint16(en.off+28,true),s=en.off+30+nl+xl,data=buf.subarray(s,s+en.csize);
+    if(en.method===0)return dec.decode(data);if(en.method!==8)throw new Error('不支援的壓縮方式');
+    return dec.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+  const xml=async name=>{const t=await get(name);return t==null?null:new DOMParser().parseFromString(t,'application/xml')};
+  const tag=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
+  const wbd=await xml('xl/workbook.xml');if(!wbd)throw new Error('找不到工作表');
+  const rd=await xml('xl/_rels/workbook.xml.rels'),rmap={};if(rd)tag(rd,'Relationship').forEach(r=>{rmap[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'')});
+  const sd=await xml('xl/sharedStrings.xml'),shared=sd?tag(sd,'si').map(si=>tag(si,'t').map(t=>t.textContent).join('')):[];
+  const out=[];
+  for(const s of tag(wbd,'sheet')){
+    const rid=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id'),d=await xml('xl/'+rmap[rid]);if(!d)continue;
+    const rows=[];
+    for(const r of tag(d,'row')){const arr=[];
+      for(const c of tag(r,'c')){const ref=c.getAttribute('r')||'',m=ref.match(/^([A-Z]+)/);if(!m)continue;let ci=0;for(const ch of m[1])ci=ci*26+ch.charCodeAt(0)-64;ci--;
+        const t=c.getAttribute('t'),vEl=tag(c,'v')[0],v=vEl?vEl.textContent:'';let val;
+        if(t==='s')val=shared[Number(v)]??'';else if(t==='inlineStr')val=tag(c,'t').map(x=>x.textContent).join('');else if(t==='str'||t==='e')val=v;else if(t==='b')val=v==='1'?'TRUE':'FALSE';else val=v===''?'':(isFinite(Number(v))?Number(v):v);
+        arr[ci]=val}
+      rows[Number(r.getAttribute('r'))-1]=arr}
+    out.push({name:s.getAttribute('name'),rows:rows.map(r=>r||[])});
+  }
+  return out;
+}
+const XKEYS={cat:['類別編號'],catName:['類別'],area:['位置/區域','位置','區域'],code:['項目編號','編號'],on:['啟用(Y/N)','啟用'],name:['項目名稱','名稱'],unit:['單位'],price:['單價(HK$)','單價'],lo:['參考價格(最低)'],hi:['參考價格(最高)'],ptype:['價格類型'],min:['最低收費(HK$)','最低收費'],cmode:['成本方式'],cost:['成本單價(HK$)','成本單價'],mcode:['關連物料編號'],mname:['關連物料名稱'],munit:['關連物料單位'],detail:['項目詳情(規格/包與不包)','項目詳情'],cnote:['客人備註(報價單顯示)','客人備註'],inote:['內部備註(報價留意)','內部備註']};
+const xn=h=>String(h??'').replace(/\s+/g,'');
+function xlParse(sheets){
+  let pick=null;
+  for(const sh of sheets){for(let r=0;r<Math.min(8,sh.rows.length);r++){const hs=(sh.rows[r]||[]).map(xn);if(hs.includes('項目編號')&&hs.includes('項目名稱')){const cand={sh,hr:r,hs};if(!pick||/主表/.test(sh.name)&&!/主表/.test(pick.sh.name))pick=cand;break}}}
+  if(!pick)throw new Error('找不到標題列：表格需要有「項目編號」和「項目名稱」兩欄');
+  const col={};for(const [k,names] of Object.entries(XKEYS)){const ix=pick.hs.findIndex(h=>names.includes(h));if(ix>=0)col[k]=ix}
+  const rows=[],errs=[],seen=new Set();
+  for(let r=pick.hr+1;r<pick.sh.rows.length;r++){const row=pick.sh.rows[r]||[],g=k=>col[k]===undefined?undefined:row[col[k]];
+    const str=k=>{const v=g(k);return v===undefined||v===null?undefined:String(v).trim()},num=k=>{const v=g(k);if(v===undefined)return undefined;if(v===''||v===null)return 0;const n=Number(String(v).replace(/[$,\s]/g,''));return isFinite(n)?n:0};
+    const code=str('code')||'',name=str('name')||'';if(!code&&!name)continue;
+    if(!code||!/^[A-Za-z][A-Za-z0-9._-]*$/.test(code)){errs.push(`第 ${r+1} 行：項目編號「${code}」不正確（須以英文字母開頭）`);continue}
+    if(!name){errs.push(`第 ${r+1} 行（${code}）：沒有項目名稱`);continue}
+    if(seen.has(code)){errs.push(`第 ${r+1} 行：項目編號 ${code} 重複`);continue}seen.add(code);
+    rows.push({r:r+1,code,name,cat:str('cat'),catName:str('catName'),area:str('area'),on:str('on'),unit:str('unit'),price:num('price'),lo:g('lo'),hi:g('hi'),ptype:str('ptype'),min:num('min'),cmode:str('cmode'),cost:num('cost'),mcode:str('mcode'),mname:str('mname'),munit:str('munit'),detail:str('detail'),cnote:str('cnote'),inote:str('inote')});
+  }
+  return {rows,errs,col,sheet:pick.sh.name};
+}
+function xlPlan(parsed){
+  const {rows,col}=parsed,cats=new Map(),newItems=[];
+  for(const x of rows){const L=x.code[0];if(!cats.has(L))cats.set(L,x.catName||'')}
+  const fileCodes=new Set(rows.map(x=>x.code));
+  let add=0,upd=0;
+  for(const x of rows){const ex=itemOf(x.code),t=ex?[...ex]:[];const has=k=>col[k]!==undefined;
+    t[0]=x.code;t[1]=x.name;if(has('unit')||!ex)t[2]=x.unit||'項';if(has('price')||!ex)t[3]=x.price||0;if(has('min')||!ex)t[4]=x.min||0;
+    if(has('ptype')||!ex)t[5]=x.ptype||'';if(has('detail')||!ex)t[6]=x.detail||'';if(has('cost')||!ex)t[7]=x.cost||0;
+    const lo=Number(x.lo),hi=Number(x.hi),hl=x.lo!==undefined&&x.lo!==''&&isFinite(lo),hh=x.hi!==undefined&&x.hi!==''&&isFinite(hi);
+    if(hl||hh)t[8]={lo:hl?lo:hi,hi:hh?hi:lo,note:(ex&&ex[8]&&ex[8].note)||'Excel 匯入'};else if(!ex)t[8]=undefined;
+    if(has('area')||!ex)t[9]=x.area||'';if(has('on')||!ex)t[10]=/^(n|no|否|停用|0)$/i.test(x.on||'')?0:1;
+    if(has('cmode')||!ex)t[11]=x.cmode||'';if(has('cnote')||!ex)t[12]=x.cnote||'';if(has('inote')||!ex)t[13]=x.inote||'';
+    if(has('mcode')||!ex)t[14]=x.mcode||'';if(has('mname')||!ex)t[15]=x.mname||'';if(has('munit')||!ex)t[16]=x.munit||'';
+    for(let k=0;k<17;k++)if(t[k]===undefined)t[k]=k===8?undefined:k===10?1:(k===3||k===4||k===7)?0:'';
+    newItems.push(t);ex?upd++:add++;
+  }
+  const remove=FLOW_ITEMS.filter(i=>cats.has(i[0][0])&&!fileCodes.has(i[0]));
+  return {newItems,cats,add,upd,remove};
+}
+async function xlApply(plan,replace){
+  const gone=replace?new Set(plan.remove.map(i=>i[0])):new Set(),byCode=new Map(plan.newItems.map(t=>[t[0],t]));
+  const keep=FLOW_ITEMS.filter(i=>!gone.has(i[0])&&!byCode.has(i[0]));
+  FLOW_ITEMS=[...keep,...plan.newItems];
+  for(const [L,nm] of plan.cats){const c=FLOW_CATS.find(x=>x.code===L);if(!c)FLOW_CATS.push({code:L,name:nm||L,order:FLOW_CATS.length+1});else if(nm&&c.name!==nm)c.name=nm}
+  FLOW_ITEMS.sort((a,b)=>{const ix=c=>{const k=FLOW_CATS.findIndex(x=>x.code===c);return k<0?1e6:k};return ix(a[0][0])-ix(b[0][0])||a[0].localeCompare(b[0],'en',{numeric:true})});
+  await savePrices();
+}
+function importXlsxFlow(after){
+  const inp=el('input',{type:'file',accept:'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',style:'position:fixed;left:-999px'});
+  inp.onchange=async()=>{const f=inp.files[0];inp.remove();if(!f)return;
+    let parsed;try{parsed=xlParse(await xlsxRead(f))}catch(e){toast(e.message||'讀不到這個 Excel');return}
+    const plan=xlPlan(parsed),box=$('#sheet'),pr=[...plan.cats].map(([L,n])=>`${L} ${n||catName(L)}`).join('、');
+    const ok=parsed.errs.length?[el('p',{style:'color:#B0352D;margin:6px 0',textContent:`有 ${parsed.errs.length} 行有問題，會被略過：\n`+parsed.errs.slice(0,6).join('\n')+(parsed.errs.length>6?'\n…':''),className:'sub'})]:[];
+    if(!plan.newItems.length){toast('沒有可匯入的項目');return}
+    box.replaceChildren(el('div',{className:'card'},el('h3',{textContent:'匯入單價庫',style:'margin:0 0 6px'}),
+      el('p',{style:'white-space:pre-line;margin:0 0 6px',textContent:`檔案：${f.name}（${parsed.sheet}）\n類別：${pr}\n新增 ${plan.add} 項、更新 ${plan.upd} 項`+(plan.remove.length?`\n這些類別內，Excel 沒有的項目有 ${plan.remove.length} 項（${plan.remove.slice(0,5).map(i=>i[0]).join('、')}${plan.remove.length>5?'…':''}）`:'')}),
+      ...ok,el('p',{className:'sub',style:'margin:0 0 8px',textContent:'「合併」只新增及更新，不會刪除任何項目。已做好的報價單不受影響。'}),
+      el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'合併匯入 Merge',onclick:async()=>{box.hidden=true;await xlApply(plan,false);toast(`已匯入：新增 ${plan.add}、更新 ${plan.upd}`);after()}}),
+        ...(plan.remove.length?[el('button',{type:'button',textContent:`取代類別（刪除 ${plan.remove.length} 項）`,onclick:async()=>{if(!await confirmBox(`刪除 Excel 沒有的 ${plan.remove.length} 個項目，並以 Excel 取代這些類別？`,'取代 Replace','取消 Cancel')){return}box.hidden=true;await xlApply(plan,true);toast('已取代類別');after()}})]:[]),
+        el('button',{type:'button',textContent:'取消',onclick:()=>box.hidden=true}))));
+    box.hidden=false};
+  document.body.append(inp);inp.click();
+}
+
+async function adjustCat(c){
+  const v=await sheet([{k:'pct',label:`${c.code} ${c.name}：全部單價調整 %（加價填 5，減價填 -3）`,mode:'decimal',req:true}],{title:'按百分比調價'});
+  if(!v)return;const p=numv(v.pct);if(!p){toast('沒有改動');return}
+  if(!await confirmBox(`把 ${c.code} ${c.name} 全部項目的單價${p>0?'加':'減'} ${Math.abs(p)}%？（四捨五入至整數；最低收費及成本不變）`,'調整 Adjust','取消 Cancel','pri'))return;
+  FLOW_ITEMS.forEach(i=>{if(i[0][0]===c.code&&i[3]>0)i[3]=Math.round(i[3]*(1+p/100))});await savePrices();toast('已調整單價');return true;
+}
 function openPrices(){
   const box=$('#plib');
-  const search=el('input',{type:'search',id:'plib-q',placeholder:'搜尋項目 Search（名稱或編號）'});
+  const search=el('input',{type:'search',id:'plib-q',placeholder:'搜尋項目 Search（名稱、編號或位置）'});
+  const areaSel=el('select',{id:'plib-area','aria-label':'位置/區域'});
+  const fillAreas=()=>{const cur=areaSel.value;areaSel.replaceChildren(el('option',{value:'',textContent:'全部位置'}),...areaList().filter(a=>FLOW_ITEMS.some(i=>i[9]===a)).map(a=>el('option',{value:a,textContent:a})));areaSel.value=cur};
   const list=el('div',{className:'tl'});
   const draw=()=>{
-    const kw=search.value.trim().toLowerCase();list.replaceChildren();
+    fillAreas();const kw=search.value.trim().toLowerCase(),ar=areaSel.value,flt=!!kw||!!ar;list.replaceChildren();
     for(const c of FLOW_CATS){
-      const all=FLOW_ITEMS.filter(i=>i[0][0]===c.code),its=kw?all.filter(i=>(i[0]+i[1]+(i[6]||'')).toLowerCase().includes(kw)):all;
-      if(kw&&!its.length)continue;
-      const d=el('details',{className:'wk'});d.open=!!kw||plibOpen.has(c.code);
-      d.ontoggle=()=>{if(kw)return;d.open?plibOpen.add(c.code):plibOpen.delete(c.code)};
+      const all=FLOW_ITEMS.filter(i=>i[0][0]===c.code),its=flt?all.filter(i=>(!kw||(i[0]+i[1]+(i[6]||'')+(i[9]||'')).toLowerCase().includes(kw))&&(!ar||i[9]===ar)):all;
+      if(flt&&!its.length)continue;
+      const d=el('details',{className:'wk'});d.open=flt||plibOpen.has(c.code);
+      d.ontoggle=()=>{if(flt)return;d.open?plibOpen.add(c.code):plibOpen.delete(c.code)};
       d.append(el('summary',{style:'font-weight:600;padding:8px 0',textContent:`${c.code}　${c.name}（${all.length}）`}));
-      for(const i of its)d.append(el('button',{type:'button',className:'plrow',textContent:`${i[0]}　${i[1]}\n${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}${i[7]?' · 成本 '+money(i[7]):''}${i[8]?'\n'+refText(i):''}`,onclick:async()=>{if(await editItem(i))draw()}}));
+      for(const i of its)d.append(el('button',{type:'button',className:'plrow',style:isOn(i)?'':'opacity:.55',textContent:`${i[0]}　${i[1]}${isOn(i)?'':'（已停用）'}\n${i[9]?i[9]+' · ':''}${i[2]} · ${money(i[3])}${i[4]?' · 最低 '+money(i[4]):''}${i[5]?' · '+i[5]:''}${i[7]?' · 成本 '+money(i[7]):''}${i[8]?'\n'+refText(i):''}${i[13]?'\n⚠ '+i[13]:''}`,onclick:async()=>{if(await editItem(i))draw()}}));
       d.append(el('div',{className:'row',style:'margin:6px 0 10px'},
         el('button',{type:'button',textContent:'＋ 新增項目',onclick:async()=>{if(await editItem(null,c))draw()}}),
+        el('button',{type:'button',textContent:'📤 匯出此類別',onclick:()=>exportXlsx(c)}),
+        el('button',{type:'button',textContent:'按 % 調價',onclick:async()=>{if(await adjustCat(c))draw()}}),
         el('button',{type:'button',textContent:'改類別名稱／刪除',onclick:async()=>{if(await editCat(c))draw()}})));
       list.append(d);
     }
     if(!list.children.length)list.append(el('p',{className:'sub',textContent:'找不到項目。'}));
   };
-  search.oninput=draw;
+  search.oninput=draw;areaSel.onchange=draw;
   box.replaceChildren(
     el('header',{},el('h2',{textContent:'單價庫 Price Library'}),
-      el('p',{className:'sub',style:'margin:0',textContent:`共 ${FLOW_ITEMS.length} 個項目。點項目可修改單價、單位及說明；報價時由這裡揀項目。`}),search),
+      el('p',{className:'sub',style:'margin:0',textContent:`共 ${FLOW_ITEMS.length} 個項目。點項目可修改；報價時由這裡揀項目。可用 Excel 匯入／匯出。`}),search,areaSel),
     list,
     el('footer',{},el('button',{type:'button',textContent:'＋ 新增類別',onclick:async()=>{if(await editCat(null))draw()}}),
-      el('button',{type:'button',textContent:'匯出 CSV',onclick:exportPrices}),
+      el('button',{type:'button',textContent:'📥 匯入 Excel',onclick:()=>importXlsxFlow(()=>{box.hidden=true;openPrices()})}),
+      el('button',{type:'button',textContent:'📤 匯出 Excel',onclick:()=>exportXlsx(null)}),
+      el('button',{type:'button',textContent:'空白範本',onclick:()=>exportXlsx(null,true)}),
       el('button',{type:'button',className:'pri',textContent:'完成 Done',onclick:()=>{box.hidden=true;if(current)showProject(current);else showHome()}})));
   draw();box.hidden=false;
-}
-async function exportPrices(){
-  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['編號','類別','項目','單位','單價','最低收費','類型','說明','成本','市價參考低','市價參考高','參考來源'].map(q).join(',')];
-  FLOW_ITEMS.forEach(i=>rows.push([i[0],catName(i[0][0]),i[1],i[2],i[3],i[4]||'',i[5]||'',i[6]||'',i[7]||'',i[8]?i[8].lo:'',i[8]?i[8].hi:'',i[8]?i[8].note:''].map(q).join(',')));
-  await deliver(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}),`price library ${today()}.csv`);
 }
 
 /* ----- company ----- */
@@ -1182,7 +1328,7 @@ function openCompany(){
 const pad4=n=>String(n).padStart(4,'0');
 const qLetter=r=>String.fromCharCode(65+(r||0));
 const qNo=q=>q&&q.seq?`Q${q.year}${pad4(q.seq)}${qLetter(q.rev)}`:'';
-const qItemFrom=(it,qty)=>({id:uid(),code:it[0],name:it[1],unit:it[2],price:it[3],min:it[4]||0,qty,note:'',detail:it[6]||'',cost:it[7]||0});
+const qItemFrom=(it,qty)=>({id:uid(),code:it[0],name:it[1],unit:it[2],price:it[3],min:it[4]||0,qty,note:'',detail:it[6]||'',cost:it[7]||0,cnote:it[12]||'',inote:it[13]||'',area:it[9]||''});
 function ensureQuote(p){
   if(p.quote)return p.quote;
   const q={year:0,seq:0,rev:0,date:today(),disc:{t:'amt',v:0},notes:'',items:[],hist:[]},f=p.flow;
@@ -1211,11 +1357,12 @@ const installments=t=>{const a=Math.round(t*.5),b=Math.round(t*.4);return [{n:1,
 function pickItems(p){
   const q=ensureQuote(p),box=$('#qpick'),sel=new Map();
   q.items.forEach(i=>{if(i.code&&i.qty>0&&!sel.has(i.code))sel.set(i.code,{qty:i.qty,price:i.price})});
-  const info=el('p',{className:'sub',style:'margin:0'}),search=el('input',{type:'search',id:'qp-q',placeholder:'搜尋項目 Search'});
+  const info=el('p',{className:'sub',style:'margin:0'}),search=el('input',{type:'search',id:'qp-q',placeholder:'搜尋項目 Search（名稱、編號或位置）'});
+  const areaSel=el('select',{id:'qp-area','aria-label':'位置/區域'},el('option',{value:'',textContent:'全部位置'}),...areaList().filter(a=>FLOW_ITEMS.some(i=>i[9]===a&&isOn(i))).map(a=>el('option',{value:a,textContent:a})));
   const calc=()=>{let n=0,t=0;for(const [c,s] of sel){const it=itemOf(c);if(it&&s.qty>0){n++;t+=Math.max(s.qty*s.price,it[4]||0)}}info.textContent=`已選 ${n} 項 · 合計 ${money(t)}`};
   const blocks=[];
   for(const c of FLOW_CATS){
-    const its=FLOW_ITEMS.filter(i=>i[0][0]===c.code);if(!its.length)continue;
+    const its=FLOW_ITEMS.filter(i=>i[0][0]===c.code&&(isOn(i)||sel.has(i[0])));if(!its.length)continue;
     const sum=el('summary',{style:'font-weight:600;padding:8px 0'}),body=el('div',{});const rows=[];
     const upd=()=>{const n=its.filter(i=>sel.has(i[0])).length;sum.textContent=`${c.code}　${c.name}　${n?'✔ '+n+' / ':''}${its.length}`};
     for(const i of its){
@@ -1226,14 +1373,14 @@ function pickItems(p){
       pr.onfocus=()=>{pr.value=String(numv(pr.value));pr.select()};
       pr.onchange=()=>{const v=numv(pr.value);if(s())s().price=v;pr.value='$'+v;calc()};
       qt.oninput=()=>{const v=numv(qt.value);if(v>0){if(!s())sel.set(i[0],{qty:v,price:numv(pr.value)});else s().qty=v;cb.checked=true}else{sel.delete(i[0]);cb.checked=false}upd();calc()};
-      const row=el('div',{className:'qrow'},cb,el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:500',textContent:`${i[0]}　${i[1]}`}),el('div',{className:'qin'},pr,el('span',{textContent:'×'}),qt,el('span',{className:'sub',textContent:i[2]+(i[4]?' · 最低 '+money(i[4]):'')}))));
-      rows.push([row,(i[0]+i[1]).toLowerCase()]);body.append(row);sync();
+      const row=el('div',{className:'qrow'},cb,el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:500',textContent:`${i[0]}　${i[1]}`}),el('div',{className:'qin'},pr,el('span',{textContent:'×'}),qt,el('span',{className:'sub',textContent:(i[9]?i[9]+' · ':'')+i[2]+(i[4]?' · 最低 '+money(i[4]):'')}))));
+      rows.push([row,(i[0]+i[1]+(i[9]||'')).toLowerCase(),i[9]||'']);body.append(row);sync();
     }
     const d=el('details',{className:'wk'},sum,body);d.open=its.some(i=>sel.has(i[0]));upd();blocks.push([d,rows]);
   }
-  const filter=()=>{const kw=search.value.trim().toLowerCase();blocks.forEach(([d,rows])=>{let any=false;rows.forEach(([r,t])=>{const h=kw&&!t.includes(kw);r.hidden=h;if(!h)any=true});d.hidden=!any;if(kw&&any)d.open=true})};
-  search.oninput=filter;
-  box.replaceChildren(el('header',{},el('h2',{textContent:'從單價庫選擇項目'}),el('p',{className:'sub',style:'margin:0',textContent:'剔選項目，價錢可在這裡直接改（只影響這張報價單），再輸入數量。'}),search,info),
+  const filter=()=>{const kw=search.value.trim().toLowerCase(),ar=areaSel.value;blocks.forEach(([d,rows])=>{let any=false;rows.forEach(([r,t,a])=>{const h=(kw&&!t.includes(kw))||(ar&&a!==ar);r.hidden=h;if(!h)any=true});d.hidden=!any;if((kw||ar)&&any)d.open=true})};
+  search.oninput=filter;areaSel.onchange=filter;
+  box.replaceChildren(el('header',{},el('h2',{textContent:'從單價庫選擇項目'}),el('p',{className:'sub',style:'margin:0',textContent:'剔選項目，價錢可在這裡直接改（只影響這張報價單），再輸入數量。'}),search,areaSel,info),
     el('div',{className:'tl'},...blocks.map(b=>b[0])),
     el('footer',{},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),
       el('button',{type:'button',className:'pri',textContent:'加入報價 OK',onclick:()=>{
@@ -1273,8 +1420,8 @@ function quoteNodes(p){
       const inp=el('input',{type:'text',inputMode:'decimal','aria-label':'數量',value:i.qty,style:'width:70px;min-height:38px;text-align:right',onchange:()=>{const v=numv(inp.value);if(v>0)i.qty=v;else q.items=q.items.filter(x=>x!==i);touchQuote(p);showProject(p)}});
       card.append(el('div',{style:'padding:8px 0;border-top:1px solid var(--line)'},
         el('button',{type:'button',style:'display:block;width:100%;text-align:left;border:0;background:none;padding:0;min-height:0;font-weight:500',textContent:(i.code?i.code+'　':'')+i.name,onclick:()=>editQItem(p,i)}),
-        el('div',{style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px'},inp,el('span',{className:'sub',textContent:`${i.unit} × ${money(i.price)}`}),el('span',{style:'flex:1;text-align:right;font-weight:600',textContent:money(qAmt(i))})),
-        ...(i.note||minHit?[el('div',{className:'sub',textContent:[i.note,minHit?'最低收費 '+money(i.min):''].filter(Boolean).join(' · ')})]:[])));
+        el('div',{style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px'},inp,el('span',{className:'sub',textContent:`${i.area?i.area+' · ':''}${i.unit} × ${money(i.price)}`}),el('span',{style:'flex:1;text-align:right;font-weight:600',textContent:money(qAmt(i))})),
+        ...(i.note||minHit?[el('div',{className:'sub',textContent:[i.note,minHit?'最低收費 '+money(i.min):''].filter(Boolean).join(' · ')})]:[]),...(i.inote?[el('div',{style:'color:#B26A00;font-size:13px',textContent:'⚠ '+i.inote})]:[])));
     }
     out.push(card);
   }
@@ -1347,7 +1494,7 @@ async function quotePdf(p){
       for(const i of gi){
         const nl=D.wrap((i.code?i.code+'　':'')+i.name,nameW,`600 30px ${F}`);
         const minHit=i.min&&i.qty*i.price<i.min;
-        const dl=D.wrap([i.detail,i.note,minHit?'（最低收費 '+money(i.min)+'）':''].filter(Boolean).join('\n'),nameW,`25px ${F}`);
+        const dl=D.wrap([i.detail,i.cnote,i.note,minHit?'（最低收費 '+money(i.min)+'）':''].filter(Boolean).join('\n'),nameW,`25px ${F}`);
         const h=16+nl.length*40+dl.length*33+14;D.room(h,head);
         nl.forEach((s,k)=>D.t(s,cN,D.y+16+30+k*40,30,600));
         const y0=D.y+16+30;D.t(fq(i.qty),cQ,y0,30,400,'#111','right');D.t(i.unit,cU,y0,28,400,'#444');D.t(money(i.price),cP,y0,30,400,'#111','right');D.t(money(qAmt(i)),cA,y0,30,600,'#111','right');
@@ -1413,6 +1560,37 @@ function projSummary(p){
   const T=qTotals(p.quote),paid=(p.payments||[]).reduce((a,x)=>a+x.amt,0);
   const c=flowCalc(p),act=c.rows.filter(r=>r.on),done=act.filter(r=>p.flow.done[r.code]).length;
   return {no:qNo(p.quote),total:T.total,paid,left:Math.max(0,T.total-paid),pct:act.length?Math.round(done/act.length*100):0};
+}
+
+
+/* ----- merge projects ----- */
+async function mergeProject(t){
+  const box=$('#sheet'),others=projects.filter(x=>x.id!==t.id);
+  if(!others.length){toast('沒有其他項目可以合併');return}
+  const counts={};for(const x of others){try{counts[x.id]=(await store.photos(x.id)).length}catch(e){counts[x.id]='?'}}
+  box.replaceChildren(el('div',{className:'card'},el('h3',{textContent:`把另一個項目併入「${t.name}」`,style:'margin:0 0 6px'}),
+    el('p',{className:'sub',style:'margin:0 0 6px',textContent:'揀要併入的項目：它的相片、物料記錄、報價和收款記錄會搬到這個項目，之後那個舊項目會移除（相片不會刪除）。合併前建議先做一次備份。'}),
+    ...others.map(x=>el('button',{type:'button',className:'plrow',textContent:`${x.name}${x.client?' · '+x.client:''}\n${x.date||''} · ${counts[x.id]} 張相${x.quote&&x.quote.items.length?' · 報價 '+x.quote.items.length+' 項':''}`,onclick:async()=>{
+      if(!await confirmBox(`把「${x.name}」併入「${t.name}」？${x.name} 會被移除，內容搬到 ${t.name}。`,'合併 Merge','取消 Cancel','pri')){return mergeProject(t)}
+      box.hidden=true;toast('合併中… Merging');
+      try{
+        for(const ph of await store.photos(x.id))await store.put('photos',{...ph,pid:t.id});
+        const mt=ensureMat(t);
+        if(x.mat&&x.mat.recs)for(const [cid,r] of Object.entries(x.mat.recs)){
+          const d=mt.recs[cid]||(mt.recs[cid]={locs:[],rows:[]});
+          (r.locs||[]).forEach(l=>{if(!d.locs.includes(l))d.locs.push(l)});d.rows=d.rows.concat(r.rows||[])}
+        if(x.flow){const f=ensureFlow(t);for(const [k,v] of Object.entries(x.flow.done||{}))if(!f.done[k])f.done[k]=v;for(const [k,v] of Object.entries(x.flow.ov||{}))if(!(k in f.ov))f.ov[k]=v;if(!f.start&&x.flow.start)f.start=x.flow.start}
+        if(x.quote&&x.quote.items.length){const q=ensureQuote(t);
+          if(!q.items.length){t.quote={...x.quote,items:x.quote.items.map(i=>({...i}))};}
+          else{x.quote.items.forEach(i=>{if(!i.code||!q.items.some(y=>y.code===i.code))q.items.push({...i,id:uid()})});orderQuote(q)}}
+        t.payments=(t.payments||[]).concat(x.payments||[]);t.invDate={...(x.invDate||{}),...(t.invDate||{})};
+        for(const k of ['client','phone','address'])if(!t[k]&&x[k])t[k]=x[k];
+        if(x.notes&&x.notes!==t.notes)t.notes=[t.notes,x.notes].filter(Boolean).join('\n');
+        await store.put('projects',t);await store.remove('projects',x.id);
+      }catch(e){toast('合併未能完成，請再試或先備份 Merge failed');return}
+      projects=projects.filter(y=>y.id!==x.id);openProject(t);toast('已合併 Merged')}})),
+    el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true})));
+  box.hidden=false;
 }
 
 /* ----- invoices & payments ----- */
@@ -1794,6 +1972,7 @@ function photoTab(p){
     photos.length?grid:el('p',{className:'sub',textContent:'This folder is empty. Take a photo to start marking lengths.'}),
     some,report,el('button',{className:'bad',textContent:'Delete project',onclick:()=>deleteProject(p)})];
 }
+function mergeBtn(p){const b=el('button',{className:'iconbtn',ariaLabel:'Merge 合併項目',title:'Merge 合併項目',textContent:'⇄',style:'font-size:22px',onclick:()=>mergeProject(p)});return b}
 function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
   const edit=el('button',{className:'iconbtn',ariaLabel:'Edit details 修改專案資料',title:'Edit details 修改專案資料',onclick:()=>editProject(p)});
@@ -1809,7 +1988,7 @@ function showProject(p,fresh){
   else body=photoTab(p);
   $('#app').replaceChildren(
     el('div',{},el('button',{textContent:'‹ Projects',onclick:showHome})),
-    el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),edit),
+    el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),el('div',{style:'display:flex;gap:4px'},mergeBtn(p),edit)),
     tabs,el('div',{className:'ptab-body'},...body));
   {const sl=tabs.querySelector('[aria-selected=true]');if(sl)tabs.scrollLeft=Math.max(0,sl.offsetLeft-24)}
   window.scrollTo(0,keep);
