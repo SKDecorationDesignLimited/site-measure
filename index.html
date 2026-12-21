@@ -117,6 +117,10 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .qrow input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin-top:4px}
 .qrow .qin{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}.qrow .qin input{min-height:40px;text-align:right}
 .plrow{display:block;text-align:left;white-space:pre-line;width:100%;margin:4px 0}
+
+.mrow{display:flex;gap:8px;align-items:stretch}.mrow button{flex:1 1 0;min-height:48px;padding:4px 6px;font-size:12px;line-height:1.25;white-space:pre-line}
+.mrow button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+.tkmain{flex:1;min-width:0;display:block;text-align:left;white-space:pre-line;border:0;background:none;padding:0;min-height:0;font-size:15px;line-height:1.4;color:var(--fg)}.tkmain.dn{text-decoration:line-through;opacity:.6}
 </style>
 </head><body>
 <main id="app"><p class="sub">Opening your projects…</p></main>
@@ -124,7 +128,7 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
   <div class="bar top"><button id="back" class="ic" aria-label="Done 完成" title="Done 完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="undo" class="ic" aria-label="Undo 復原" title="Undo 復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 3.5 9 8 13.5M4 9h9.5a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fit" class="ic" aria-label="Fit 全圖" title="Fit 全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg></button><button id="info" class="ic" aria-label="Information 說明" title="Information 說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.3" r="2" fill="#fff"/><path d="M12 11v7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button><span class="sp"></span><button id="send" class="pri">Send</button></div>
   <div id="styles"></div>
   <div id="stage"><canvas id="cv"></canvas><div id="ovb"><button id="datebtn" type="button"></button><button id="stepbtn" type="button"></button></div><div id="nav"><button id="prev" type="button" aria-label="Previous photo 前一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="next" type="button" aria-label="Next photo 下一相片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="panel" hidden></div></div>
-  <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
+  <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button id="taskbtn" type="button">☑ Task 任務</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
   <div id="info-ov" hidden><div class="card"><div id="hint"></div><div id="info-list"></div><button id="info-close" type="button" class="pri">Close 關閉</button></div></div>
 </div>
 <div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="plib" class="ovl" hidden></div><div id="qpick" class="ovl" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
@@ -751,7 +755,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=24;
+const APP_VERSION=25;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -1583,7 +1587,7 @@ async function mergeProject(t){
         if(x.quote&&x.quote.items.length){const q=ensureQuote(t);
           if(!q.items.length){t.quote={...x.quote,items:x.quote.items.map(i=>({...i}))};}
           else{x.quote.items.forEach(i=>{if(!i.code||!q.items.some(y=>y.code===i.code))q.items.push({...i,id:uid()})});orderQuote(q)}}
-        t.payments=(t.payments||[]).concat(x.payments||[]);t.invDate={...(x.invDate||{}),...(t.invDate||{})};
+        t.payments=(t.payments||[]).concat(x.payments||[]);t.tasks=(t.tasks||[]).concat(x.tasks||[]);t.invDate={...(x.invDate||{}),...(t.invDate||{})};
         for(const k of ['client','phone','address'])if(!t[k]&&x[k])t[k]=x[k];
         if(x.notes&&x.notes!==t.notes)t.notes=[t.notes,x.notes].filter(Boolean).join('\n');
         await store.put('projects',t);await store.remove('projects',x.id);
@@ -1591,6 +1595,121 @@ async function mergeProject(t){
       projects=projects.filter(y=>y.id!==x.id);openProject(t);toast('已合併 Merged')}})),
     el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true})));
   box.hidden=false;
+}
+
+/* ----- management buttons / tasks ----- */
+const MGMT=[['quote','報價\nQuotation'],['pay','發票收款\nInvoice'],['flow','施工流程\nWorkflow']];
+const canManage=()=>true; /* later: limit 報價／發票收款／施工流程 to the management team */
+let taskFilter='all';
+const tasksOf=p=>p.tasks||(p.tasks=[]);
+const stamp=ms=>{const z=new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString();return {date:z.slice(0,10),time:z.slice(11,16)}};
+const tsOf=ph=>ph&&ph.created?stamp(ph.created):{date:ph?pdate(ph):today(),time:'00:00'};
+const tkSort=p=>[...tasksOf(p)].sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));
+function taskForm(p,t,photoId,back){
+  const box=$('#sheet'),isNew=!t,ph0=photoId?photos.find(x=>x.id===photoId):null,def=ph0?tsOf(ph0):stamp(Date.now());
+  const tx=el('textarea',{id:'tk-text',rows:3,required:true,value:t?t.text:'',placeholder:'任務內容，例如：冷氣喉位置要改、牆身補灰'});
+  const dt=el('input',{type:'date',id:'tk-date',required:true,value:t?t.date:def.date}),tm=el('input',{type:'time',id:'tk-time',value:t?t.time:def.time});
+  const no=el('input',{type:'text',inputMode:'numeric',id:'tk-photo',value:ph0?photos.indexOf(ph0)+1:'',placeholder:'留空 = 不連結相片'});
+  const nt=el('input',{type:'text',id:'tk-note',value:t?t.note||'':''}),dn=el('input',{type:'checkbox',id:'tk-done',checked:!!(t&&t.done),style:'width:26px;height:26px;min-height:0'});
+  const close=()=>{if(back)back();else{box.hidden=true;showProject(p)}};
+  const form=el('form',{className:'card'},el('h3',{textContent:isNew?'新增任務 Task':'修改任務 Task',style:'margin:0 0 10px'}),
+    el('label',{},'任務內容 Task',tx),el('div',{className:'row'},el('label',{},'日期 Date',dt),el('label',{},'時間 Time',tm)),
+    el('label',{},'相關相片編號 Photo no.',no),el('label',{},'備註 Note',nt),el('label',{style:'display:flex;gap:10px;align-items:center'},dn,'完成 Done'),
+    el('p',{className:'sub',style:'margin:4px 0',textContent:'日期及時間預設為相片的拍攝（或加入）時間，可自行修改。'}),
+    el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel',onclick:close}),
+      ...(!isNew?[el('button',{type:'button',className:'bad',textContent:'Remove',onclick:async()=>{if(!await confirmBox('刪除這個任務？')){taskForm(p,t,photoId,back);return}p.tasks=p.tasks.filter(x=>x!==t);saveProject(p);close()}})]:[]),
+      el('button',{className:'pri',textContent:'Save'})));
+  form.onsubmit=e=>{e.preventDefault();const n=parseInt(no.value,10),ph=n>0?photos[n-1]:null;
+    const o={id:t?t.id:uid(),photo:ph?ph.id:'',date:dt.value,time:tm.value||'00:00',text:tx.value.trim(),note:nt.value.trim(),done:dn.checked};
+    if(!o.text)return toast('請輸入任務內容');
+    if(t)Object.assign(t,o);else tasksOf(p).push(o);saveProject(p);close()};
+  box.replaceChildren(form);box.hidden=false;
+}
+function photoTasks(ph,direct=true){
+  const box=$('#sheet'),p=projects.find(x=>x.id===ph.pid)||current,n=photos.indexOf(ph)+1;
+  const list=tkSort(p).filter(t=>t.photo===ph.id);
+  if(!list.length&&direct){taskForm(p,null,ph.id,()=>{if(tkSort(p).some(t=>t.photo===ph.id))photoTasks(ph,false);else{box.hidden=true;updTaskBtn()}});return}
+  box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:6px;max-height:85vh;overflow:auto'},
+    el('h3',{textContent:`相片 ${n} 的任務 Tasks`,style:'margin:0'}),
+    ...(list.length?list.map(t=>{const cb=el('input',{type:'checkbox',checked:!!t.done,style:'width:26px;height:26px;min-height:0;flex:none',onchange:()=>{t.done=cb.checked;saveProject(p);photoTasks(ph)}});
+      return el('div',{style:'display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)'},cb,el('button',{type:'button',className:'tkmain'+(t.done?' dn':''),textContent:`${t.date} ${t.time}\n${t.text}${t.note?'\n備註：'+t.note:''}`,onclick:()=>taskForm(p,t,ph.id,()=>photoTasks(ph))}))}):[el('p',{className:'sub',textContent:'這張相片還未有任務。'})]),
+    el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'＋ 新增任務',onclick:()=>taskForm(p,null,ph.id,()=>photoTasks(ph))}),el('button',{type:'button',textContent:'Close',onclick:()=>{box.hidden=true;updTaskBtn()}}))));
+  box.hidden=false;
+}
+function updTaskBtn(){const b=$('#taskbtn');if(!b||!ph)return;const p=projects.find(x=>x.id===ph.pid)||current,n=p?tasksOf(p).filter(t=>t.photo===ph.id).length:0;b.textContent='☑ Task 任務'+(n?` (${n})`:'')}
+function taskNodes(p){
+  const all=tkSort(p).map((t,i)=>({t,n:i+1})),done=all.filter(x=>x.t.done).length;
+  const shown=all.filter(x=>taskFilter==='all'||(taskFilter==='done')===!!x.t.done),out=[];
+  out.push(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:8px'},
+    el('b',{textContent:`任務總表　共 ${all.length} 項 · 完成 ${done} · 待辦 ${all.length-done}`}),
+    el('div',{className:'chips'},...[['all','全部'],['todo','待辦'],['done','已完成']].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{taskFilter=k;showProject(p)}});b.setAttribute('aria-pressed',taskFilter===k);return b})),
+    el('p',{className:'sub',style:'margin:0',textContent:'以時間排序。在相片編輯畫面按「Task 任務」加入任務，會自動出現在這裡。'})));
+  out.push(el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'＋ 新增任務',onclick:()=>taskForm(p,null,'',null)}),el('button',{type:'button',textContent:'PDF 任務總表',disabled:!shown.length,onclick:()=>tasksPdf(p,shown)})));
+  if(!shown.length)out.push(el('p',{className:'sub',textContent:all.length?'沒有符合的任務。':'還未有任務。'}));
+  for(const {t,n} of shown){
+    const ph=photos.find(x=>x.id===t.photo),idx=ph?photos.indexOf(ph)+1:0;
+    const cb=el('input',{type:'checkbox',checked:!!t.done,'aria-label':'完成 Done',style:'width:28px;height:28px;min-height:0;flex:none;margin-top:2px',onchange:()=>{t.done=cb.checked;saveProject(p);showProject(p)}});
+    const main=el('button',{type:'button',className:'tkmain'+(t.done?' dn':''),textContent:`#${n}　${t.date} ${t.time}\n${t.text}${t.note?'\n備註：'+t.note:''}`,onclick:()=>taskForm(p,t,t.photo,null)});
+    const kids=[cb,main];
+    if(t.photo){const c=el('canvas',{width:56,height:72,style:'width:56px;border-radius:6px;background:#8a9490'});
+      if(ph)photoImg(ph).then(img=>{const k=.1;c.width=Math.max(1,img.naturalWidth*k);c.height=Math.max(1,img.naturalHeight*k);const x=c.getContext('2d');x.scale(k,k);x.drawImage(img,0,0);drawMarks(x,ph.marks,unit(img))}).catch(()=>{});
+      kids.push(el('button',{type:'button',style:'flex:none;padding:0;border:0;background:none;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px',onclick:()=>ph&&openEditor(ph)},c,el('span',{textContent:ph?'Photo '+idx:'相片已刪除'})))}
+    out.push(el('div',{className:'card',style:'display:flex;gap:10px;align-items:flex-start;padding:10px'},...kids));
+  }
+  return out;
+}
+async function tasksPdf(p,list){
+  if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
+  toast('Making PDF… 製作 PDF 中');
+  try{
+    const D=canvasDoc(),{M,W,F}=D;
+    D.t(p.name||'Project',M,D.y+56,56,700);D.y+=78;
+    const sub=[p.address,p.client].filter(Boolean).join('　');if(sub){D.t(sub,M,D.y+30,28,400,'#444');D.y+=44}
+    D.t('任務總表 TASK LIST',M,D.y+46,42,700,'#1F5C63');D.t(`共 ${list.length} 項 · 完成 ${list.filter(x=>x.t.done).length} · 輸出日期 ${today()}`,W-M,D.y+44,28,400,'#444','right');D.y+=78;
+    const cN=M+10,cD=M+90,cT=M+330,tW=1090-cT-20,cP=1100,cC=W-M-62;
+    const head=()=>{D.x.fillStyle='#e9eceb';D.x.fillRect(M,D.y,W-2*M,56);D.t('#',cN,D.y+38,28,700);D.t('日期／時間',cD,D.y+38,28,700);D.t('任務內容／備註',cT,D.y+38,28,700);D.t('相片',cP,D.y+38,28,700);D.t('完成',cC,D.y+38,28,700);D.y+=56};
+    head();
+    for(const {t,n} of list){
+      const ph=photos.find(x=>x.id===t.photo),tl=D.wrap(t.text,tW,`600 28px ${F}`),nl=t.note?D.wrap('備註：'+t.note,tW,`25px ${F}`):[];
+      const h=Math.max(20+tl.length*38+nl.length*33+20,ph?230:80);D.room(h,head);
+      const y0=D.y;D.t(n,cN,y0+46,28,600);D.t(t.date,cD,y0+46,26);D.t(t.time,cD,y0+82,26,400,'#555');
+      tl.forEach((s,k)=>D.t(s,cT,y0+46+k*38,28,600,t.done?'#777':'#111'));nl.forEach((s,k)=>D.t(s,cT,y0+46+tl.length*38+10+k*33,25,400,'#555'));
+      if(ph){try{const im=await photoImg(ph),bw=210,bh=190,k=Math.min(bw/im.naturalWidth,bh/im.naturalHeight),x=D.x;x.fillStyle='#eee';x.fillRect(cP,y0+14,bw,bh);x.save();x.translate(cP+(bw-im.naturalWidth*k)/2,y0+14+(bh-im.naturalHeight*k)/2);x.scale(k,k);x.drawImage(im,0,0);drawMarks(x,ph.marks,unit(im));x.restore();D.t('Photo '+(photos.indexOf(ph)+1),cP,y0+bh+38,22,400,'#555')}catch(e){}}
+      else if(t.photo)D.t('相片已刪除',cP,y0+46,24,400,'#999');
+      D.x.strokeStyle='#111';D.x.lineWidth=3;D.x.strokeRect(cC,y0+20,46,46);if(t.done)D.t('✓',cC+23,y0+58,40,700,'#1F7A3E','center');
+      D.y+=h;D.x.fillStyle='#d5d9d8';D.x.fillRect(M,D.y-2,W-2*M,2);
+    }
+    await D.finish(p.name||'',`${safeName(p.name||'project')} task list ${today()}.pdf`);
+  }catch(e){toast('Could not make the PDF: '+(e.message||e))}
+}
+async function contactPages(p,list,cols,rows){
+  const W=1587,H=2245,M=100,F='system-ui,"PingFang HK","Noto Sans CJK TC",sans-serif',per=cols*rows,total=Math.max(1,Math.ceil(list.length/per)),gap=28,headH=200,footH=90,pages=[];
+  const cw=(W-2*M-gap*(cols-1))/cols,ch=(H-M-headH-footH-gap*(rows-1))/rows,fs=cols>=4?26:cols===3?30:38,capH=fs*2+14;
+  for(let pg=0;pg<total;pg++){
+    const cv=el('canvas',{width:W,height:H}),c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='alphabetic';
+    c.fillStyle='#000';c.textAlign='left';c.font=`700 52px ${F}`;c.fillText(p.name||'Project',M,M+52);
+    c.font=`30px ${F}`;c.fillStyle='#333';c.fillText(`${p.address||''}${p.address?'  ·  ':''}${list.length} photos`,M,M+100);
+    c.textAlign='right';c.font=`700 36px ${F}`;c.fillStyle='#1F5C63';c.fillText(`相片總表 ${cols}×${rows}`,W-M,M+52);
+    c.fillStyle='#000';c.fillRect(M,M+128,W-2*M,5);
+    list.slice(pg*per,(pg+1)*per).forEach((ph,k)=>{
+      const x=M+(k%cols)*(cw+gap),y=M+headH+Math.floor(k/cols)*(ch+gap),bh=ch-capH;
+      c.fillStyle='#eee';c.fillRect(x,y,cw,bh);
+      (async()=>{})();
+    });
+    pages.push({cv,c,items:list.slice(pg*per,(pg+1)*per)});
+  }
+  for(const [pg,P] of pages.entries()){
+    const {c,items}=P;
+    for(const [k,ph] of items.entries()){
+      const x=M+(k%cols)*(cw+gap),y=M+headH+Math.floor(k/cols)*(ch+gap),bh=ch-capH;
+      try{const im=await photoImg(ph),r=Math.min(cw/im.naturalWidth,bh/im.naturalHeight);c.save();c.translate(x+(cw-im.naturalWidth*r)/2,y+(bh-im.naturalHeight*r)/2);c.scale(r,r);c.drawImage(im,0,0);drawMarks(c,ph.marks,unit(im));c.restore()}catch(e){}
+      c.fillStyle='#000';c.textAlign='left';c.font=`600 ${fs}px ${F}`;c.fillText(`Photo ${photos.indexOf(ph)+1} · ${pdate(ph).slice(5)}`,x,y+bh+fs+6);
+      const st=ph.step&&stepShort(ph.step)?stepShort(ph.step):'';const extra=[ph.marks.length?ph.marks.length+' marks':'',st].filter(Boolean).join(' · ');
+      if(extra){c.font=`${fs-4}px ${F}`;c.fillStyle='#555';c.fillText(extra.slice(0,cols>=4?20:40),x,y+bh+fs*2+8)}
+    }
+    c.font=`28px ${F}`;c.fillStyle='#666';c.textAlign='center';c.fillText(`${p.name||''}  ·  相片總表 ${pg+1} / ${pages.length}`,W/2,H-50);
+  }
+  return pages.map(x=>x.cv);
 }
 
 /* ----- invoices & payments ----- */
@@ -1952,12 +2071,12 @@ function showHome(){
   fill();
 }
 async function openProject(p){
-  current=p;projTab='quote';$('#app').replaceChildren(el('p',{className:'sub',textContent:'Opening folder…'}));
+  current=p;projTab='photo';$('#app').replaceChildren(el('p',{className:'sub',textContent:'Opening folder…'}));
   try{photos=(await store.photos(p.id)).filter(x=>!x.pay).sort((a,b)=>a.created-b.created)}
   catch(e){$('#app').replaceChildren(el('p',{textContent:'Could not open this folder. Please try again.'}),el('button',{textContent:'Try again',onclick:()=>openProject(p)}),el('button',{textContent:'‹ Projects',onclick:showHome}));return}
   showProject(p);
 }
-let projTab='quote';
+let projTab='photo';
 function photoTab(p){
   const pick=(text,cls,cam)=>{const i=el('input',{type:'file',accept:'image/*',multiple:!cam,disabled:!store.canUpload,id:cam?'cam':'lib'});if(cam)i.setAttribute('capture','environment');i.onchange=async()=>{const fs=[...i.files];i.value='';if(!fs.length)return;if(cam)return addPhotos(fs,today());const d=await askDate('Photo date 相片日期（可選擇過去日子）',today());if(d)addPhotos(fs,d)};return el('span',{className:'btn file '+cls},text,i)};
   const grid=el('div',{className:'grid'});
@@ -1977,17 +2096,18 @@ function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
   const edit=el('button',{className:'iconbtn',ariaLabel:'Edit details 修改專案資料',title:'Edit details 修改專案資料',onclick:()=>editProject(p)});
   edit.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>';
-  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['quote','報價\nQuote'],['pay','發票收款\nInvoice'],['flow','施工流程\nFlow'],['photo','工程管理\n相片 Photos'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial']].map(([k,t])=>{
+  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','工程管理\n相片 Photos'],['task','任務總表\nTask List'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial']].map(([k,t])=>{
     const b=el('button',{type:'button',textContent:t,role:'tab',onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}));
   let body;
   if(projTab==='quote')body=quoteNodes(p);
+  else if(projTab==='task')body=taskNodes(p);
   else if(projTab==='pay')body=payNodes(p);
   else if(projTab==='rec')body=matRecordNodes(p);
   else if(projTab==='flow')body=flowNodes(p);
   else if(projTab==='mat'){const host=el('div',{className:'mm inline'});manageMaterials(p,host);body=[host]}
   else body=photoTab(p);
   $('#app').replaceChildren(
-    el('div',{},el('button',{textContent:'‹ Projects',onclick:showHome})),
+    el('div',{className:'mrow'},el('button',{textContent:'‹ Projects',onclick:showHome,style:'flex:0 0 auto;font-size:15px;padding:4px 12px'}),...(canManage()?MGMT.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}):[])),
     el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),el('div',{style:'display:flex;gap:4px'},mergeBtn(p),edit)),
     tabs,el('div',{className:'ptab-body'},...body));
   {const sl=tabs.querySelector('[aria-selected=true]');if(sl)tabs.scrollLeft=Math.max(0,sl.offsetLeft-24)}
@@ -2042,7 +2162,8 @@ async function progressPages(p,list){
   pages.forEach((q,i)=>{const x=q.getContext('2d');x.font=`28px ${F}`;x.fillStyle='#666';x.textAlign='center';x.fillText(`${p.name||''}  ·  index ${i+1} / ${pages.length}`,W/2,H-50)});
   return pages;
 }
-async function sendPdf(p,list,name,btn,withIndex){
+async function sendPdf(p,list,name,btn,opt){
+  const o=opt===true?{sheet:{cols:4,rows:3},single:true}:(opt||{sheet:null,single:true});
   if(!window.jspdf)return toast('The PDF tool did not load. Reopen the app and try again.');
   if(btn){btn.disabled=true;btn.textContent='Making PDF…'}else toast('Making PDF… 製作 PDF 中');
   try{
@@ -2050,25 +2171,29 @@ async function sendPdf(p,list,name,btn,withIndex){
     const add=cv=>{const size=[cv.width,cv.height],o=cv.width>cv.height?'l':'p';
       if(!pdf)pdf=new jspdf.jsPDF({unit:'px',format:size,orientation:o,hotfixes:['px_scaling']});else pdf.addPage(size,o);
       pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',0,0,cv.width,cv.height)};
-    if(withIndex)for(const q of await progressPages(p,list))add(q);
-    for(const ph of list)add(await flatten(ph));
+    if(o.sheet)for(const q of await contactPages(p,list,o.sheet.cols,o.sheet.rows))add(q);
+    if(o.single)for(const ph of list)add(await flatten(ph));
     await deliver(pdf.output('blob'),name);
   }catch(e){toast('Could not make the PDF. Try again.')}
   if(btn){btn.disabled=false;btn.textContent='Send folder as PDF'}
 }
 const sendReport=(p,btn)=>sendPdf(p,photos,safeName(p.name)+' '+p.date+'.pdf',btn);
 function selectPdf(p){
-  const box=$('#sheet'),chosen=new Set(),list=[...photos];let index=true;
+  const box=$('#sheet'),chosen=new Set(),list=[...photos];
   const info=el('p',{className:'sub',style:'margin:0'}),go=el('button',{type:'button',className:'pri',textContent:'Send PDF 傳送'});
-  const idxBtn=el('button',{type:'button',onclick:()=>{index=!index;upd()}});
+  const sheetCb=el('input',{type:'checkbox',id:'sp-sheet',checked:true,onchange:()=>upd()}),singleCb=el('input',{type:'checkbox',id:'sp-single',checked:true,onchange:()=>upd()});
+  const lays=[['4x3','4 × 3'],['3x2','3 × 2'],['2x2','2 × 2']].map(([v,t])=>{const r=el('input',{type:'radio',name:'sp-lay',value:v,id:'sp-'+v,checked:v==='4x3',onchange:()=>upd()});return [r,el('label',{style:'display:flex;gap:6px;align-items:center;flex:1 1 auto;margin:0'},r,'總表：'+t+' 相片')]});
+  const idxBox=el('div',{style:'display:flex;flex-direction:column;gap:8px'},
+    el('label',{style:'display:flex;gap:10px;align-items:center;font-weight:600'},sheetCb,'相片總表 Contact sheet'),
+    el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px'},...lays.map(x=>x[1])),
+    el('label',{style:'display:flex;gap:10px;align-items:center;font-weight:600'},singleCb,'獨立相片 Single photos'));
   const btns=[],dateBtns=[],stepBtns=[];
   const dates=[...new Set(list.map(pdate))].sort();
   const upd=()=>{
-    info.textContent=`Selected 已選 ${chosen.size} / ${list.length}`;go.disabled=!chosen.size;
+    info.textContent=`Selected 已選 ${chosen.size} / ${list.length}`;go.disabled=!chosen.size||(!sheetCb.checked&&!singleCb.checked);lays.forEach(([r])=>r.disabled=!sheetCb.checked);
     btns.forEach((b,i)=>{b.setAttribute('aria-pressed',chosen.has(list[i]));b.querySelector('.chk').textContent=chosen.has(list[i])?'✓':''});
     dateBtns.forEach(([b,d])=>{const g=list.filter(x=>pdate(x)===d);b.setAttribute('aria-pressed',g.every(x=>chosen.has(x)))});
     stepBtns.forEach(([b,c])=>{const g=list.filter(x=>x.step===c);b.setAttribute('aria-pressed',g.every(x=>chosen.has(x)))});
-    idxBtn.textContent=(index?'☑ ':'☐ ')+'Add progress index page 加入工程進度目錄頁';
   };
   const grid=el('div',{className:'pgrid'});
   list.forEach((ph,n)=>{
@@ -2082,14 +2207,14 @@ function selectPdf(p){
   go.onclick=()=>{
     const out=list.map((x,i)=>[x,i]).filter(([x])=>chosen.has(x)).sort((a,b)=>pdate(a[0]).localeCompare(pdate(b[0]))||a[1]-b[1]).map(x=>x[0]);
     const ds=[...new Set(out.map(pdate))].sort(),tag=ds.length>1?`${ds[0]} to ${ds[ds.length-1]}`:ds[0];
-    box.hidden=true;sendPdf(p,out,`${safeName(p.name)} ${tag} ${out.length} photos.pdf`,null,index);
+    const lv=(lays.find(([r])=>r.checked)||lays[0])[0].value.split('x').map(Number);box.hidden=true;sendPdf(p,out,`${safeName(p.name)} ${tag} ${out.length} photos.pdf`,null,{sheet:sheetCb.checked?{cols:lv[0],rows:lv[1]}:null,single:singleCb.checked});
   };
   box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto'},
     el('h3',{textContent:'Send selected photos 傳送所選相片',style:'margin:0'}),
     el('p',{className:'sub',style:'margin:0',textContent:'Tap a date to pick all photos of that day, or tap single photos. 點日期可選取當日全部相片，也可逐張點選。'}),
     chips,stepChips,
     el('div',{className:'row'},el('button',{type:'button',textContent:'Select all 全選',onclick:()=>{list.forEach(x=>chosen.add(x));upd()}}),el('button',{type:'button',textContent:'Clear 清除',onclick:()=>{chosen.clear();upd()}})),
-    grid,idxBtn,info,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),go)));
+    grid,info,idxBox,el('div',{className:'row'},el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true}),go)));
   upd();box.hidden=false;
 }
 
@@ -2291,7 +2416,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const q=point(e),k=Math.max(.
 
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#fit').onclick=fit;
-function updateNav(){const i=photos.indexOf(ph);$('#datebtn').textContent='📅 '+pdate(ph);$('#stepbtn').textContent='🔧 '+(ph.step&&stepShort(ph.step)?stepShort(ph.step):'工序 Step');$('#prev').disabled=i<=0;$('#next').disabled=i>=photos.length-1;$('#prev').title=i>0?`Photo ${i}`:'';$('#next').title=i<photos.length-1?`Photo ${i+2}`:''}
+function updateNav(){updTaskBtn();const i=photos.indexOf(ph);$('#datebtn').textContent='📅 '+pdate(ph);$('#stepbtn').textContent='🔧 '+(ph.step&&stepShort(ph.step)?stepShort(ph.step):'工序 Step');$('#prev').disabled=i<=0;$('#next').disabled=i>=photos.length-1;$('#prev').title=i>0?`Photo ${i}`:'';$('#next').title=i<photos.length-1?`Photo ${i+2}`:''}
 let switching=false;
 async function gotoPhoto(d){
   if(switching)return;const i=photos.indexOf(ph)+d;if(i<0||i>=photos.length)return;
@@ -2300,6 +2425,7 @@ async function gotoPhoto(d){
 }
 $('#datebtn').onclick=async()=>{const o=ph,d=await askDate('Photo date 相片日期',pdate(o));if(d&&d!==o.date){o.date=d;save();if(ph===o)updateNav()}};
 $('#stepbtn').onclick=()=>pickStep(ph);
+$('#taskbtn').onclick=()=>{commitText();photoTasks(ph)};
 $('#prev').onclick=()=>gotoPhoto(-1);$('#next').onclick=()=>gotoPhoto(1);
 function openInfo(){
   const list=$('#info-list'),ov=$('#info-ov');
