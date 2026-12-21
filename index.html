@@ -118,8 +118,9 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .qrow .qin{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}.qrow .qin input{min-height:40px;text-align:right}
 .plrow{display:block;text-align:left;white-space:pre-line;width:100%;margin:4px 0}
 
-.mrow{display:flex;gap:8px;align-items:stretch}.mrow button{flex:1 1 0;min-height:48px;padding:4px 6px;font-size:12px;line-height:1.25;white-space:pre-line}
-.mrow button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+.mgrow{display:flex;flex-direction:row;gap:8px;align-items:stretch;padding:0;border:0}.mgrow button{flex:1 1 0;min-height:48px;padding:4px 6px;font-size:12px;line-height:1.25;white-space:pre-line}
+.bkbar{display:block;width:100%;margin:0 0 10px;padding:12px 14px;font-size:15px;font-weight:700;line-height:1.35;text-align:left;border:2px solid #B0352D;background:#FDECEA;color:#8A1F18;border-radius:12px}.bkbar.ok{border:1px solid var(--line);background:var(--card,transparent);color:var(--sub,inherit);font-weight:500;font-size:13px;padding:8px 12px}
+.mgrow button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 .tkmain{flex:1;min-width:0;display:block;text-align:left;white-space:pre-line;border:0;background:none;padding:0;min-height:0;font-size:15px;line-height:1.4;color:var(--fg)}.tkmain.dn{text-decoration:line-through;opacity:.6}
 </style>
 </head><body>
@@ -755,7 +756,7 @@ function openSettings(){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=25;
+const APP_VERSION=26;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -814,6 +815,13 @@ async function readZip(file){
 }
 const lastBackup=()=>{try{return localStorage.getItem('sm_backup')}catch(_){return null}};
 const backupNote=()=>{const d=lastBackup();return `Last backup 上次備份：${d||'never 從未'} · v${APP_VERSION}`};
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function bkBar(){
+  if(!projects.length)return null;
+  const d=lastBackup(),ok=d===today();let t='';try{t=localStorage.getItem('sm_backup_t')||''}catch(_){}
+  return el('button',{type:'button',className:'bkbar'+(ok?' ok':''),id:'bkbar',onclick:()=>backupDialog(true),
+    textContent:ok?`✓ 今日已備份 ${t}（撳此可再備份）`:`⚠ ${d?'今日未備份（上次 '+d+'）':'從未備份'}\n撳此備份（包括全部相片）→ 儲存到 iCloud Drive`});
+}
 const PART_MB=40;
 async function backupPlan(list){
   const parts=[];let cur=null,skipped=0;
@@ -837,9 +845,9 @@ async function buildPart(plan,i,list,id){
   if(chk.entries.size!==files.length||JSON.parse(await(await chk.blob('manifest.json')).text()).photos.length!==ok.length)throw new Error('Self-check failed 備份自我檢查失敗');
   return zip;
 }
-function backupDialog(){
+function backupDialog(direct){
   const box=$('#sheet');
-  const close=()=>{box.hidden=true;showHome()};
+  const close=()=>{box.hidden=true;current?showProject(current,true):showHome()};
   const start=async(list,label)=>{
     box.replaceChildren(el('div',{className:'card'},el('p',{textContent:'Checking photos… 檢查相片中'})));
     let plan;try{plan=await backupPlan(list)}catch(e){box.hidden=true;return toast('Backup failed: '+(e.message||e))}
@@ -850,13 +858,13 @@ function backupDialog(){
       b.onclick=async()=>{
         b.disabled=true;st.textContent='…';
         try{const z=await buildPart(plan,i,list,id);if(await deliver(z,name)){done.add(i);st.textContent='✓';b.textContent='Again 再存';
-          if(done.size===n){try{localStorage.setItem('sm_backup',date)}catch(_){}note.textContent='All files saved 全部儲存完成 ✓'}}else st.textContent=''}
+          if(done.size===n){try{localStorage.setItem('sm_backup',date);localStorage.setItem('sm_backup_t',nowHM())}catch(_){}note.textContent='全部儲存完成 ✓ 請到「檔案」App → iCloud Drive 確認 '+n+' 個檔案都在。'}}else st.textContent=''}
         catch(e){st.textContent='⚠';toast('Backup failed: '+(e.message||e))}
         b.disabled=false;
       };
       return el('div',{style:'display:flex;gap:8px;align-items:center'},el('span',{style:'flex:1;min-width:0',textContent:`${i+1}/${n} · ${pt.photos.length} 張 · ${(pt.size/1048576).toFixed(1)} MB`}),st,b);
     });
-    box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto'},el('h3',{textContent:'Backup 備份',style:'margin:0'}),note,...rows,el('button',{type:'button',textContent:'Close 關閉',onclick:close})));
+    box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto'},el('h3',{textContent:'Backup 備份',style:'margin:0'}),note,el('p',{className:'sub',style:'margin:0;white-space:pre-line',textContent:'每個檔案按「儲存」→ 選「儲存到檔案」→ iCloud Drive → 建立「度尺備份」資料夾。\n全部檔案都存好後才算完成。'}),...rows,el('button',{type:'button',textContent:'Close 關閉',onclick:close})));
   };
   const items=projects.map(p=>el('button',{type:'button',textContent:p.name||'(no name)',onclick:()=>start([p],safeName(p.name||'project'))}));
   box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto'},
@@ -866,7 +874,7 @@ function backupDialog(){
     el('p',{className:'sub',style:'margin:0',textContent:'Or one project 或只備份一個專案：'}),...items,
     el('button',{type:'button',textContent:'Cancel 取消',onclick:()=>box.hidden=true})));
   if(!projects.length){box.hidden=true;return toast('Nothing to back up yet 暫時沒有資料')}
-  box.hidden=false;
+  box.hidden=false;if(direct)start(projects,'all');
 }
 function restoreAll(){
   const box=$('#sheet'),inp=el('input',{type:'file',multiple:true});
@@ -1213,16 +1221,20 @@ function xlParse(sheets){
   for(const sh of sheets){for(let r=0;r<Math.min(8,sh.rows.length);r++){const hs=(sh.rows[r]||[]).map(xn);if(hs.includes('項目編號')&&hs.includes('項目名稱')){const cand={sh,hr:r,hs};if(!pick||/主表/.test(sh.name)&&!/主表/.test(pick.sh.name))pick=cand;break}}}
   if(!pick)throw new Error('找不到標題列：表格需要有「項目編號」和「項目名稱」兩欄');
   const col={};for(const [k,names] of Object.entries(XKEYS)){const ix=pick.hs.findIndex(h=>names.includes(h));if(ix>=0)col[k]=ix}
-  const rows=[],errs=[],seen=new Set();
+  const rows=[],errs=[],seen=new Set(),first=new Map(),skipped=[];
   for(let r=pick.hr+1;r<pick.sh.rows.length;r++){const row=pick.sh.rows[r]||[],g=k=>col[k]===undefined?undefined:row[col[k]];
     const str=k=>{const v=g(k);return v===undefined||v===null?undefined:String(v).trim()},num=k=>{const v=g(k);if(v===undefined)return undefined;if(v===''||v===null)return 0;const n=Number(String(v).replace(/[$,\s]/g,''));return isFinite(n)?n:0};
     const code=str('code')||'',name=str('name')||'';if(!code&&!name)continue;
     if(!code||!/^[A-Za-z][A-Za-z0-9._-]*$/.test(code)){errs.push(`第 ${r+1} 行：項目編號「${code}」不正確（須以英文字母開頭）`);continue}
     if(!name){errs.push(`第 ${r+1} 行（${code}）：沒有項目名稱`);continue}
-    if(seen.has(code)){errs.push(`第 ${r+1} 行：項目編號 ${code} 重複`);continue}seen.add(code);
-    rows.push({r:r+1,code,name,cat:str('cat'),catName:str('catName'),area:str('area'),on:str('on'),unit:str('unit'),price:num('price'),lo:g('lo'),hi:g('hi'),ptype:str('ptype'),min:num('min'),cmode:str('cmode'),cost:num('cost'),mcode:str('mcode'),mname:str('mname'),munit:str('munit'),detail:str('detail'),cnote:str('cnote'),inote:str('inote')});
+    let dupFlag=false;if(seen.has(code)){const f=first.get(code);if(f&&f.name===name){skipped.push(`第 ${r+1} 行 ${code} ${name}`);continue}dupFlag=true}else{seen.add(code);first.set(code,{name,price:num('price')??0})}
+    rows.push({r:r+1,code,name,cat:str('cat'),catName:str('catName'),area:str('area'),on:str('on'),unit:str('unit'),price:num('price'),lo:g('lo'),hi:g('hi'),ptype:str('ptype'),min:num('min'),cmode:str('cmode'),cost:num('cost'),mcode:str('mcode'),mname:str('mname'),munit:str('munit'),detail:str('detail'),cnote:str('cnote'),inote:str('inote')});;if(dupFlag)rows[rows.length-1].dup=true;
   }
-  return {rows,errs,col,sheet:pick.sh.name};
+  const renamed=[],mx={},cn=c=>{const m=String(c).match(/^([A-Za-z])(\d+)$/);return m?[m[1],Number(m[2])]:null};
+  for(const x of rows){const m=cn(x.code);if(m)mx[m[0]]=Math.max(mx[m[0]]||0,m[1])}
+  for(const f of FLOW_ITEMS){const m=cn(f[0]);if(m)mx[m[0]]=Math.max(mx[m[0]]||0,m[1])}
+  for(const x of rows)if(x.dup){const L=x.code[0];mx[L]=(mx[L]||0)+1;const nc=L+String(mx[L]).padStart(2,'0');renamed.push({from:x.code,to:nc,name:x.name});x.code=nc;delete x.dup}
+  return {rows,errs,col,sheet:pick.sh.name,renamed,skipped};
 }
 function xlPlan(parsed){
   const {rows,col}=parsed,cats=new Map(),newItems=[];
@@ -1260,7 +1272,7 @@ function importXlsxFlow(after){
     if(!plan.newItems.length){toast('沒有可匯入的項目');return}
     box.replaceChildren(el('div',{className:'card'},el('h3',{textContent:'匯入單價庫',style:'margin:0 0 6px'}),
       el('p',{style:'white-space:pre-line;margin:0 0 6px',textContent:`檔案：${f.name}（${parsed.sheet}）\n類別：${pr}\n新增 ${plan.add} 項、更新 ${plan.upd} 項`+(plan.remove.length?`\n這些類別內，Excel 沒有的項目有 ${plan.remove.length} 項（${plan.remove.slice(0,5).map(i=>i[0]).join('、')}${plan.remove.length>5?'…':''}）`:'')}),
-      ...ok,el('p',{className:'sub',style:'margin:0 0 8px',textContent:'「合併」只新增及更新，不會刪除任何項目。已做好的報價單不受影響。'}),
+      ...ok,...(parsed.renamed.length?[el('p',{className:'sub',style:'margin:6px 0;white-space:pre-line;color:#9a5b00',textContent:`有 ${parsed.renamed.length} 項編號與其他項目重複，已自動改編號（請之後在 Excel 更新）：\n`+parsed.renamed.slice(0,8).map(x=>`${x.from}→${x.to} ${x.name}`).join('\n')+(parsed.renamed.length>8?'\n…':'')})]:[]),...(parsed.skipped.length?[el('p',{className:'sub',style:'margin:6px 0',textContent:`另有 ${parsed.skipped.length} 項與前面同編號同名稱，已略過。`})]:[]),el('p',{className:'sub',style:'margin:0 0 8px',textContent:'「合併」只新增及更新，不會刪除任何項目。已做好的報價單不受影響。'}),
       el('div',{className:'row'},el('button',{type:'button',className:'pri',textContent:'合併匯入 Merge',onclick:async()=>{box.hidden=true;await xlApply(plan,false);toast(`已匯入：新增 ${plan.add}、更新 ${plan.upd}`);after()}}),
         ...(plan.remove.length?[el('button',{type:'button',textContent:`取代類別（刪除 ${plan.remove.length} 項）`,onclick:async()=>{if(!await confirmBox(`刪除 Excel 沒有的 ${plan.remove.length} 個項目，並以 Excel 取代這些類別？`,'取代 Replace','取消 Cancel')){return}box.hidden=true;await xlApply(plan,true);toast('已取代類別');after()}})]:[]),
         el('button',{type:'button',textContent:'取消',onclick:()=>box.hidden=true}))));
@@ -2066,8 +2078,10 @@ function showHome(){
   };
   q.oninput=fill;
   $('#app').replaceChildren((()=>{const g=el('button',{className:'iconbtn',ariaLabel:'Settings 設定',title:'Settings 設定',onclick:openSettings});g.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';return el('div',{className:'cardhead'},el('h1',{textContent:'Site Measure 度尺'}),g)})(),el('button',{className:'pri',textContent:'+ New project',onclick:()=>editProject()}),el('div',{className:'row'},el('button',{textContent:'💲 Price library 單價庫',onclick:openPrices}),el('button',{textContent:'🏢 Company 公司資料',onclick:openCompany})),el('div',{className:'row'},el('button',{textContent:'🏷 Default tags 預設標籤',onclick:()=>manageTags('lib')}),el('button',{textContent:'Default material 預設物料',onclick:()=>manageMaterials('lib')})),(()=>{const b=el('button',{textContent:'💾 Backup 備份',onclick:backupDialog});return el('div',{className:'row'},b,el('button',{textContent:'♻ Restore 還原',onclick:restoreAll}))})(),q,list);
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  {const bb=bkBar();if(bb)$('#app').append(bb)}
   $('#app').append(el('p',{className:'sub',textContent:backupNote()}));
-  if(!store.cloud)$('#app').append(el('p',{className:'sub',textContent:store.persistent?'Saved on this device only.':'This view cannot keep data. Projects are lost when you close it.'}));
+  if(!store.cloud)$('#app').append(el('p',{className:'sub',textContent:store.persistent?'Saved on this device only. 資料只在這部手機；刪除 app 會連同全部資料一併刪除，請每日備份。':'This view cannot keep data. Projects are lost when you close it.'}));
   fill();
 }
 async function openProject(p){
@@ -2107,9 +2121,10 @@ function showProject(p,fresh){
   else if(projTab==='mat'){const host=el('div',{className:'mm inline'});manageMaterials(p,host);body=[host]}
   else body=photoTab(p);
   $('#app').replaceChildren(
-    el('div',{className:'mrow'},el('button',{textContent:'‹ Projects',onclick:showHome,style:'flex:0 0 auto;font-size:15px;padding:4px 12px'}),...(canManage()?MGMT.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}):[])),
+    el('div',{className:'mgrow'},el('button',{textContent:'‹ Projects',onclick:showHome,style:'flex:0 0 auto;font-size:15px;padding:4px 12px'}),...(canManage()?MGMT.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}):[])),
     el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),el('div',{style:'display:flex;gap:4px'},mergeBtn(p),edit)),
     tabs,el('div',{className:'ptab-body'},...body));
+  {const bb=bkBar();if(bb)$('#app').prepend(bb)}
   {const sl=tabs.querySelector('[aria-selected=true]');if(sl)tabs.scrollLeft=Math.max(0,sl.offsetLeft-24)}
   window.scrollTo(0,keep);
 }
@@ -2129,7 +2144,7 @@ async function addPhotos(files,date){
   showProject(p);if(last&&files.length===1)openEditor(last);
 }
 async function deleteProject(p){
-  if(!await confirmBox(`Delete “${p.name}” and all its photos? This cannot be undone.`))return;
+  if(!await confirmBox(`${lastBackup()===today()?'':'⚠ 今日尚未備份！建議先備份。\n'}Delete “${p.name}” and all its photos? This cannot be undone.`))return;
   try{for(const ph of await store.photos(p.id)){await store.remove('photos',ph.id);await store.deleteImage(ph.img)}await store.remove('projects',p.id)}
   catch(e){return toast('Delete did not finish. Try again.')}
   projects=projects.filter(x=>x.id!==p.id);showHome();
