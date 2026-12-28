@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Site 3D">
+<meta name="theme-color" content="#0b6e75">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{padding:0}body{margin:0}[hidden]{display:none!important}</style>
+<title>Site 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Site 3D（房間度尺圖）：拍攝房間四面牆，在相片上標明尺寸和門窗樑柱，自動生成平面圖、立面圖和 3D 預覽，可匯出 DXF 和 SketchUp 檔。室內設計地盤度尺工具。">
+<style>
+:root{--bg:#eef1f2;--card:#fff;--fg:#15242b;--mute:#5d6d75;--line:#cfd8dc;--acc:#0b6e75;--on:#fff;--warn:#a84300;--dim:#d4372c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101719;--card:#19242a;--fg:#e6eef0;--mute:#97a9b0;--line:#33454d;--acc:#4fc3c9;--on:#082124;--warn:#ffab6b;--dim:#ff7a6e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101719;--card:#19242a;--fg:#e6eef0;--mute:#97a9b0;--line:#33454d;--acc:#4fc3c9;--on:#082124;--warn:#ffab6b;--dim:#ff7a6e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}p{margin:0}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+button{cursor:pointer}button.on,button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+input,select{width:100%;box-sizing:border-box;font-size:16px}input[type=file]{font-size:13px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick{position:relative;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:inherit;cursor:pointer}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cnr.hit{outline:2px solid #1faa3c;outline-offset:3px;border-radius:8px}.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shapes button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:8px 2px}.outline g{cursor:pointer}button:disabled{opacity:.4}
+.rooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.rooms button{flex:none;white-space:nowrap}.rooms .add{color:var(--acc);font-weight:700}.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.tabs button{padding-inline:0;font-size:12px;min-width:0;white-space:nowrap}.link{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:14px}.link span{flex:1;min-width:0}.link button{flex:none;font-size:12px}
+#busy{position:fixed;inset:0;z-index:50;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}#busy[hidden]{display:none}
+.turn{border-top:1px solid var(--line);padding-top:8px}.turn p{margin:0 0 6px}.outline{display:block;width:100%;max-height:220px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.tabs button{padding:8px 2px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px;min-width:0}
+.mute{color:var(--mute);font-size:13px}.warn{color:var(--warn);font-size:13px}
+.ex{border:1px dashed var(--warn);border-radius:8px;padding:8px 10px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.photo{position:relative;touch-action:manipulation}.photo img{display:block;width:100%;border-radius:8px}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.paper{background:#fff;border-radius:8px;overflow:auto;border:1px solid var(--line)}.paper svg{display:block;width:100%;height:auto}
+.el{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+#photocard{scroll-margin-top:150px}
+.guide{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.45}
+.guide button{padding:2px 10px;font-size:12px}.gbody{display:flex;gap:10px;align-items:center}.gbody svg{flex:none}
+.hint{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--warn);flex-wrap:wrap}
+.walls,.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+[hidden]{display:none!important}
+#thumb{aspect-ratio:auto;height:auto;touch-action:manipulation;cursor:pointer;background:#000}
+#editor{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#editor,#editor *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ebar{display:flex;gap:6px;padding:6px 8px;align-items:center;background:var(--card)}.ebar button{padding:8px 10px;font-size:13px;white-space:nowrap}
+.ebar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.ebar.top .ic{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:12px;display:grid;place-items:center}.ic svg{width:26px;height:26px}.ic.ok{background:#2e9e4f}.ic.un{background:#2f6fe0}.ic.fitb{border:1px solid var(--line)}.ic.inf{background:#f39c12;border-radius:50%}
+.sp{flex:1}#edtitle{white-space:nowrap;font-size:14px}#edsend{min-width:68px;min-height:44px}
+#dimbar button,#toolbar button{flex:1;min-width:0;padding:8px 2px;white-space:normal;line-height:1.3;min-height:42px}#toolbar .bad{color:var(--dim)}.scroll{overflow-x:auto}.scroll button{flex:none}
+#stage{flex:1;min-height:0;position:relative;background:#0c0f0e;overflow:hidden}
+#editor #cv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;background:none;border-radius:0;touch-action:none}
+#swatch{justify-content:center;gap:7px;background:#111615}#swatch .sw,#panel .sw{width:28px;height:28px;padding:0;border-radius:50%;flex:none;border:2px solid #fff6}#swatch .gap{width:6px}#swatch .wd{width:32px;height:28px;padding:0 5px;flex:none;background:#1b2220;border:1px solid #fff4;display:flex;align-items:center}#swatch .wd i{display:block;width:100%;background:#fff;border-radius:3px}
+#swatch button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}#swatch .wd[aria-pressed=true]{background:#1b2220}
+#eddate{position:absolute;right:8px;top:8px;z-index:1;border:0;border-radius:17px;background:#000a;color:#fff;padding:5px 12px;font-size:14px}
+#ednav{position:absolute;left:8px;top:8px;z-index:1;display:flex;flex-direction:column;gap:10px}#ednav button{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:#2bb5a3;display:grid;place-items:center}#ednav svg{width:24px;height:24px}#ednav button:disabled{opacity:.28}
+#panel{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;max-height:70%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}#panel .row>*{flex:1 1 110px}#panel.mini{left:auto;padding:4px;background:none;border:0}
+#editor input{-webkit-user-select:text;user-select:text}
+.lbl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#panel .lbl .sw{border-color:var(--line)}.lbl .sw[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:13px;padding:6px 9px}.tagpick{display:flex;flex-direction:column;gap:6px}.inrow{display:flex;gap:6px}.inrow input{flex:1}.inrow button{flex:none;font-size:13px}.tplist{display:flex;flex-direction:column;gap:6px}.catbox{display:flex;flex-direction:column;gap:4px}
+#sheet .row .chips button,#sheet .tagpick .row button{flex:none}
+.dirs{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dirs legend{font-size:12px;color:var(--mute);padding:0 0 4px}.dirs label{position:relative;cursor:pointer;color:var(--fg)}.dirs input{position:absolute;opacity:0;inset:0;width:100%;height:100%}.dirs span{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.3}.dirs input:checked+span{border:2px solid var(--acc);color:var(--acc);font-weight:700;padding:5px 7px}.dirs input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+#info-ov{position:absolute;inset:0;z-index:6;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}#info-ov .card{max-width:520px}
+#tagmgr{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#tagmgr header{padding:14px 16px 8px}#tagmgr .body{flex:1;min-height:0;display:flex;border-block:1px solid var(--line)}#tagmgr nav{flex:0 0 92px;display:flex;flex-direction:column;gap:8px;padding:10px 8px;border-right:1px solid var(--line)}#tagmgr nav button{min-height:66px;padding:6px 4px}#tagmgr nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}#tagmgr .tl{flex:1;min-width:0;overflow:auto;padding:10px 12px}.trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.trow span{flex:0 0 22px;text-align:right;color:var(--mute);font-size:13px}#tagmgr footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}#tagmgr footer button{flex:1 1 130px}
+input[data-calc]{padding-inline:8px}.calc{display:flex;gap:6px;align-items:center;min-width:0}.calc .plus{flex:none;padding:1px 12px;color:var(--acc);font-weight:700;font-size:16px}
+.sum{font-size:12px;color:var(--acc);font-weight:700;min-height:1.3em;font-variant-numeric:tabular-nums}.parts{grid-column:1/-1;color:var(--mute);font-size:12px}
+.view3d{position:relative}.vm{position:absolute;left:8px;top:8px;display:flex;gap:4px}.vm button{padding:5px 12px;font-size:13px}
+.cnr{display:grid;grid-template-columns:3.6em minmax(0,1fr) minmax(0,1fr) 5.6em;gap:6px;align-items:start;border-top:1px solid var(--line);padding-top:8px}.cnr>b{padding-top:24px;font-size:13px}.cnr>.sum{padding-top:26px}
+#sheet{position:fixed;inset:0;z-index:30;background:#0009;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
+#sheet form{width:100%;max-width:420px}#sheet .row button{flex:1}
+.list{display:flex;flex-direction:column}.li{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 2px;font-size:14px;align-items:center;font-variant-numeric:tabular-nums}
+.li.head{font-size:12px;color:var(--mute);border-top:0;padding-block:2px}
+#pages{display:flex;flex-direction:column;gap:10px}.pv{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}.pv canvas{display:block;aspect-ratio:auto;height:auto;touch-action:auto;border-radius:0}.pv.zoom canvas{width:280%}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tiles div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.tiles b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.tiles small,.at small{color:var(--mute)}.at{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.at th,.at td{border-top:1px solid var(--line);padding:6px 2px;text-align:right}.at th{font-weight:400;color:var(--mute);font-size:12px}.at th:first-child,.at td:first-child{text-align:left}.at tr.sumr td{font-weight:700}
+canvas{width:100%;aspect-ratio:4/3;background:#fff;border-radius:8px;touch-action:none}
+</style>
+</head><body>
+<main>
+<div class="row" style="justify-content:space-between"><h1>Site 3D</h1><span class="mute">單位 mm</span></div>
+<div id="ex" class="ex" hidden><span>現在顯示的是<b>範例房間</b>，數字並非實測。</span><button class="pri" id="start">開始度我的房間</button></div>
+<div id="confirm" class="ex" hidden><span>清除本工程的 Site 3D 資料（所有房間和相片）？</span><span class="row"><button id="yes" class="pri">清除</button><button id="no">取消</button></span></div>
+<div id="rooms"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="msg" class="warn" role="status"></div>
+<div id="view" style="display:flex;flex-direction:column;gap:12px"></div>
+<p class="mute" style="text-align:center">Site Measure · App Version v28</p>
+</main>
+<div id="editor" hidden>
+<div class="ebar top"><button id="edclose" class="ic ok" aria-label="完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"/></svg></button><button id="edundo" class="ic un" aria-label="復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 3.5 9 8 13.5M4 9h9.5a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/></svg></button><button id="edfit" class="ic fitb" aria-label="全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg></button><button id="edinfo" class="ic inf" aria-label="說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.3" r="2" fill="#fff"/><path d="M12 11v7.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"/></svg></button><span class="sp"></span><b id="edtitle"></b><button id="edsend" class="pri">Send</button></div>
+<div id="swatch" class="ebar"></div>
+<div id="stage"><canvas id="cv"></canvas><button id="eddate" type="button"></button><div id="ednav"><button id="edprev" aria-label="前一相片"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></button><button id="ednext" aria-label="下一相片"><svg viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></button></div><div id="panel" hidden></div></div>
+<div id="dimbar" class="ebar"></div><div id="objbar" class="ebar scroll"></div>
+<div id="toolbar" class="ebar"><button data-tool="len">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button data-tool="edit">✎ Edit 修改</button><button id="eddel" class="bad">停用相片</button></div>
+<div id="info-ov" hidden><div class="card"><h2>操作說明</h2><p><b>放點</b>：長按出現放大鏡和十字，拖到位置後放手，雙擊確定。<br><b>移動相片</b>：單指拖動；雙指放大縮小；三指移動。</p><p><b>① ② ③</b>：牆闊、左高、右高。定兩點後輸入長度，按 FINISH。</p><p><b>＋物件</b>：第 1 點指住物件，第 2 點放標籤，再填尺寸和位置。</p><p><b>↔ Length 長度</b>：其他要記的尺寸。<br><b>Tag 標籤</b>：兩點後輸入文字或按「☰ List」揀。<br><b>✎ Edit 修改</b>：點標記，可改數字、移動起點／終點、刪除。<br><b>停用相片</b>：相片連標記移到「原始紀錄」，不會刪除。</p><button id="infoclose" class="pri">Close 關閉</button></div></div>
+</div>
+<div id="tagmgr" hidden></div>
+<div id="sheet" hidden></div>
+<div id="busy" hidden>打包中…</div>
+<script>
+"use strict";
+const PID=new URLSearchParams(location.search).get('p')||'';
+const HOST=(()=>{try{return window.parent!==window&&window.parent.sm3d?window.parent.sm3d:null}catch(e){return null}})();
+if(!PID||!HOST)location.replace('index.html');
+const PRE=PID+'/';
+function fromHost(){const m=HOST.mode();if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;P.name=HOST.project(PID)?.name||P.name}
+const W='ABCDEFGHIJKLMNOPQRSTUVWXYZ',MINW=3,MAXW=26,TYPES={door:'門',window:'窗',opening:'通道',beam:'樑',column:'柱／凸位',single:'單位',double:'雙位',pipe:'喉位'};
+const PRESET={single:{w:86,h:86},double:{w:146,h:86},pipe:{w:50,h:50,d:0}};
+const PALETTE=['#e5141b','#1e6fe8','#1faa3c','#f5c400','#f08a00','#111111'];
+const CATS=['插座','開關','網絡','電視','電話','其他'];
+const DOORWAY=t=>t==='door'||t==='opening',HOLE=t=>DOORWAY(t)||t==='window';
+const SMALL=t=>t==='single'||t==='double'||t==='pipe';
+const ORDER=['w','hl','hr'],WALL={w:'闊度',hl:'高度（左）',hr:'高度（右）'},NO='①②③④⑤';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:null};
+/* 545+1780 */
+const parse=s=>{const t=String(s??'').replace(/＋/g,'+').replace(/\s/g,'').replace(/\++$/,'');if(!/^\d+(\.\d+)?(\+\d+(\.\d+)?)*$/.test(t))return{v:null,ex:null};return{v:Math.round(t.split('+').reduce((a,b)=>a+ +b,0)*10)/10,ex:t.includes('+')?t:null}};
+const setV=(o,k,str,zero=true)=>{const r=parse(str);o[k]=r.v!=null&&(zero||r.v)?r.v:null;if(o.ex)delete o.ex[k];if(r.ex&&o[k]!=null)(o.ex??={})[k]=r.ex};
+const raw=(o,k)=>o.ex?.[k]??o[k];
+const show=(o,k)=>raw(o,k)??'?';
+const keepEx=(from,to,keys)=>{for(const k of keys){const x=from.ex?.[k];if(typeof x==='string'&&x.length<80&&to[k]!=null&&parse(x).v===to[k]&&parse(x).ex)(to.ex??={})[k]=parse(x).ex}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newCorner=()=>({b:null,deg:null,out:false,base:null}),newWall=(s=null)=>({s,w:null,hl:null,hr:null,photo:null,pw:0,ph:0,els:[],lines:[]});
+const blank=(n=4)=>({v:2,example:false,name:'',sideA:300,corners:Array.from({length:n},newCorner),walls:Array.from({length:n},newWall)});
+const obj=(t,o={})=>({id:uid(),t,w:null,h:null,d:null,x:null,z:DOORWAY(t)?0:null,cat:'',swing:'L',pin:null,c:null,...PRESET[t],...o});
+function sample(){const s=blank();s.example=true;s.name='範例睡房';[3600,3000,3600,3000].forEach((w,i)=>Object.assign(s.walls[i],{w,hl:2600,hr:2600}));
+s.walls[0].els=[obj('window',{x:900,w:1800,z:900,h:1300,d:150}),obj('single',{x:300,z:300,cat:'插座'})];
+s.walls[1].els=[obj('beam',{x:0,w:3000,z:2250,h:350,d:300})];
+s.walls[2].els=[obj('door',{x:250,w:900,z:0,h:2100,d:100})];
+s.walls[3].els=[obj('column',{x:0,w:450,z:0,h:2600,d:250}),obj('double',{x:1400,z:1100,cat:'開關'})];return s}
+let S=sample(),tab=0,wi=0,step=null,pts=[],pend=false,az=.6,el=.75,guide=true,persp=true,cnrOpen=false;
+
+/* storage */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('sm-site3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const fail=()=>{$('#msg').textContent='無法在此瀏覽器儲存，請到「匯出」做備份。'};
+const valid=v=>v&&(v.v===1||v.v===2)&&Array.isArray(v.walls)&&v.walls.length>=MINW&&v.walls.length<=MAXW&&v.walls.every(w=>w&&Array.isArray(w.els)&&Array.isArray(w.lines));
+/* stored or restored data is rebuilt field by field; v1 (one room height, sockets by centre) is converted */
+function clean(v){const s=blank(v.walls.length),old=v.v===1;s.id=/^\w+$/.test(v.id)?v.id:uid();s.type=RTYPES.includes(v.type)?v.type:'';s.example=!!v.example;s.name=String(v.name||'');s.sideA=num(v.sideA)||300;keepEx(v,s,['sideA']);if(Array.isArray(v.corners))v.corners.slice(0,s.walls.length).forEach((c,i)=>{if(!c)return;const o=s.corners[i];o.out=c.out===true;o.base=num(c.base)>0&&c.base<180?num(c.base):null;o.b=num(c.b);o.deg=num(c.deg);keepEx(c,o,['b','deg'])});
+const u=n=>Math.min(1,Math.max(0,+n||0)),four=a=>Array.isArray(a)&&a.length===4?a.map(u):null;
+v.walls.forEach((a,i)=>{const b=s.walls[i];b.w=num(a.w);b.s=num(a.s)||null;b.hl=num(old?v.H:a.hl);b.hr=num(old?v.H:a.hr);keepEx(a,b,['w','hl','hr']);
+if(typeof a.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a.photo)){b.photo=a.photo;b.pw=num(a.pw)||1;b.ph=num(a.ph)||1;if(/^\d{4}-\d\d-\d\d$/.test(a.date))b.date=a.date}
+for(const e of a.els){let t=e.t==='socket'?'single':e.t;if(!TYPES[t])continue;const bx=four(e.box),pn=Array.isArray(e.pin)&&e.pin.length===2?e.pin.map(u):bx?[bx[0],bx[3]]:null;const o=obj(t,{...(e.push===true?{push:true}:{}),...(Array.isArray(e.lp)&&e.lp.length===2?{lp:e.lp.map(u)}:{}),pin:pn,c:PALETTE.includes(e.c)?e.c:null,swing:e.swing==='R'?'R':'L',cat:typeof e.cat==='string'?e.cat.slice(0,40):''});if(/^\w+$/.test(e.id))o.id=e.id;
+for(const k of['w','h','d','x','z'])if(num(e[k])!=null)o[k]=num(e[k]);
+if(old&&(e.t==='socket'||e.t==='pipe')){if(o.x!=null)o.x=Math.max(0,o.x-o.w/2);if(o.z!=null)o.z=Math.max(0,o.z-o.h/2)}keepEx(e,o,['w','h','d','x','z']);b.els.push(o)}
+for(const l of a.lines){const k=l.k==='h'?'hl':l.k,p=four(l.p);if(p&&[...ORDER,'n','tag'].includes(k))b.lines.push({k,...(k==='tag'?{text:String(l.text||'').slice(0,40),lc:LBL.includes(l.lc)?l.lc:undefined}:{}),v:num(l.v),p,c:PALETTE.includes(l.c)?l.c:undefined,t:[0,1,2,3].includes(l.t)?l.t:1});if(k==='n'){const n=b.lines[b.lines.length-1];keepEx(l,n,['v'])}}});const dg=num(v.diag),a=s.walls[0].w,b2=s.walls[1].w;if(!Array.isArray(v.corners)&&dg&&a&&b2){const x=(a*a+b2*b2-dg*dg)/(2*a*b2);if(Math.abs(x)<1)s.corners[0].deg=Math.round(Math.acos(x)*1800/Math.PI)/10}
+const old_=cleanOld(v.old);if(old_.length)s.old=old_;
+return s}
+
+/* ---------- original records: measuring photos are never thrown away by ordinary actions ---------- */
+let showOld=false;
+const stamp=()=>{const d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+/* keep a copy of a wall exactly as it is now: photo, marks, sizes and objects */
+function archive(w,letter,why){if(!w.photo)return;(S.old??=[]).unshift({...JSON.parse(JSON.stringify(w)),wall:letter,why,at:stamp()})}
+const cleanOld=list=>(Array.isArray(list)?list:[]).filter(o=>o&&Array.isArray(o.els)&&Array.isArray(o.lines)).map(o=>{const e={els:[],lines:[]},w=clean({v:2,walls:[o,e,e]}).walls[0];return{...w,wall:/^[A-Z]$/.test(o.wall)?o.wall:'A',why:String(o.why||'').slice(0,20),at:String(o.at||'').slice(0,20)}}).filter(o=>o.photo);
+function oldCard(){const list=S.old||[];if(!list.length)return'';return`<div class="card"><div class="row" style="justify-content:space-between"><h2>原始紀錄（${list.length}）</h2><button id="oldbtn">${showOld?'收起':'翻查'}</button></div><p class="mute">停用或覆尺換下來的相片，連同當時的標記一併保存。</p>${showOld?list.map((o,j)=>`<div class="link"><span>牆 ${o.wall}・${esc(o.why)}<br><small class="mute">${o.date?'拍攝 '+o.date+'・':''}保存 ${esc(o.at)}</small></span><button data-oview="${j}">查看</button><button data-ouse="${j}">設為目前</button><button data-odel="${j}">刪除</button></div>`).join(''):''}</div>`}
+async function viewOld(j){const o=(S.old||[])[j];if(!o)return;const c=await markedCanvas(0,o,o.wall);openSheet(`<h2>原始紀錄・牆 ${o.wall}</h2><p class="mute">${esc(o.why)}・${esc(o.at)}　只供查看，點相片放大。</p><div class="pv"></div><div class="row"><button type="button" data-x="cancel">關閉</button></div>`,()=>{});$('#sheet .pv').append(c)}
+function useOld(j){const o=(S.old||[])[j];if(!o)return;const k=W.indexOf(o.wall),i=k<S.walls.length?k:wi,w=S.walls[i];S.old.splice(j,1);archive(w,W[i],'換版本');
+w.photo=o.photo;w.pw=o.pw;w.ph=o.ph;w.lines=o.lines;if(o.date)w.date=o.date;else delete w.date;for(const e of w.els){const p=o.els.find(x=>x.id===e.id);e.pin=p?.pin||null;if(p?.lp)e.lp=p.lp;else delete e.lp}
+wi=i;save();render();$('#msg').textContent='已把這張相設為牆 '+W[i]+' 目前版本。尺寸數字維持現有數值。'}
+/* removing for good needs the word typed */
+function typeToDelete(title,note,fn){openSheet(`<h2>${title}</h2><p class="warn">${note}</p><label>請輸入「刪除」兩個字確認<input type="text" name="word" autocomplete="off"></label><div class="row"><button type="button" data-x="cancel">取消</button><button class="pri" type="submit">永久刪除</button></div>`,data=>{if(data.get('word').trim()!=='刪除'){$('#sheet input[name="word"]').focus();return}closeSheet();fn()})}
+const delOld=j=>typeToDelete('徹底刪除這張原始紀錄？','相片和當時的標記會永久刪除，不能復原。',()=>{S.old.splice(j,1);save();render()});
+const roomPhotos=r=>r.walls.filter(w=>w.photo).length+(r.old?.length||0);
+const signature=()=>{const t=JSON.stringify([P.name,P.links,P.rooms],(k,v)=>k==='photo'&&v?v.length:v);let h=0;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return t.length+':'+h};
+const backedUp=()=>{try{return localStorage.getItem('site3d_backed_'+PID)===signature()}catch(e){return false}};
+/* anything that would drop measuring photos asks for a backup first, then for the word */
+function guard(title,note,n,fn){if(!n){fn();return}
+if(dl&&!backedUp()){openSheet(`<h2>請先備份</h2><p>內有 <b>${n}</b> 張度尺原始相片。下載備份 ZIP 後才可繼續。</p><div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="bk">下載備份 ZIP</button></div>`,()=>{},{bk:async()=>{closeSheet();if(await exportZip())guard(title,note,n,fn)}});return}
+typeToDelete(title,note,fn)}
+
+/* geometry: corners clockwise seen from above, y down */
+const hL=w=>w.hl??w.hr,hR=w=>w.hr??w.hl;
+const cn=i=>W[i]+'–'+W[(i+1)%S.walls.length];
+const chordDeg=(a,b)=>a>0&&b>0&&b<2*a?Math.round(2*Math.asin(b/(2*a))*1800/Math.PI)/10:null;
+const cornerDeg=i=>{const c=S.corners[i];return c.deg??chordDeg(S.sideA||300,c.b)};
+/* wall i runs along heading h; the turn at corner i is +90° for an inner corner, -90° for an outer one.
+   Lengths are kept exactly; corner angles move as little as possible (measured ones much less) until the walls close. */
+function solve(L,T,Wt){const n=L.length,t=T.slice();
+const state=t=>{let h=0,x=0,y=0;const H=[];for(let i=0;i<n;i++){H.push(h);x+=L[i]*Math.cos(h);y+=L[i]*Math.sin(h);h+=t[i]}return{H,x,y,sum:h-2*Math.PI}};
+for(let it=0;it<200;it++){const s=state(t),J=[Array(n).fill(0),Array(n).fill(0),Array(n).fill(1)];
+for(let j=n-2;j>=0;j--){J[0][j]=J[0][j+1]-L[j+1]*Math.sin(s.H[j+1]);J[1][j]=J[1][j+1]+L[j+1]*Math.cos(s.H[j+1])}
+const r=[s.x,s.y,s.sum].map((c,a)=>c+J[a].reduce((q,v,i)=>q+v*(T[i]-t[i]),0));
+const M=[0,1,2].map(a=>[0,1,2].map(b=>J[a].reduce((q,v,i)=>q+v*J[b][i]/Wt[i],0)).concat(r[a]));
+for(let c=0;c<3;c++){let p=c;for(let k=c+1;k<3;k++)if(Math.abs(M[k][c])>Math.abs(M[p][c]))p=k;[M[c],M[p]]=[M[p],M[c]];if(Math.abs(M[c][c])<1e-9)return null;for(let k=0;k<3;k++)if(k!==c){const f=M[k][c]/M[c][c];for(let m=c;m<4;m++)M[k][m]-=f*M[c][m]}}
+const lam=M.map((row,a)=>row[3]/row[a]);
+const d=t.map((v,i)=>T[i]-J.reduce((q,row,a)=>q+row[i]*lam[a],0)/Wt[i]-v),big=Math.max(...d.map(Math.abs)),a=big>.3?.3/big:1;
+d.forEach((v,i)=>t[i]+=a*v);const e=state(t);if(Math.hypot(e.x,e.y)<.05&&Math.abs(e.sum)<1e-7&&big<1e-6)return{t,H:e.H}}
+return null}
+const cross2=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const crosses=(a,b,c,d)=>cross2(a,b,c)*cross2(a,b,d)<0&&cross2(c,d,a)*cross2(c,d,b)<0;
+function selfCross(P){const n=P.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(crosses(P[i],P[(i+1)%n],P[j],P[(j+1)%n]))return true}return false}
+function geom(){const N=S.walls.length,miss=[];S.walls.forEach((w,i)=>{if(!w.w)miss.push('牆 '+W[i]+' 闊度');if(!hL(w))miss.push('牆 '+W[i]+' 高度')});
+if(miss.length)return{err:'尚欠：'+miss.join('、')};
+const rad=Math.PI/180,L=S.walls.map(w=>w.w),M=S.corners.map((c,i)=>{const d=cornerDeg(i);return d>0&&d<180?d:null}),T=M.map((d,i)=>(S.corners[i].out?-1:1)*(180-(d??S.corners[i].base??90))*rad),nOut=S.corners.filter(c=>c.out).length;
+if(N>3&&Math.abs(T.reduce((a,b)=>a+b,0)/rad-360)>60)return{err:`內角／外角選擇未能組成房間：現在內角 ${N-nOut} 個、外角 ${nOut} 個。直角房間的內角要比外角多 4 個（6 面牆 L 形 = 5 內 1 外）。如有斜角，請在「牆角角度」填實際角度。`};
+const res=solve(L,T,M.map(d=>d==null?1e-4:1));
+const P=[[0,0]];if(res)for(let i=0;i<N-1;i++)P.push([P[i][0]+L[i]*Math.cos(res.H[i]),P[i][1]+L[i]*Math.sin(res.H[i])]);
+if(!res||res.t.some((t,i)=>Math.abs(t-T[i])>45*rad)||selfCross(P))return{err:N+' 面牆的闊度接不起來，請覆核闊度、內角／外角和牆的次序。'};
+/* wall-to-wall angle as measured on site, never the reflex value */
+const ang=res.t.map((t,i)=>180-(S.corners[i].out?-1:1)*t/rad);
+const notes=[];let h=0,gx=0,gy=0;T.forEach((t,i)=>{gx+=L[i]*Math.cos(h);gy+=L[i]*Math.sin(h);h+=t});const gap=Math.round(Math.hypot(gx,gy));
+if(Math.abs(h-2*Math.PI)<1e-6&&gap>5)notes.push('閉合差：按現有牆角角度逐面畫，最後一面牆相差 '+gap+' mm，已微調角度接合，差距大請覆尺。');
+S.walls.forEach((w,i)=>{const j=(i+1)%N,df=Math.abs(hR(w)-hL(S.walls[j]));if(df>10)notes.push('牆角高度不一致：牆 '+W[i]+' 右 '+hR(w)+'，牆 '+W[j]+' 左 '+hL(S.walls[j])+'，請覆尺。')});
+ang.forEach((x,i)=>{if(M[i]!=null&&Math.abs(x-M[i])>.5)notes.push(cn(i)+' 角：實量 '+M[i]+'°，按各面牆闊度推算 '+x.toFixed(1)+'°，請覆尺。')});
+const off=ang.map((x,i)=>M[i]==null&&Math.abs(x-(S.corners[i].base??90))>.5?cn(i)+' '+x.toFixed(1)+'°':null).filter(Boolean);
+if(off.length)notes.push('未量的牆角推算與預設不同：'+off.join('、'));else if(M.every(x=>x==null))notes.push(S.corners.some(c=>c.base)?'未量牆角，按預設計算（直角 90°，斜牆兩端 135°）。':'未量牆角，假設全部 90°。');
+return{P,ang,notes}}
+/* plan helpers for rooms with notches */
+const inside=(p,P)=>P.reduce((c,a,i)=>{const b=P[(i+1)%P.length];return(a[1]>p[1])!==(b[1]>p[1])&&p[0]<a[0]+(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])?!c:c},false);
+const segDist=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)};
+const extent=P=>[0,1].map(k=>[Math.min(...P.map(p=>p[k])),Math.max(...P.map(p=>p[k]))]);
+function middle(P){const[x,y]=extent(P),mid=[(x[0]+x[1])/2,(y[0]+y[1])/2];let best=mid,bs=-1;for(let i=1;i<20;i++)for(let j=1;j<20;j++){const p=[x[0]+(x[1]-x[0])*i/20,y[0]+(y[1]-y[0])*j/20];if(!inside(p,P))continue;const s=Math.min(...P.map((a,k)=>segDist(p,a,P[(k+1)%P.length])))-Math.hypot(p[0]-mid[0],p[1]-mid[1])*.001;if(s>bs){bs=s;best=p}}return best}
+/* ear clipping: floor of an L or U shaped room */
+function triangles(P){const ids=P.map((_,i)=>i),out=[];const inTri=(p,a,b,c)=>cross2(a,b,p)>=0&&cross2(b,c,p)>=0&&cross2(c,a,p)>=0;
+while(ids.length>3){const n=ids.length;let k=ids.findIndex((v,i)=>{const a=P[ids[(i+n-1)%n]],b=P[v],c=P[ids[(i+1)%n]];return cross2(a,b,c)>1&&!ids.some(q=>P[q]!==a&&P[q]!==b&&P[q]!==c&&inTri(P[q],a,b,c))});
+if(k<0)k=0;out.push([ids[(k+n-1)%n],ids[k],ids[(k+1)%n]]);ids.splice(k,1)}out.push(ids);return out}
+function frame(P,i){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-t[1],t[0]];return{a,L,t,n,at:(x,o=0)=>[a[0]+t[0]*x+n[0]*o,a[1]+t[1]*x+n[1]*o]}}
+const LABEL={w:'長',h:'高',d:'深',x:'位置 X',z:'位置 Y'};
+const need=e=>e.t==='single'||e.t==='double'?['w','h','x','z']:['w','h','d','x','z'];
+const full=e=>need(e).every(k=>e[k]!=null||(k==='d'&&e.t!=='beam'&&e.t!=='column'));
+const tall=()=>Math.max(...S.walls.map(w=>Math.max(hL(w)||0,hR(w)||0)));
+const topAt=(w,x)=>hL(w)+(hR(w)-hL(w))*x/w.w;
+function problems(){const out=[];S.walls.forEach((w,i)=>{if(!w.photo&&!S.example)out.push('牆 '+W[i]+'：未有相片紀錄。');const n={};for(const e of w.els){n[e.t]=(n[e.t]||0)+1;const id='牆 '+W[i]+' '+TYPES[e.t]+n[e.t];
+if(!full(e))out.push(id+'：尺寸或位置未齊，未畫入圖。');else if(HOLE(e.t)&&!e.d)out.push(id+'：未填'+(e.t==='window'?'窗邊石深':'牆身深')+'，3D 未有深度。');
+if(!full(e));else if(w.w&&e.x+e.w>w.w)out.push(id+'：超出牆闊。');else if(w.w&&hL(w)&&e.z+e.h>Math.min(topAt(w,e.x),topAt(w,e.x+e.w))+1)out.push(id+'：超出牆高。')}});return out}
+
+/* drawings as primitives, shared by SVG and DXF */
+function Dr(){const p=[];return{p,
+line(a,b,o={}){p.push({k:'l',a,b,...o})},
+poly(q,o){q.forEach((v,i)=>this.line(v,q[(i+1)%q.length],o))},
+text(at,s,size,rot=0,c){p.push({k:'t',at,s:String(s),size,rot,c})},
+dim(a,b,off,size){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)return;const t=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[t[1],-t[0]];
+const A=[a[0]+n[0]*off,a[1]+n[1]*off],B=[b[0]+n[0]*off,b[1]+n[1]*off],c='#c2271c';
+this.line(a,A,{c,thin:1});this.line(b,B,{c,thin:1});this.line(A,B,{c});
+for(const q of[A,B]){const k=size*.35;this.line([q[0]-(t[0]+n[0])*k,q[1]-(t[1]+n[1])*k],[q[0]+(t[0]+n[0])*k,q[1]+(t[1]+n[1])*k],{c})}
+let r=Math.atan2(t[1],t[0])*180/Math.PI;if(r>90.5)r-=180;if(r<-89.5)r+=180;const up=[Math.sin(r*Math.PI/180),-Math.cos(r*Math.PI/180)];
+this.text([(A[0]+B[0])/2+up[0]*size*.7,(A[1]+B[1])/2+up[1]*size*.7],Math.round(L),size,r,c)}}}
+function chain(d,at,len,cuts,off,size){const c=[...new Set([0,len,...cuts.filter(v=>v>0&&v<len)])].sort((a,b)=>a-b);if(c.length>2)for(let i=1;i<c.length;i++)d.dim(at(c[i-1]),at(c[i]),off,size)}
+/* door leaf and arc: into the room for 拉, beyond the wall for 推 */
+function swing(d,f,e,th){const R=e.swing==='R',h=R?e.x+e.w:e.x,dir=R?-1:1,o=e.push?-1:1,base=e.push?-Math.max(th,e.d||0):0;d.line(f.at(h,base),f.at(h,base+o*e.w));let q=f.at(h+dir*e.w,base);for(let k=1;k<=12;k++){const a=k/12*Math.PI/2,n=f.at(h+dir*e.w*Math.cos(a),base+o*e.w*Math.sin(a));d.line(q,n,{thin:1});q=n}}
+function plan(g){const d=Dr(),fs=110;
+for(let i=0;i<S.walls.length;i++){const f=frame(g.P,i),els=S.walls[i].els.filter(full),gaps=els.filter(e=>HOLE(e.t)).sort((a,b)=>a.x-b.x);
+const th=Math.max(0,...els.filter(e=>DOORWAY(e.t)).map(e=>e.d||0))||100;
+let x=0;for(const e of gaps){if(e.x>x){d.line(f.at(x),f.at(e.x));d.line(f.at(x,-th),f.at(e.x,-th))}const dp=Math.max(th,e.d||0);d.line(f.at(e.x),f.at(e.x,-dp));d.line(f.at(e.x+e.w),f.at(e.x+e.w,-dp));x=Math.max(x,e.x+e.w)}
+if(x<f.L){d.line(f.at(x),f.at(f.L));d.line(f.at(x,-th),f.at(f.L,-th))}
+for(const e of els){const x2=e.x+e.w;
+if(e.t==='window')for(const o of[0,-(e.d||th),-(e.d||th)-40])d.line(f.at(e.x,o),f.at(x2,o),{c:'#0b6e75'});
+if(e.t==='door')swing(d,f,e,th);
+if(e.t==='opening'){d.line(f.at(e.x),f.at(x2),{c:'#0b6e75',thin:1,dash:1});d.text(f.at(e.x+e.w/2,190),'通道',80,0,'#0b6e75')}
+if(e.t==='column'||e.t==='beam'){d.poly([f.at(e.x),f.at(x2),f.at(x2,e.d),f.at(e.x,e.d)],{dash:e.t==='beam'});d.text(f.at(e.x+e.w/2,e.d/2),TYPES[e.t][0]+' 凸'+e.d,70,0)}
+if(SMALL(e.t)){const m=e.x+e.w/2,c=f.at(m,70),r=45;d.poly([[c[0]-r,c[1]],[c[0],c[1]-r],[c[0]+r,c[1]],[c[0],c[1]+r]],{c:'#0b6e75'});d.text(f.at(m,190),TYPES[e.t][0],80,0,'#0b6e75')}}
+const N=S.walls.length,into=S.corners[i].out||S.corners[(i+N-1)%N].out;
+const out=Math.max(0,...els.filter(e=>e.t==='door'&&e.push).map(e=>e.w+th)),far=into||!out?0:Math.max(0,out-220);
+chain(d,v=>f.at(v),f.L,els.filter(e=>!SMALL(e.t)&&e.t!=='beam').flatMap(e=>[e.x,e.x+e.w]),into?-330:360+far,fs);
+d.dim(f.at(0),f.at(f.L),into?-620:700+far,fs);
+d.text(f.at(f.L/2,into?900:-1100-far),'牆 '+W[i],150,0)}
+const c=middle(g.P);d.text(c,S.name||'房間',170);const hs=S.walls.flatMap(w=>[hL(w),hR(w)]),lo=Math.min(...hs),hi=Math.max(...hs);d.text([c[0],c[1]+220],'天花高 '+(lo===hi?hi:lo+'–'+hi),110);return d}
+function elevation(i){const d=Dr(),wl=S.walls[i],w=wl.w,all=wl.els,hl=hL(wl),hr=hR(wl),H=Math.max(hl,hr),fs=Math.max(70,Math.max(w,H)/34),Y=z=>H-z,els=all.filter(full),c='#0b6e75';
+d.poly([[0,H],[w,H],[w,Y(hr)],[0,Y(hl)]]);
+for(const e of els){const x=e.x,x2=x+e.w,t=Y(e.z+e.h),b=Y(e.z);
+d.poly([[x,t],[x2,t],[x2,b],[x,b]],{c,dash:e.t==='beam'});
+if(SMALL(e.t)){d.text([(x+x2)/2,b+fs*.6],TYPES[e.t]+(e.cat?' '+e.cat:''),fs*.6,0,c);d.text([(x+x2)/2,b+fs*1.4],'X'+e.x+' Y'+e.z,fs*.55,0,c);continue}
+if(e.t==='door'&&e.d){const up=e.w<fs*8&&e.h>e.w;d.text(up?[(x+x2)/2+fs*1.4,(t+b)/2]:[(x+x2)/2,(t+b)/2+fs*1.8],'門套度 '+(e.d+5),fs*.65,up?-90:0,c)}
+if(e.t==='door'){const up=e.w<fs*8&&e.h>e.w;d.text(up?[(x+x2)/2-fs*1.6,(t+b)/2]:[(x+x2)/2,(t+b)/2-fs*1.8],doorDir(e),fs*.65,up?-90:0,c)}
+if(e.t==='door'){const h=e.swing==='R'?x2:x,o=e.swing==='R'?x:x2;d.line([o,t],[h,(t+b)/2],{c,thin:1,dash:e.push?1:0});d.line([h,(t+b)/2],[o,b],{c,thin:1,dash:e.push?1:0})}
+if(e.t==='window')d.line([(x+x2)/2,t],[(x+x2)/2,b],{c,thin:1});
+const m=(t+b)/2,cx=(x+x2)/2,up=e.w<fs*8&&e.h>e.w,off=fs*.5;d.text(up?[cx-off,m]:[cx,m-fs*.6],TYPES[e.t]+' '+e.w+'×'+e.h+(e.d!=null?'×'+e.d:''),fs*.7,up?-90:0,c);d.text(up?[cx+off,m]:[cx,m+fs*.6],'X'+e.x+' Y'+e.z,fs*.65,up?-90:0,c)}
+chain(d,v=>[v,H],w,els.flatMap(e=>[e.x,e.x+e.w]),-fs*2.4,fs*.8);
+d.dim([0,H],[w,H],-fs*5,fs);
+chain(d,v=>[w,H-v],hr,els.flatMap(e=>[e.z,e.z+e.h]),-fs*2.4,fs*.8);
+d.dim([w,H],[w,Y(hr)],-fs*5,fs);
+d.dim([0,H],[0,Y(hl)],fs*3,fs);
+d.text([w/2,-fs*2],'牆 '+W[i]+' 立面',fs*1.2);return d}
+function bounds(d){let a=1e9,b=1e9,c=-1e9,e=-1e9;const add=(x,y)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);e=Math.max(e,y)};
+for(const p of d.p)if(p.k==='l'){add(...p.a);add(...p.b)}else{const r=p.size*Math.max(1,p.s.length*.4);add(p.at[0]-r,p.at[1]-r);add(p.at[0]+r,p.at[1]+r)}return[a-100,b-100,c-a+200,e-b+200]}
+function svg(d){const vb=bounds(d),u=Math.max(vb[2],vb[3])/700;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(Math.round).join(' ')}" font-family="sans-serif"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/>`+d.p.map(p=>p.k==='l'?`<line x1="${p.a[0].toFixed(1)}" y1="${p.a[1].toFixed(1)}" x2="${p.b[0].toFixed(1)}" y2="${p.b[1].toFixed(1)}" stroke="${p.c||'#15242b'}" stroke-width="${u*(p.thin?.7:1.4)}"${p.dash?` stroke-dasharray="${u*6} ${u*4}"`:''}/>`:`<text transform="translate(${p.at[0].toFixed(1)} ${p.at[1].toFixed(1)}) rotate(${p.rot.toFixed(1)})" font-size="${p.size.toFixed(0)}" text-anchor="middle" dominant-baseline="central" fill="${p.c||'#15242b'}">${esc(p.s)}</text>`).join('')+'</svg>'}
+
+/* ---------- project: several rooms, linked door to door ---------- */
+const RTYPES=['客廳','睡房','廚房','廁所','走廊','儲物室','其他'];
+const PACKS={'1房1廳1廚1廁':{客廳:1,睡房:1,廚房:1,廁所:1},'2房1廳1廚1廁':{客廳:1,睡房:2,廚房:1,廁所:1},'3房1廳1廚1廁1走廊':{客廳:1,睡房:3,廚房:1,廁所:1,走廊:1},'4房1廳1廚3廁1走廊1儲物室':{客廳:1,睡房:4,廚房:1,廁所:3,走廊:1,儲物室:1}};
+let P={name:'',rooms:[S],links:[]},cur=0;
+const newRoom=(type='',name='')=>({...blank(),id:uid(),type,name});
+const roomName=(r,i)=>r.name||'房間 '+(i+1);
+const hasData=r=>r.old?.length||r.walls.length!==4||r.walls.some(w=>w.photo||w.w||w.hl||w.hr||w.els.length||w.lines.length);
+function nextName(type,count){const same=P.rooms.filter(r=>r.type===type).length;if(!count&&!same)return type;let n=1;while(P.rooms.some(r=>r.name===type+' '+n))n++;return type+' '+n}
+function openRoom(i){cur=Math.max(0,Math.min(i,P.rooms.length-1));S=P.rooms[cur];wi=0;cnrOpen=false;shapeUndo=[];save()}
+function newProject(){S=newRoom();P={name:'',rooms:[S],links:[]};cur=0;wi=0;tab=0;saveAll()}
+function addRoom(type){S=newRoom(type);S.name=nextName(type,type==='睡房');P.rooms.push(S);cur=P.rooms.length-1;wi=0;cnrOpen=false;tab=0;closeSheet();save();render();scrollTo(0,0)}
+function askRoom(){openSheet(`<h2>＋ 房間</h2><p class="mute">選房間用途，之後可改名。</p><div class="row">${RTYPES.map(t=>`<button type="button" data-x="${t}" style="flex:1;min-width:30%">${t}</button>`).join('')}</div><div class="row"><button type="button" data-x="cancel">取消</button></div>`,()=>{},Object.fromEntries(RTYPES.map(t=>[t,()=>addRoom(t)])))}
+/* a package only replaces rooms that are still empty */
+function applyPack(key){const want=PACKS[key];if(!want)return;const keep=P.rooms.filter(r=>!r.example&&hasData(r));P.rooms=keep;
+for(const[type,n]of Object.entries(want))for(let k=keep.filter(r=>r.type===type).length;k<n;k++)P.rooms.push(newRoom(type,nextName(type,n>1)));
+P.links=P.links.filter(l=>[l.a,l.b].every(e=>P.rooms.some(r=>r.id===e[0])));cur=0;S=P.rooms[0];wi=0;cnrOpen=false;shapeUndo=[];tab=0;saveAll();render()}
+function deleteRoom(){const id=S.id;P.rooms.splice(cur,1);P.links=P.links.filter(l=>l.a[0]!==id&&l.b[0]!==id);closeSheet();openRoom(cur-1);render()}
+const counts=()=>RTYPES.map(t=>[t,P.rooms.filter(r=>r.type===t).length]).filter(a=>a[1]).map(([t,n])=>t+' '+n).join('・');
+/* runs fn with another room as the current one (drawing code reads S) */
+function inRoom(r,fn){const keep=S;S=r;try{return fn()}finally{S=keep}}
+function roomBar(){return`<div class="rooms">${P.rooms.map((r,i)=>`<button data-room="${i}" class="${i===cur?'on':''}">${esc(roomName(r,i))}${inRoom(r,()=>geom().err)?'':' ✓'}</button>`).join('')}<button id="addroom" class="add">＋房間</button></div>`}
+function roomCard(){return`<div class="card"><div class="row" style="justify-content:space-between"><h2>房間資料</h2><span class="mute">本工程共 ${P.rooms.length} 個房間</span></div>${counts()?`<p class="mute">${counts()}</p>`:''}
+<div class="grid2"><label>房間名稱<input data-s="name" value="${esc(S.name)}" placeholder="${esc(roomName({},cur))}"></label><label>用途<select id="rtype"><option value="">未定</option>${RTYPES.map(t=>`<option${S.type===t?' selected':''}>${t}</option>`).join('')}</select></label></div>
+
+<label>房間套餐（一次開好房間）<select id="pack"><option value="">請選擇…</option>${Object.keys(PACKS).map(k=>`<option>${k}</option>`).join('')}</select></label>
+${P.rooms.length>1?`<button id="delroom">刪除房間「${esc(roomName(S,cur))}」</button>`:''}</div>`}
+
+/* ---------- whole unit ---------- */
+/* doors that have width, height and position, with the wall they are on */
+const doorsOf=r=>r.walls.flatMap((w,i)=>w.els.filter(e=>DOORWAY(e.t)&&e.w!=null&&e.x!=null).map(e=>({r,i,e,label:'牆'+W[i]+' '+nameOf(w,e)})));
+const allDoors=()=>P.rooms.flatMap(doorsOf);
+const findDoor=([rid,did],list)=>list.find(d=>d.r.id===rid&&d.e.id===did);
+const liveLinks=(list=allDoors())=>P.links.map((l,k)=>({k,a:findDoor(l.a,list),b:findDoor(l.b,list)})).filter(l=>l.a&&l.b);
+/* door centre on the room face, and the direction into that room */
+function doorPose(pts,d){const f=frame(pts,d.i),x=d.e.x+d.e.w/2,c=f.at(x),n=f.at(x,1);return{c,n:[n[0]-c[0],n[1]-c[1]]}}
+const move=(T,p)=>[T.cs*p[0]-T.sn*p[1]+T.x,T.sn*p[0]+T.cs*p[1]+T.y];
+const wallThick=(d1,d2)=>d1.e.d||d2.e.d||100;
+function house(){const list=allDoors(),links=liveLinks(list),geo=new Map(),skipped=[];P.rooms.forEach((r,i)=>{const g=inRoom(r,geom);g.err?skipped.push(roomName(r,i)):geo.set(r.id,g)});
+const placed=new Map(),groups=[],warn=[],name=r=>roomName(r,P.rooms.indexOf(r));
+for(const r of P.rooms){if(!geo.has(r.id)||placed.has(r.id))continue;const group=[r];placed.set(r.id,{cs:1,sn:0,x:0,y:0});
+for(let q=0;q<group.length;q++){const A=group[q],TA=placed.get(A.id);for(const l of links){const[da,db]=l.a.r===A?[l.a,l.b]:l.b.r===A?[l.b,l.a]:[];if(!da||!geo.has(db.r.id))continue;
+const ga=geo.get(A.id).P.map(p=>move(TA,p)),pa=doorPose(ga,da),th=wallThick(da,db),target=[pa.c[0]-pa.n[0]*th,pa.c[1]-pa.n[1]*th],B=db.r,pb=doorPose(geo.get(B.id).P,db);
+if(!placed.has(B.id)){const a=Math.atan2(-pa.n[1],-pa.n[0])-Math.atan2(pb.n[1],pb.n[0]),T={cs:Math.cos(a),sn:Math.sin(a),x:0,y:0},m=move(T,pb.c);T.x=target[0]-m[0];T.y=target[1]-m[1];placed.set(B.id,T);group.push(B)}
+else{const now=doorPose(geo.get(B.id).P.map(p=>move(placed.get(B.id),p)),db),off=Math.round(Math.hypot(now.c[0]-target[0],now.c[1]-target[1])),turn=now.n[0]*pa.n[0]+now.n[1]*pa.n[1];
+if((off>50||turn>-.99)&&!warn.some(w=>w.k===l.k))warn.push({k:l.k,s:`「${name(da.r)}」與「${name(db.r)}」的連接和其他路徑不吻合，相差約 ${off} mm，請覆核尺寸和門的位置。`})}}}
+groups.push(group)}
+groups.sort((a,b)=>b.length-a.length);
+/* unconnected groups are set side by side */
+const rooms=[];let right=null,top=0;
+for(const group of groups){const pts=group.map(r=>geo.get(r.id).P.map(p=>move(placed.get(r.id),p))),[x,y]=extent(pts.flat());let dx=0,dy=0;if(right==null)top=y[0];else{dx=right+1500-x[0];dy=top-y[0]}right=x[1]+dx;
+group.forEach((r,i)=>rooms.push({r,g:geo.get(r.id),P:pts[i].map(p=>[p[0]+dx,p[1]+dy]),group:groups.indexOf(group)}))}
+for(const l of links)if(Math.abs(l.a.e.w-l.b.e.w)>20)warn.push({s:`「${name(l.a.r)}」${l.a.label} 闊 ${l.a.e.w}，「${name(l.b.r)}」${l.b.label} 闊 ${l.b.e.w}，是否同一個門口？`});
+/* rooms are kept apart by the wall thickness, so any crossing of room faces is a real overlap */
+for(let i=0;i<rooms.length;i++)for(let j=i+1;j<rooms.length;j++){const A=rooms[i],B=rooms[j],n=A.P.length,m=B.P.length;
+if(A.P.some((a,u)=>B.P.some((c,v)=>crosses(a,A.P[(u+1)%n],c,B.P[(v+1)%m])))||inside(middle(A.P),B.P)||inside(middle(B.P),A.P))warn.push({s:`「${name(A.r)}」和「${name(B.r)}」的位置重疊，請覆核連接的門和尺寸。`})}
+return{rooms,links,list,skipped,groups:groups.length,warn:warn.map(w=>w.s)}}
+function housePlan(h){const d=Dr(),all=[];
+for(const{r,P:pts}of h.rooms){const i0=P.rooms.indexOf(r);
+r.walls.forEach((w,i)=>{const f=frame(pts,i),els=w.els.filter(e=>inRoom(r,()=>full(e))),gaps=els.filter(e=>HOLE(e.t)).sort((a,b)=>a.x-b.x),th=Math.max(0,...els.filter(e=>DOORWAY(e.t)).map(e=>e.d||0))||100;
+let x=0;const seg=(a,b)=>{d.line(f.at(a),f.at(b));d.line(f.at(a,-th),f.at(b,-th))};
+for(const e of gaps){if(e.x>x)seg(x,e.x);const dp=Math.max(th,e.d||0);d.line(f.at(e.x),f.at(e.x,-dp));d.line(f.at(e.x+e.w),f.at(e.x+e.w,-dp));x=Math.max(x,e.x+e.w)}
+if(x<f.L)seg(x,f.L);all.push(f.at(0,-th),f.at(f.L,-th));
+for(const e of els){const x2=e.x+e.w;
+if(e.t==='window')for(const o of[0,-(e.d||th)])d.line(f.at(e.x,o),f.at(x2,o),{c:'#0b6e75'});
+if(e.t==='door'&&!h.links.some(l=>l.b.e===e&&l.a.e.t==='door'))swing(d,f,e,th);
+if(e.t==='column'||e.t==='beam')d.poly([f.at(e.x),f.at(x2),f.at(x2,e.d),f.at(e.x,e.d)],{dash:e.t==='beam'})}
+if(f.L>=500){let a=Math.atan2(f.t[1],f.t[0])*180/Math.PI;if(a>90.5)a-=180;if(a<-89.5)a+=180;d.text(f.at(f.L/2,170),Math.round(f.L),110,a,'#c2271c')}});
+const c=middle(pts),area=Math.abs(pts.reduce((s,a,i)=>{const b=pts[(i+1)%pts.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2e6;d.text(c,roomName(r,i0),200);d.text([c[0],c[1]+260],area.toFixed(1)+' m²',130)}
+if(all.length){const[x,y]=extent(all);d.dim([x[0],y[0]],[x[1],y[0]],450,160);d.dim([x[0],y[1]],[x[0],y[0]],450,160)}
+return d}
+function houseView(){const h=house(),name=r=>esc(roomName(r,P.rooms.indexOf(r))),used=new Set(h.links.flatMap(l=>[l.a.e,l.b.e])),free=h.list.filter(x=>!used.has(x.e));
+const key=x=>x.r.id+'|'+x.e.id,text=x=>`${name(x.r)}・${x.label}（闊 ${x.e.w}）`;
+return(h.rooms.length?`<div class="paper">${svg(housePlan(h))}</div>${dl?'<button class="pri" id="xhouse">傳送／下載全屋 PDF（全屋平面＋各房圖紙）</button>':''}`:'<div class="card"><p class="mute">量妥最少一間房所有牆的闊度和高度，便會畫出全屋平面圖。</p></div>')+
+(h.warn.length||h.skipped.length||h.groups>1?`<p class="warn">${[...h.warn,h.groups>1?`有 ${h.groups} 組房間未互相連接，暫時並排顯示。`:'',h.skipped.length?'尺寸未齊、未能畫出：'+esc(h.skipped.join('、')):''].filter(Boolean).join('<br>')}</p>`:'')+
+`<div class="card"><h2>房間連接（門／通道）</h2>${h.links.map(l=>`<div class="link"><span>${text(l.a)}<br>⇄ ${text(l.b)}</span><button data-unlink="${l.k}" aria-label="取消連接">✕</button></div>`).join('')}
+${free.length?free.map(x=>{const opts=free.filter(y=>y.r!==x.r).sort((a,b)=>Math.abs(a.e.w-x.e.w)-Math.abs(b.e.w-x.e.w));return`<label>${text(x)}<select data-link="${key(x)}" ${opts.length?'':'disabled'}><option value="">${opts.length?'連接到…':'其他房間未有可連接的門或通道'}</option>${opts.map(y=>`<option value="${key(y)}">${text(y)}</option>`).join('')}</select></label>`}).join(''):h.links.length?'':'<p class="mute">未有可連接的位置。請先在各房間的牆身加「門」或「通道」（闊、高、X 位置）。</p>'}
+<p class="mute">在兩間房各記錄同一個門口，再在這裏配對。牆厚按「牆身深」，未填當 100。配對後，開門方向以先選的一邊為準，另一邊自動跟隨；要改請到任何一邊的「門」修改。沒有門扇和門框的位置（例如走廊接大廳），用「通道」記錄。</p></div>
+<div class="card"><h2>房間（${P.rooms.length}）</h2><div class="list">${P.rooms.map((r,i)=>{const err=inRoom(r,()=>geom().err),ph=r.walls.filter(w=>w.photo).length;return`<button class="li" data-go="${i}"><span>${esc(roomName(r,i))}</span><span>${r.walls.length} 面牆・相片 ${ph}</span><span>${err?'尺寸未齊':'✓ 完成'}</span></button>`}).join('')}</div></div>`}
+function linkDoors(a,b){const x=a.split('|'),y=b.split('|'),link={a:x,b:y};P.links.push(link);const e=findDoor(x,allDoors())?.e;if(e)syncDoor(x[0],e,Object.assign([...x],{link}));save();render()}
+
+/* ---------- storage: one record per room ---------- */
+const meta=()=>({v:3,name:P.name,cur,links:P.links,tags:P.tags,ids:P.rooms.map(r=>r.id)});
+let timer,shapeUndo=[];const dirty=new Set();
+function save(){shapeUndo=[];if(!S.id){S.id=uid();S.type=S.type||''}P.rooms[cur]=S;dirty.add(S);clearTimeout(timer);timer=setTimeout(flush,300)}
+function saveAll(){P.rooms.forEach(r=>dirty.add(r));save()}
+async function flush(){const rooms=[...dirty];dirty.clear();try{const d=await idb(),tx=d.transaction('k','readwrite'),st=tx.objectStore('k');tx.onerror=tx.onabort=fail;
+for(const r of rooms)if(P.rooms.includes(r))st.put(r,PRE+'r:'+r.id);const m=meta();st.put(m,PRE+'meta');if(rooms.length)st.put(Date.now(),PRE+'updated');
+const q=st.getAllKeys();q.onsuccess=()=>q.result.forEach(k=>{k=String(k);if(k.startsWith(PRE+'r:')&&!m.ids.includes(k.slice(PRE.length+2)))st.delete(k)})}catch(e){fail()}}
+function project(v,rooms){const ids=new Set(),list=rooms.map(r=>{const s=clean(r);if(ids.has(s.id))s.id=uid();ids.add(s.id);return s});
+const links=(Array.isArray(v.links)?v.links:[]).filter(l=>l&&[l.a,l.b].every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>/^\w+$/.test(x)))).map(l=>({a:[...l.a],b:[...l.b]}));
+P={name:String(v.name||''),rooms:list,links,tags:cleanTags(v.tags)};cur=Math.max(0,Math.min(+v.cur||0,list.length-1));S=list[cur]}
+async function load(){try{const d=await idb(),get=k=>new Promise(ok=>{const r=d.transaction('k').objectStore('k').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});
+const m=await get(PRE+'meta'),rooms=[];if(m)for(const id of m.ids){const r=await get(PRE+'r:'+id);if(valid(r))rooms.push(r)}
+if(rooms.length)project(m,rooms);else{S=newRoom();P={name:'',rooms:[S],links:[]};cur=0}}catch(e){}fromHost();render()}
+
+/* exports */
+function dxf(list){let o='0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n',ox=0;const uni=s=>s.replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+for(const{d,layer}of list){const vb=bounds(d),X=x=>(x-vb[0]+ox).toFixed(1),Y=y=>(vb[1]+vb[3]-y).toFixed(1);
+for(const p of d.p){const L=p.k==='t'||p.txt?layer+'_TEXT':p.c==='#c2271c'?layer+'_DIM':layer;
+o+=p.k==='l'?`0\nLINE\n8\n${L}\n10\n${X(p.a[0])}\n20\n${Y(p.a[1])}\n11\n${X(p.b[0])}\n21\n${Y(p.b[1])}\n`:`0\nTEXT\n8\n${L}\n10\n${X(p.at[0])}\n20\n${Y(p.at[1])}\n40\n${p.size.toFixed(0)}\n1\n${uni(p.s)}\n50\n${(-p.rot).toFixed(1)}\n72\n1\n73\n2\n11\n${X(p.at[0])}\n21\n${Y(p.at[1])}\n`}ox+=vb[2]+800}
+return o+'0\nENDSEC\n0\nEOF\n'}
+const boxPts=(f,e)=>{const c=[[e.x,0],[e.x+e.w,0],[e.x+e.w,e.d],[e.x,e.d]].map(([x,o])=>f.at(x,o));const lo=c.map(p=>[...p,e.z]),hi=c.map(p=>[...p,e.z+e.h]);return[lo,hi,...[0,1,2,3].map(i=>[lo[i],lo[(i+1)%4],hi[(i+1)%4],hi[i]])]};
+const wall3=(f,w)=>[[...f.at(0),0],[...f.at(f.L),0],[...f.at(f.L),hR(w)],[...f.at(0),hL(w)]];
+const rect3=(f,x,w,z,h,o=0)=>[[...f.at(x,o),z],[...f.at(x+w,o),z],[...f.at(x+w,o),z+h],[...f.at(x,o),z+h]];
+/* the four faces of an opening going outwards from the room face; door leaf / glass sits at the far end */
+const reveal=(f,e)=>{const a=rect3(f,e.x,e.w,e.z,e.h),b=rect3(f,e.x,e.w,e.z,e.h,-e.d);return{a,b,sides:[0,1,2,3].map(i=>[a[i],a[(i+1)%4],b[(i+1)%4],b[i]])}};
+/* SketchUp model: COLLADA, millimetres, Z up, one named group per object */
+const dae=g=>daeRooms([{r:S,g,pre:''}],S.name||'房間');
+function daeRooms(list,title){const keep=S,groups=[],Y=p=>[p[0],-p[1],p[2]];
+const COL={wall:[.92,.93,.94],floor:[.89,.85,.78],door:[.79,.60,.41],window:[.66,.85,.93],solid:[.73,.65,.82],frame:[.62,.46,.31],stone:[.80,.77,.70],point:[.04,.43,.46]};
+let pre='';const add=(name,col,tris)=>{if(tris.length)groups.push({name:pre+name,col,tris})};
+const quadT=(a,b,c,d)=>[[a,b,c],[a,c,d]].filter(t=>{const u=t[1].map((v,i)=>v-t[0][i]),w=t[2].map((v,i)=>v-t[0][i]);return Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])>1});
+for(const item of list){S=item.r;pre=item.pre;const g=item.g;
+add('地台','floor',triangles(g.P).map(t=>[t[2],t[1],t[0]].map(i=>Y([...g.P[i],0]))));
+for(let i=0;i<S.walls.length;i++){const f=frame(g.P,i),wl=S.walls[i],L=f.L,l=hL(wl),r=hR(wl),top=x=>l+(r-l)*x/L,els=wl.els.filter(full),count={};
+const P=(x,z,o=0)=>Y([...f.at(x,o),z]),holes=els.filter(e=>HOLE(e.t));
+const uniq=a=>[...new Set(a.map(v=>Math.round(v*10)/10))].sort((a,b)=>a-b);
+const xs=uniq([0,L,...holes.flatMap(e=>[e.x,e.x+e.w]).filter(v=>v>0&&v<L)]),lim=Math.min(l,r),zs=uniq([0,...holes.flatMap(e=>[e.z,e.z+e.h]).filter(v=>v>0&&v<lim)]);
+const tris=[];for(let a=0;a+1<xs.length;a++){const x0=xs[a],x1=xs[a+1],mx=(x0+x1)/2,inHole=z=>holes.some(e=>mx>e.x&&mx<e.x+e.w&&z>e.z&&z<e.z+e.h);
+for(let b=0;b<zs.length;b++){const z0=zs[b],last=b===zs.length-1,z1=last?null:zs[b+1];if(!inHole((z0+(last?top(mx):z1))/2))tris.push(...quadT(P(x0,z0),P(x1,z0),P(x1,last?top(x1):z1),P(x0,last?top(x0):z1)))}}
+add('牆 '+W[i],'wall',tris);
+for(const e of els){count[e.t]=(count[e.t]||0)+1;const name='牆'+W[i]+' '+TYPES[e.t]+count[e.t]+(e.cat?' '+e.cat:''),x1=e.x+e.w,z1=e.z+e.h;
+if(HOLE(e.t)){const dp=e.d||0;const at=e.t==='door'&&!e.push?0:-dp;if(e.t!=='opening')add(name,e.t,quadT(P(e.x,e.z,at),P(x1,e.z,at),P(x1,z1,at),P(e.x,z1,at)));
+if(dp){const door=e.t==='door',open=e.t==='opening',o0=door?2.5:0,o1=door?-dp-2.5:-dp,A=[[e.x,e.z],[x1,e.z],[x1,z1],[e.x,z1]],mid=P(e.x+e.w/2,e.z+e.h/2,-dp/2),faces=[];
+/* a door has no lining under it */
+for(let k=door||open?1:0;k<4;k++){const p=A[k],q=A[(k+1)%4];for(let t of quadT(P(p[0],p[1],o0),P(q[0],q[1],o0),P(q[0],q[1],o1),P(p[0],p[1],o1))){const[a,b,c]=t,u=b.map((v,j)=>v-a[j]),w=c.map((v,j)=>v-a[j]),nr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(nr.reduce((s,v,j)=>s+v*(mid[j]-a[j]),0)<0)t=[a,c,b];faces.push(t)}}
+add(name+(door?' 門套':open?' 洞口':' 窗邊石'),door?'frame':open?'wall':'stone',faces)}continue}
+const depth=e.d||10,v=[[e.x,e.z,0],[x1,e.z,0],[x1,z1,0],[e.x,z1,0],[e.x,e.z,depth],[x1,e.z,depth],[x1,z1,depth],[e.x,z1,depth]].map(p=>P(...p));
+const mid=[0,1,2].map(k=>v.reduce((s,p)=>s+p[k],0)/8),out=[];
+for(const q of[[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]])for(let t of quadT(...q.map(n=>v[n]))){const[A,B,C]=t,u=B.map((n,k)=>n-A[k]),w=C.map((n,k)=>n-A[k]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(n.reduce((s,q,k)=>s+q*(A[k]-mid[k]),0)<0)t=[A,C,B];out.push(t)}
+add(name,SMALL(e.t)?'point':'solid',out)}}
+}S=keep;
+const x=s=>esc(s),cols=Object.entries(COL);
+return`<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+<asset><created>${new Date().toISOString()}</created><modified>${new Date().toISOString()}</modified><unit name="millimeter" meter="0.001"/><up_axis>Z_UP</up_axis></asset>
+<library_effects>${cols.map(([k,c])=>`<effect id="e_${k}"><profile_COMMON><technique sid="c"><lambert><diffuse><color>${c.join(' ')} 1</color></diffuse></lambert></technique></profile_COMMON></effect>`).join('')}</library_effects>
+<library_materials>${cols.map(([k])=>`<material id="m_${k}" name="${k}"><instance_effect url="#e_${k}"/></material>`).join('')}</library_materials>
+<library_geometries>${groups.map((o,i)=>{const pts=o.tris.flat();return`<geometry id="g${i}" name="${x(o.name)}"><mesh><source id="g${i}p"><float_array id="g${i}a" count="${pts.length*3}">${pts.flat().map(n=>+n.toFixed(1)).join(' ')}</float_array><technique_common><accessor source="#g${i}a" count="${pts.length}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source><vertices id="g${i}v"><input semantic="POSITION" source="#g${i}p"/></vertices><triangles count="${o.tris.length}" material="m"><input semantic="VERTEX" source="#g${i}v" offset="0"/><p>${pts.map((_,n)=>n).join(' ')}</p></triangles></mesh></geometry>`}).join('')}</library_geometries>
+<library_visual_scenes><visual_scene id="scene"><node id="room" name="${x(title)}">${groups.map((o,i)=>`<node id="n${i}" name="${x(o.name)}"><instance_geometry url="#g${i}"><bind_material><technique_common><instance_material symbol="m" target="#m_${o.col}"/></technique_common></bind_material></instance_geometry></node>`).join('')}</node></visual_scene></library_visual_scenes>
+<scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>
+`}
+const HOWTO=`SketchUp 匯入方法
+
+3D 模型 room.dae（全屋用「全屋.dae」）
+1. 先解壓 ZIP
+2. SketchUp：File > Import（檔案 > 匯入）
+3. 檔案類型選 COLLADA (*.dae)，揀 room.dae
+4. 看不到模型時按 Zoom Extents
+
+2D 圖紙 room_SketchUp.dxf（平面圖及立面圖，尺寸數字是線條，標籤用英文）
+AutoCAD 請用 room_CAD.dxf（可編輯文字）
+1. File > Import，檔案類型選 AutoCAD (*.dwg, *.dxf)
+2. 按 Options（選項），Units 選 Millimeters（毫米），才按匯入
+`;
+/* SketchUp drops DXF TEXT, so for it the labels are drawn as line strokes */
+const GLY=Object.fromEntries(`0:00 40 46 06 00 46|1:15 26 20;10 30|2:05 16 36 45 44 00 40|3:06 46 23 42 41 30 10 01|4:30 36 02 42|5:46 06 03 33 42 41 30 00|6:36 16 05 01 10 30 41 42 33 03|7:06 46 10|8:13 04 05 16 36 45 44 33 13 02 01 10 30 41 42 33|9:10 30 41 45 36 16 05 04 13 43|A:00 04 26 44 40;02 42|B:00 06 36 45 44 33 03;33 42 41 30 00|C:45 36 16 05 01 10 30 41|D:00 06 26 44 42 20 00|E:46 06 00 40;03 33|F:46 06 00;03 33|G:45 36 16 05 01 10 30 41 43 23|H:00 06;40 46;03 43|I:10 30;20 26;16 36|J:46 41 30 10 01|K:00 06;46 02;13 40|L:06 00 40|M:00 06 23 46 40|N:00 06 40 46|O:10 01 05 16 36 45 41 30 10|P:00 06 36 45 44 33 03|Q:10 01 05 16 36 45 41 30 10;22 40|R:00 06 36 45 44 33 03;23 40|S:45 36 16 05 04 13 33 42 41 30 10 01|T:06 46;26 20|U:06 01 10 30 41 46|V:06 20 46|W:06 10 23 30 46|X:00 46;06 40|Y:06 23 46;23 20|Z:06 46 00 40|x:01 34;04 31|-:13 33|+:13 33;21 25|.:20 21|/:00 46|°:15 26 35 24 15`.split('|').map(g=>{const i=g.indexOf(':');return[g.slice(0,i),g.slice(i+1).split(';').map(l=>l.split(' ').map(p=>[+p[0],+p[1]]))]}));
+const ENG=[['客廳','LIVING'],['睡房','BEDROOM'],['廚房','KITCHEN'],['廁所','TOILET'],['走廊','CORRIDOR'],['儲物室','STORE'],['房間','ROOM'],['²','2'],['左鉸','L-HINGE '],['右鉸','R-HINGE '],['推門','PUSH'],['拉門','PULL'],['門套度','FRAME '],['通道','OPENING'],['柱／凸位','COLUMN'],['天花高','CH '],['立面','ELEVATION'],['凸出','DEPTH'],['離地','H'],['插座','SOCKET'],['開關','SWITCH'],['網絡','DATA'],['電視','TV'],['電話','TEL'],['其他','OTHER'],['單位','SOCKET'],['雙位','2-SOCKET'],['喉位','PIPE'],['電掣',''],['燈掣',''],['單蘇','1G'],['孖蘇','2G'],['曲架','FCU'],['單控','1W'],['雙控','2W'],['位','G '],['掣',''],['牆','WALL'],['門','DOOR'],['窗','WINDOW'],['樑','BEAM'],['柱','COL'],['單','S'],['雙','S2'],['喉','P'],['凸',' D'],['×','x'],['–','-']];
+function strokes(q){let t=ENG.reduce((s,[a,b])=>s.split(a).join(b),q.s);t=[...t].map(c=>GLY[c]?c:GLY[c.toUpperCase()]?c.toUpperCase():' ').join('').replace(/\s+/g,' ').trim();
+const h=q.size*.7,k=h/6,adv=h*.85,wid=t.length*adv-(adv-4*k),r=q.rot*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),out=[];
+const at=(u,v)=>[q.at[0]+u*cs+v*sn,q.at[1]+u*sn-v*cs];
+[...t].forEach((c,i)=>{for(const l of GLY[c]||[])for(let n=1;n<l.length;n++){const m=p=>at(i*adv+p[0]*k-wid/2,p[1]*k-h/2);out.push({k:'l',a:m(l[n-1]),b:m(l[n]),c:q.c,txt:1})}});return out}
+const forSketchUp=d=>({p:d.p.flatMap(q=>q.k==='t'?strokes(q):[q])});
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const h=a=>{const b=new DataView(new ArrayBuffer(a.reduce((s,[n])=>s+n,0)));let i=0;for(const[n,v]of a){n===2?b.setUint16(i,v,true):b.setUint32(i,v,true);i+=n}return new Uint8Array(b.buffer)};
+for(const[name,str]of files){const n=enc.encode(name),data=typeof str==='string'?enc.encode(str):str;let c=~0;for(const x of data)c=CRC[(c^x)&255]^(c>>>8);c=~c>>>0;
+const com=[[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,data.length],[4,data.length],[2,n.length],[2,0]];
+parts.push(h([[4,0x04034b50],...com]),n,data);cen.push(h([[4,0x02014b50],[2,20],...com,[2,0],[2,0],[2,0],[4,0],[4,off]]),n);off+=30+n.length+data.length}
+const size=cen.reduce((s,a)=>s+a.length,0);return new Blob([...parts,...cen,h([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,off],[2,0]])])}
+const localSave={async save({filename,data}){const f=new File([data],filename,{type:filename.endsWith('.zip')?'application/zip':filename.endsWith('.pdf')?'application/pdf':filename.endsWith('.jpg')?'image/jpeg':'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+let dl=null;const dlReady=(async()=>{try{dl=window.claude?.use?await claude.use('downloads'):localSave}catch(e){}if(tab===4||tab===1||tab===5)render()})();
+async function give(filename,data){try{await dl.save({filename,data});$('#msg').textContent='';return true}catch(e){if(e.code!=='declined')$('#msg').textContent='未能匯出（'+(e.code||'錯誤')+'），請稍後再試。';return false}}
+
+/* 3D */
+function draw3d(cv,g){const r=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;cv.width=cw*r;cv.height=ch*r;const c=cv.getContext('2d');c.scale(r,r);c.fillStyle='#fff';c.fillRect(0,0,cw,ch);
+const[ex,ey]=extent(g.P),cx=(ex[0]+ex[1])/2,cy=(ey[0]+ey[1])/2,R=Math.max(...g.P.map(p=>Math.hypot(p[0]-cx,p[1]-cy))),Rb=Math.hypot(R,tall()/2),D=2.8*Rb,k=Math.min(cw,ch)/(2.3*Rb)*(persp?.8:1);
+const pr=([x,y,z])=>{const X=x-cx,Y=y-cy,Z=z-tall()/2,u=X*Math.cos(az)-Y*Math.sin(az),v=X*Math.sin(az)+Y*Math.cos(az);const near=v*Math.cos(el)+Z*Math.sin(el),p=persp?D/(D-near):1;return[cw/2+u*k*p,ch/2+(v*Math.sin(el)-Z*Math.cos(el))*k*p,near]};
+const face=(q,fill,stroke='#15242b')=>{const s=q.map(pr);c.beginPath();s.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}c.strokeStyle=stroke;c.stroke()};
+face(g.P.map(p=>[...p,0]),'#e3d9c8');const boxes=[],walls=[],labels=[];
+for(let i=0;i<S.walls.length;i++){const f=frame(g.P,i),toward=f.n[0]*Math.sin(az)+f.n[1]*Math.cos(az),mid=f.at(f.L/2),vis=persp?D*Math.cos(el)*toward-((mid[0]-cx)*f.n[0]+(mid[1]-cy)*f.n[1])>0:toward>0,els=S.walls[i].els.filter(full);
+if(vis){walls.push({z:pr([...mid,tall()/2])[2],draw(){face(wall3(f,S.walls[i]),i%2?'#d7dfe2':'#e9eef0');
+for(const e of els){if(HOLE(e.t)){const col=e.t==='door'?'#c99a68':e.t==='window'?'#a9d8ee':'#f6f7f8';if(!e.d)face(rect3(f,e.x,e.w,e.z,e.h),col);else{const r=reveal(f,e),sh=e.t==='opening'?['#e3d9c8','#cbd3d7','#bcc5ca','#cbd3d7']:e.t==='door'?['#8d6a48','#b08a63','#a87f57','#b08a63']:['#d9d4c8','#bdb7a8','#aaa393','#bdb7a8'];
+c.save();c.beginPath();r.a.map(pr).forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();face(r.b,col);r.sides.forEach((q,i)=>face(q,sh[i]));c.restore();face(r.a,e.t==='door'&&!e.push?col:null)}}if(SMALL(e.t))face(rect3(f,e.x,e.w,e.z,e.h),'#0b6e75')}}});
+labels.push([pr([...f.at(f.L/2),tall()]),'牆 '+W[i]+'  '+Math.round(f.L)])}
+for(const e of els)if(e.t==='beam'||e.t==='column')for(const q of boxPts(f,e))boxes.push({q,a:vis?1:.25,z:q.reduce((s,p)=>s+pr(p)[2],0)/q.length})}
+walls.sort((a,b)=>a.z-b.z).forEach(w=>w.draw());
+boxes.sort((a,b)=>a.z-b.z).forEach(b=>{c.globalAlpha=b.a;face(b.q,'#b9a7d0')});c.globalAlpha=1;
+c.fillStyle='#15242b';c.font='bold 13px sans-serif';c.textAlign='center';const used=[];for(const[m,t]of labels.sort((a,b)=>b[0][1]-a[0][1])){const half=c.measureText(t).width/2;let y=m[1]-6;while(used.some(u=>Math.abs(u[0]-m[0])<u[2]+half+6&&Math.abs(u[1]-y)<15))y-=15;used.push([m[0],y,half]);c.fillText(t,m[0],y)}
+/* X along wall A (red), Y up (blue), Z into the room (green); origin = left floor corner of wall A */
+const AX=[['X',[1,0,0],'#e02424'],['Y',[0,0,1],'#2f55d4'],['Z',[0,1,0],'#1a8f3a']],len=Math.max(600,R*.45);
+const axis=(p,q,col,label)=>{c.strokeStyle=c.fillStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';const dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy)||1;c.fillText(label,q[0]+dx/m*10,q[1]+dy/m*10)};
+const O=pr([0,0,0]);for(const[n,a,col]of AX)axis(O,pr(a.map(x=>x*len)),col,n);c.fillStyle='#15242b';c.fillText('0',O[0]-9,O[1]+10);
+/* corner gizmo, always on screen */
+const G=[34,ch-34];for(const[n,[x,y,z],col]of AX){const u=x*Math.cos(az)-y*Math.sin(az),v=x*Math.sin(az)+y*Math.cos(az);axis(G,[G[0]+u*24,G[1]+(v*Math.sin(el)-z*Math.cos(el))*24],col,n)}
+c.textBaseline='alphabetic';c.lineWidth=1}
+
+/* ---------- areas: walls (paint/tile), ceiling, floor, skirting ---------- */
+const M2F=10.7639,MM2F=304.8;
+const polyArea=P=>Math.abs(P.reduce((s,a,i)=>{const b=P[(i+1)%P.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+/* all results in mm and mm² */
+function areas(r){return inRoom(r,()=>{const g=geom();if(g.err)return{err:g.err};let skipped=0,ceilCut=0,floorCut=0;
+const walls=S.walls.map(w=>{const L=w.w,H=Math.max(hL(w),hR(w)),o={L,gross:L*(hL(w)+hR(w))/2,open:0,extra:0,skirt:L};
+for(const e of w.els){if(SMALL(e.t))continue;if(!full(e)){skipped++;continue}
+const cw=Math.max(0,Math.min(e.x+e.w,L)-Math.max(e.x,0)),ch=Math.max(0,Math.min(e.z+e.h,H)-Math.max(e.z,0));
+if(HOLE(e.t)){o.open+=cw*ch;if(DOORWAY(e.t)||e.z<=1)o.skirt-=cw}
+else{const dp=e.d||0,low=e.t==='column'&&e.z<=1;
+/* a side face in the open adds surface; one in a room corner hides a strip of the next wall */
+for(const k of[e.x>1?1:-1,e.x+e.w<L-1?1:-1]){o.extra+=k*dp*ch;if(low)o.skirt+=k*dp}
+if(low)floorCut+=cw*dp;if(e.t==='column'&&e.z+e.h>=topAt(w,Math.min(Math.max(e.x,0),L))-10)ceilCut+=cw*dp}}
+o.net=Math.max(0,o.gross-o.open+o.extra);o.skirt=Math.max(0,o.skirt);return o});
+const sum=k=>walls.reduce((a,w)=>a+w[k],0),A=polyArea(g.P);
+return{walls,gross:sum('gross'),open:sum('open'),extra:sum('extra'),wall:sum('net'),ceil:A-ceilCut,floor:A-floorCut,skirt:sum('skirt'),skipped}})}
+const m2=v=>(v/1e6).toFixed(2),ft2=v=>(v/1e6*M2F).toFixed(1),mt=v=>(v/1000).toFixed(2),ft=v=>(v/MM2F).toFixed(1);
+const AREAS=[['wall','牆身（油漆／貼磚）'],['ceil','天花（油漆）'],['floor','地板（貼磚）'],['skirt','地腳線（周界）']];
+const amount=(a,k)=>k==='skirt'?[mt(a[k])+' m',ft(a[k])+' 呎']:[m2(a[k])+' m²',ft2(a[k])+' 呎²'];
+const projectRooms=()=>P.rooms.map((r,i)=>({name:roomName(r,i),a:areas(r)}));
+function areaView(){const a=areas(S),all=projectRooms(),ok=all.filter(x=>!x.a.err),total=Object.fromEntries(AREAS.map(([k])=>[k,ok.reduce((s,x)=>s+x.a[k],0)]));
+let h=`<div class="card"><h2>${esc(roomName(S,cur))} 面積統計</h2>`;
+if(a.err)h+=`<p class="warn">${esc(a.err)}</p><button data-t="0">返回填寫</button></div>`;
+else h+=`<div class="tiles">${AREAS.map(([k,t])=>`<div><small>${t}</small><b>${amount(a,k)[0]}</b><small>${amount(a,k)[1]}</small></div>`).join('')}</div>
+<table class="at"><tr><th>牆</th><th>總面積 m²</th><th>扣門窗通道</th><th>淨面積 m²</th><th>地腳線 m</th></tr>${a.walls.map((w,i)=>`<tr><td>牆 ${W[i]}</td><td>${m2(w.gross)}</td><td>${w.open?'−'+m2(w.open):'—'}</td><td>${m2(w.net)}${Math.abs(w.extra)>1?'<small>*</small>':''}</td><td>${mt(w.skirt)}</td></tr>`).join('')}<tr class="sumr"><td>合計</td><td>${m2(a.gross)}</td><td>${a.open?'−'+m2(a.open):'—'}</td><td>${m2(a.wall)}</td><td>${mt(a.skirt)}</td></tr></table>
+${a.skipped?`<p class="warn">有 ${a.skipped} 個物件尺寸未齊，未有計算在內。</p>`:''}
+<p class="mute">牆身已扣門、窗、通道；地腳線已扣門、通道及落地窗。${Math.abs(a.extra)>1?'* 已計樑、柱側面（'+(a.extra>0?'＋':'−')+m2(Math.abs(a.extra))+' m²）。':''}天花包樑底。不包括門窗及通道的洞口側面，未計物料損耗。</p></div>`;
+h+=`<div class="card"><h2>全屋合計（${ok.length}／${all.length} 房）</h2><table class="at"><tr><th>房間</th><th>牆身 m²</th><th>天花 m²</th><th>地板 m²</th><th>地腳線 m</th></tr>${all.map(x=>x.a.err?`<tr><td>${esc(x.name)}</td><td colspan="4"><small>尺寸未齊</small></td></tr>`:`<tr><td>${esc(x.name)}</td><td>${m2(x.a.wall)}</td><td>${m2(x.a.ceil)}</td><td>${m2(x.a.floor)}</td><td>${mt(x.a.skirt)}</td></tr>`).join('')}${ok.length?`<tr class="sumr"><td>合計 m</td><td>${m2(total.wall)}</td><td>${m2(total.ceil)}</td><td>${m2(total.floor)}</td><td>${mt(total.skirt)}</td></tr><tr class="sumr"><td>合計 呎</td><td>${ft2(total.wall)}</td><td>${ft2(total.ceil)}</td><td>${ft2(total.floor)}</td><td>${ft(total.skirt)}</td></tr>`:''}</table></div>`;
+return h}
+function areaCSV(){const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',rows=[['房間','牆','牆身淨面積 m²','牆身淨面積 呎²','天花 m²','天花 呎²','地板 m²','地板 呎²','地腳線 m','地腳線 呎']];
+for(const{name,a}of projectRooms()){if(a.err){rows.push([name,'尺寸未齊']);continue}a.walls.forEach((w,i)=>rows.push([name,'牆 '+W[i],m2(w.net),ft2(w.net),'','','','',mt(w.skirt),ft(w.skirt)]));rows.push([name,'合計',m2(a.wall),ft2(a.wall),m2(a.ceil),ft2(a.ceil),m2(a.floor),ft2(a.floor),mt(a.skirt),ft(a.skirt)])}
+return'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')}
+
+/* ---------- drawing sheet: A3 portrait, sizes in paper mm ---------- */
+const PW=297,PH_=420,FONT='-apple-system,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif';
+function newPage(dpi){const c=document.createElement('canvas'),k=dpi/25.4;c.width=Math.round(PW*k);c.height=Math.round(PH_*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(k,k);return{c,x}}
+function label(x,t,px,py,size,o={}){x.fillStyle=o.c||'#15242b';x.font=`${o.b?'700 ':''}${size}px ${FONT}`;x.textAlign=o.a||'left';x.textBaseline='middle';x.fillText(t,px,py,o.max)}
+const fitScale=(d,w,h)=>{const vb=bounds(d);return Math.min(w/vb[2],h/vb[3])};
+/* draws the primitives centred in a box at scale s */
+function place(x,d,[bx,by,bw,bh],s){const vb=bounds(d),ox=bx+bw/2-(vb[0]+vb[2]/2)*s,oy=by+bh/2-(vb[1]+vb[3]/2)*s,X=v=>ox+v*s,Y=v=>oy+v*s;
+for(const p of d.p)if(p.k==='l'){x.strokeStyle=p.c||'#15242b';x.lineWidth=p.thin?.13:.28;x.setLineDash(p.dash?[1.4,.9]:[]);x.beginPath();x.moveTo(X(p.a[0]),Y(p.a[1]));x.lineTo(X(p.b[0]),Y(p.b[1]));x.stroke()}
+else{x.save();x.translate(X(p.at[0]),Y(p.at[1]));x.rotate(p.rot*Math.PI/180);label(x,p.s,0,0,p.size*s,{a:'center',c:p.c});x.restore()}x.setLineDash([])}
+const rule=(x,[a,b,w,h])=>{x.strokeStyle='#c5ced2';x.lineWidth=.25;x.strokeRect(a,b,w,h)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function header(x,title,note){label(x,title,10,15,6.5,{b:1,max:200});label(x,today()+'　單位 mm　Site 3D',PW-10,12,3.4,{a:'right',c:'#5d6d75'});if(note)label(x,note,PW-10,18,3.4,{a:'right',c:'#5d6d75'});x.strokeStyle='#15242b';x.lineWidth=.5;x.beginPath();x.moveTo(10,22);x.lineTo(PW-10,22);x.stroke()}
+/* one page holds the plan and up to 12 elevations; more walls go on following pages */
+function sheets(r,dpi){return inRoom(r,()=>{const g=geom();if(g.err)return[];const title=[P.name,roomName(r,Math.max(0,P.rooms.indexOf(r)))].filter(Boolean).join('　'),a=areas(r),all=S.walls.map((_,i)=>elevation(i)),pages=[];
+const elevs=(x,list,first,top,height,cols,rows,scale)=>{const cw=(PW-20)/cols,ch=height/rows;list.forEach((d,n)=>{const bx=10+n%cols*cw,by=top+Math.floor(n/cols)*ch;rule(x,[bx,by,cw,ch]);place(x,d,[bx+2,by+2,cw-4,ch-4],scale)})};
+const scaleFor=(list,top,height,cols,rows)=>Math.min(...list.map(d=>fitScale(d,(PW-20)/cols-4,height/rows-4)));
+const n=Math.min(12,all.length),cols=n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),eh=rows>1?190:100,et=398-eh,pg=newPage(dpi),x=pg.x,first=all.slice(0,n);
+const pl=plan(g),ph=et-28,ps=fitScale(pl,PW-28,ph-10),es=scaleFor(first,et,eh,cols,rows);
+header(x,title,'');rule(x,[10,25,PW-20,ph]);place(x,pl,[14,31,PW-28,ph-10],ps);label(x,'平面圖　約 1:'+Math.round(1/ps),13,30,3.8,{b:1});
+elevs(x,first,0,et,eh,cols,rows,es);label(x,'立面圖　約 1:'+Math.round(1/es)+'（A3 列印）',PW-13,30,3.4,{a:'right',c:'#5d6d75'});
+if(!a.err){rule(x,[10,400,PW-20,12]);AREAS.forEach(([k,t],i)=>{const bx=13+i*(PW-20)/4,[u,v]=amount(a,k);label(x,t,bx,403.5,3,{c:'#5d6d75'});label(x,u+'　'+v,bx,408.5,3.6,{b:1,max:66})})}
+pages.push(pg.c);
+for(let i=n;i<all.length;i+=16){const q=newPage(dpi),list=all.slice(i,i+16);header(q.x,title,'立面圖（續）');elevs(q.x,list,i,26,386,4,4,scaleFor(list,26,386,4,4));pages.push(q.c)}
+return pages})}
+/* first page of the whole-unit PDF: house plan and area totals */
+function houseSheet(dpi){const h=house();if(!h.rooms.length)return[];const{c,x}=newPage(dpi),d=housePlan(h),all=projectRooms(),ok=all.filter(r=>!r.a.err);
+header(x,P.name||'全屋平面圖','');const th=10+(all.length+3)*6.2,top=Math.max(230,412-th),s=fitScale(d,PW-28,top-36);rule(x,[10,25,PW-20,top-28]);place(x,d,[14,30,PW-28,top-36],s);label(x,'全屋平面圖　約 1:'+Math.round(1/s)+'（A3 列印）',13,30,3.8,{b:1});
+const cols=[13,150,188,226,PW-13],step=Math.min(6.2,(412-top)/(all.length+3));let y=top+3;
+const row=(v,o={})=>{v.forEach((t,i)=>label(x,t,cols[i],y,Math.min(3.6,step*.65),{a:i?'right':'left',...o,max:i?36:90}));x.strokeStyle='#c5ced2';x.lineWidth=.2;x.beginPath();x.moveTo(10,y+step/2);x.lineTo(PW-10,y+step/2);x.stroke();y+=step};
+row(['房間','牆身 m²','天花 m²','地板 m²','地腳線 m'],{c:'#5d6d75'});
+for(const r of all)row(r.a.err?[r.name,'未齊','—','—','—']:[r.name,m2(r.a.wall),m2(r.a.ceil),m2(r.a.floor),mt(r.a.skirt)]);
+const t=k=>ok.reduce((s,r)=>s+r.a[k],0);row(['合計（米）',m2(t('wall')),m2(t('ceil')),m2(t('floor')),mt(t('skirt'))],{b:1});row(['合計（呎）',ft2(t('wall')),ft2(t('ceil')),ft2(t('floor')),ft(t('skirt'))],{b:1});
+return[c]}
+/* a minimal PDF: one JPEG per page */
+function pdf(canvases){const enc=new TextEncoder(),parts=[],off=[];let len=0;
+const put=v=>{const u=typeof v==='string'?enc.encode(v):v;parts.push(u);len+=u.length},obj_=(n,head,stream)=>{off[n]=len;put(n+' 0 obj\n');put(head);if(stream){put('\nstream\n');put(stream);put('\nendstream')}put('\nendobj\n')};
+const W_=(PW/25.4*72).toFixed(2),H_=(PH_/25.4*72).toFixed(2);put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+obj_(1,'<</Type/Catalog/Pages 2 0 R>>');obj_(2,`<</Type/Pages/Count ${canvases.length}/Kids[${canvases.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]>>`);
+canvases.forEach((c,i)=>{const n=3+i*3,img=bytes(c.toDataURL('image/jpeg',.9)),draw=`q ${W_} 0 0 ${H_} 0 0 cm /I Do Q`;
+obj_(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W_} ${H_}]/Contents ${n+1} 0 R/Resources<</XObject<</I ${n+2} 0 R>>>>>>`);obj_(n+1,`<</Length ${draw.length}>>`,draw);
+obj_(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img)});
+const xref=len,N=3+canvases.length*3;put(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let n=1;n<N;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length}return out}
+function roomPages(r,dpi,preview){const list=sheets(r,dpi);return preview?list.map(c=>{const b=document.createElement('div');b.className='pv';b.append(c);c.setAttribute('role','img');c.setAttribute('aria-label','圖紙：平面圖及立面圖');return b}):list}
+/* built within the tap itself, so the phone still allows the share sheet */
+function sendPDF(whole){try{let pages,name;if(whole){pages=houseSheet(150);for(const r of P.rooms)pages.push(...sheets(r,150));name=[P.name||'全屋','全屋圖紙']}else{pages=sheets(S,200);name=[P.name,roomName(S,cur),'圖紙']}
+if(!pages.length){$('#msg').textContent='尺寸未齊，未能製作 PDF。';return}give(['Site3D',...name.map(safe)].filter(Boolean).join('_')+'.pdf',new Blob([pdf(pages)],{type:'application/pdf'}))}catch(e){$('#msg').textContent='PDF 製作失敗，請重試。'}}
+
+/* UI */
+const sumText=v=>{const r=parse(v);return r.ex?'= '+r.v:v&&r.v==null?'格式不對':''};
+const field=(label,v,attr,st='')=>`<label style="${st}">${label}<input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-calc value="${esc(v??'')}" ${attr}><span class="calc"><button type="button" class="plus" data-plus aria-label="加一段">＋</button><small class="sum">${sumText(v)}</small></span></label>`;
+/* ---------- tags (same sets as Site Measure) ---------- */
+let SET_NAMES=['大廳 Hall','廚房 Kitchen','浴室 Bath'];
+const TAG_DEFAULTS=[
+ ['電掣 13A 單蘇','電掣 13A 孖蘇','電掣 20A 曲架','燈掣 1位單控 1G-1W','燈掣 1位雙控 1G-2W','燈掣 2位單控 2G-1W','燈掣 2位雙控 2G-2W','燈掣 3位單控 3G-1W','燈掣 3位雙控 3G-2W','調光掣 Dimmer','TV 掣 TV','寬頻掣 Broadband','電話掣 Phone','冷氣掣 A/C','對講機 Intercom'],
+ ['來水 Water in','去水 Drain','電掣 13A 單蘇','電掣 13A 孖蘇','電掣 20A 曲架','電器 雪櫃 Fridge','電器 抽油煙機 Hood','電器 爐頭 Hob','電器 焗爐 Oven','電器 洗衣機 Washer','電器 洗碗碟機 Dishwasher','電器 熱水爐 Heater','煤氣喉 Gas','抽氣扇 Exhaust fan','燈掣 Light switch'],
+ ['來水 Water in','去水 Drain','電掣 13A 單蘇','電掣 13A 孖蘇','電掣 20A 曲架','座廁 WC','洗手盆 Basin','花灑 Shower','浴缸 Bath','浴室櫃 Vanity','抽氣扇 Exhaust fan','浴室暖風機 Heater','熱水爐 Water heater','地漏 Floor drain','燈掣 Light switch']];
+
+const padTags=l=>(Array.isArray(l)?l.map(x=>String(x||'').slice(0,40)):[]).concat(Array(15).fill('')).slice(0,15);
+const builtTags=()=>TAG_DEFAULTS.map(padTags);
+const cleanTags=v=>Array.isArray(v)&&v.length===3?v.map(padTags):undefined;
+const tagSets=()=>{const l=HOST.tags();SET_NAMES=l.map(x=>x.name);if(tagPage>=l.length)tagPage=0;return l.map(x=>x.list)};
+let tagPage=0;
+/* an input with the "☰ List" button that fills it from the project's tags */
+const tagPicker=(attrs,val)=>`<div class="tagpick"><div class="inrow"><input type="text" maxlength="40" ${attrs} value="${esc(val)}"><button type="button" data-list>☰ List 選擇</button></div><div class="tplist" hidden></div></div>`;
+function tagList(box){const sets=tagSets();box.innerHTML=`<div class="chips">${SET_NAMES.map((n,i)=>`<button type="button" data-tp="${i}" class="${i===tagPage?'on':''}">${n}</button>`).join('')}</div><div class="chips">${sets[tagPage].filter(Boolean).map(t=>`<button type="button" data-tv="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="mute">此頁沒有標籤</span>'}</div>`}
+function manageTags(){let sets=JSON.parse(JSON.stringify(tagSets())),page=tagPage;const box=$('#tagmgr');
+const close=()=>{box.hidden=true;box.innerHTML='';document.querySelectorAll('.tplist:not([hidden])').forEach(tagList)};
+const draw=()=>{box.innerHTML=`<header><h2>Tag management 標籤管理</h2><div class="mute">Only for this project: ${esc(P.name||'未命名工程')} 只用於本工程</div></header><div class="body"><nav>${SET_NAMES.map((n,i)=>`<button type="button" data-n="${i}" aria-pressed="${i===page}">${n.replace(' ','<br>')}</button>`).join('')}</nav><div class="tl">${sets[page].map((t,i)=>`<div class="trow"><span>${i+1}</span><input type="text" maxlength="40" data-i="${i}" value="${esc(t)}" placeholder="Tag ${i+1}" aria-label="標籤 ${i+1}"></div>`).join('')}</div></div><footer><button type="button" data-f="cancel">Cancel 取消</button><button type="button" data-f="page">Reset page 重設本頁</button><button type="button" data-f="all">Copy default 複製預設</button><button type="button" class="pri" data-f="save">Save 儲存</button></footer>`};
+box.oninput=e=>{if(e.target.dataset.i!=null)sets[page][+e.target.dataset.i]=e.target.value};
+box.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+if(b.dataset.n!=null){page=+b.dataset.n;draw()}else if(b.dataset.f==='cancel')close();else if(b.dataset.f==='page'){sets[page]=builtTags()[page];draw()}else if(b.dataset.f==='all'){sets=builtTags();draw()}else{P.tags=sets.map(l=>padTags(l.map(t=>t.trim())));save();close()}};
+draw();box.hidden=false}
+
+/* ---------- doors: hinge side and which way it opens ---------- */
+/* seen from inside the room facing the wall: 推 opens away (out of the room), 拉 opens towards you (into it) */
+const doorDir=e=>(e.swing==='R'?'右':'左')+'鉸'+(e.push?'推':'拉')+'門';
+const doorIcon=(side,push)=>{const g=push?'<path d="M5 3H35V49H5ZM5 3L21 11V41L5 49"/><path d="M15 23v6"/>':'<path d="M21 8H36V44H21M5 8L21 2V50L5 44Z"/><path d="M15 23v6"/>';
+return`<svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g${side==='R'?' transform="matrix(-1 0 0 1 40 0)"':''}>${g}</g></svg>`};
+const dirField=e=>`<fieldset class="dirs"><legend>開門方向（在房內面向這面牆）</legend>${[['L',1],['R',1],['L',0],['R',0]].map(([s,p])=>`<label><input type="radio" name="dir" value="${s}-${p?'push':'pull'}"${(e.swing==='R'?'R':'L')===s&&!!e.push===!!p?' checked':''}><span>${doorIcon(s,p)}${s==='L'?'左':'右'}鉸(固定) ${p?'推':'拉'}門</span></label>`).join('')}</fieldset>`;
+/* one door recorded from both rooms: the other side is its mirror image */
+function syncDoor(rid,e,from){if(e.t!=='door')return;for(const l of P.links){const mine=from||(l.a[0]===rid&&l.a[1]===e.id?l.a:l.b[0]===rid&&l.b[1]===e.id?l.b:null);if(!mine||(from&&l!==from.link))continue;const other=mine===l.a||from?l.b:l.a,r=P.rooms.find(r=>r.id===other[0]),o=r&&r.walls.flatMap(w=>w.els).find(x=>x.id===other[1]);
+if(o&&o.t==='door'){o.swing=e.swing==='R'?'L':'R';o.push=!e.push;dirty.add(r)}}}
+/* door / window / opening symbols on the shape drawing of the capture tab */
+function outlineHoles(P2,size){let out='';S.walls.forEach((w,i)=>{const f=frame(P2,i);for(const e of w.els){if(!HOLE(e.t))continue;const real=w.w&&e.w!=null&&e.x!=null,wid=Math.min(f.L,real?e.w/w.w*f.L:f.L*.3),x=real?Math.max(0,Math.min(f.L-wid,e.x/w.w*f.L)):(f.L-wid)/2,x2=x+wid,s=size*.006;
+const ln=(a,b,extra='',wd=s)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${wd}" ${extra}/>`,blue='style="stroke:var(--acc)"';
+out+=`<g fill="none" ${blue}>`+ln(f.at(x),f.at(x2),'style="stroke:var(--card)"',size*.028)+ln(f.at(x,-size*.02),f.at(x,size*.02))+ln(f.at(x2,-size*.02),f.at(x2,size*.02));
+if(e.t==='window')out+=ln(f.at(x,size*.011),f.at(x2,size*.011))+ln(f.at(x,-size*.011),f.at(x2,-size*.011));
+else if(e.t==='opening')out+=ln(f.at(x),f.at(x2),`stroke-dasharray="${size*.02} ${size*.015}"`);
+else{const R=e.swing==='R',h=R?x2:x,dir=R?-1:1,o=e.push?-1:1;let q=f.at(h+dir*wid),path=`M${q}`;for(let k=1;k<=12;k++){const a=k/12*Math.PI/2;path+=`L${f.at(h+dir*wid*Math.cos(a),o*wid*Math.sin(a))}`}out+=ln(f.at(h),f.at(h,o*wid),'',s*1.6)+`<path d="${path}" stroke-width="${s*.7}"/>`}
+out+='</g>'}});return out}
+
+/* ---------- photo marking (same layout and gestures as Site Measure) ---------- */
+const PAL=['#e5141b','#1e6fe8','#1faa3c','#f5c400','#f08a00','#111111'],WF=[.6,1,1.6,2.4],LBL=['#ffd83d','#ffffff','#e5141b','#1e6fe8','#1faa3c','#111111'];
+let sty={c:PAL[0],w:1,lc:LBL[0]};
+const imgs=new Map;
+const loadImg=src=>{if(!imgs.has(src))imgs.set(src,new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src}));return imgs.get(src)};
+const q_=v=>v??'?';
+const nameOf=(w,e)=>TYPES[e.t]+(w.els.filter(a=>a.t===e.t).indexOf(e)+1||w.els.filter(a=>a.t===e.t).length+1);
+const sizeOf=e=>show(e,'w')+'×'+show(e,'h')+(need(e).includes('d')?'×'+show(e,'d'):'');
+const totalOf=e=>q_(e.w)+'×'+q_(e.h)+(need(e).includes('d')?'×'+q_(e.d):'');
+const parts=e=>Object.entries(e.ex||{}).map(([k,x])=>LABEL[k]+' '+x).join('；');
+const isWallDim=k=>ORDER.includes(k);
+const lineText=(w,l)=>l.k==='tag'?l.text:l.k==='n'?String(show(l,'v')):(l.k==='w'?'闊 ':l.k==='hl'?'左高 ':'右高 ')+show(w,l.k);
+function box(c,lines,x,y,u,angle,fill,ink){c.save();c.translate(x,y);c.rotate(angle);c.font=`600 ${24*u}px system-ui,sans-serif`;
+const W_=Math.max(...lines.map(s=>c.measureText(s).width))+18*u,H_=lines.length*28*u+8*u;c.fillStyle=fill;c.fillRect(-W_/2,-H_/2,W_,H_);c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';
+lines.forEach((s,i)=>c.fillText(s,0,(i-(lines.length-1)/2)*28*u+u));c.restore();return{x:x-W_/2,y:y-H_/2,w:W_,h:H_}}
+function arrow(c,x1,y1,x2,y2,u,col,f){const a=Math.atan2(y2-y1,x2-x1),r=Math.sqrt(f),nx=-Math.sin(a)*16*u*r,ny=Math.cos(a)*16*u*r,p=new Path2D;
+p.moveTo(x1,y1);p.lineTo(x2,y2);for(const[x,y,d]of[[x1,y1,a],[x2,y2,a+Math.PI]]){p.moveTo(x-nx,y-ny);p.lineTo(x+nx,y+ny);for(const s of[-.45,.45]){p.moveTo(x,y);p.lineTo(x+Math.cos(d+s)*22*u*r,y+Math.sin(d+s)*22*u*r)}}
+c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=5*u*f+4*u;c.stroke(p);c.strokeStyle=col;c.lineWidth=5*u*f;c.stroke(p)}
+function leader(c,x,y,lx,ly,u,col,f){c.lineCap='round';for(const[wd,st]of[[5*u*f+4*u,'rgba(255,255,255,.75)'],[5*u*f,col]]){c.strokeStyle=st;c.lineWidth=wd;c.beginPath();c.moveTo(x,y);c.lineTo(lx,ly);c.stroke()}c.fillStyle=col;c.beginPath();c.arc(x,y,9*u*Math.sqrt(f),0,7);c.fill()}
+const inkOn=bg=>bg==='#ffd83d'||bg==='#ffffff'?'#111':'#fff';
+/* where an object's two points are, in photo pixels */
+function pinPts(w,e,u){const x=e.pin[0]*w.pw,y=e.pin[1]*w.ph;return e.lp?[x,y,e.lp[0]*w.pw,e.lp[1]*w.ph]:[x,y,x,y<110*u?y+70*u:y-70*u]}
+/* draws every mark of wall i in photo pixels and returns tap targets */
+function paint(c,i,min=0,w=S.walls[i]){const X=w.pw,Y=w.ph,u=Math.max(Math.max(X,Y)/1200,min),hits=[];
+w.lines.forEach((l,n)=>{const[a,b,d,e]=l.p,x1=a*X,y1=b*Y,x2=d*X,y2=e*Y,col=l.c||PAL[0],f=WF[l.t??1];
+if(l.k==='tag'){leader(c,x1,y1,x2,y2,u,col,f);const lc=l.lc||LBL[0],r=box(c,[l.text],x2,y2,u,0,lc,inkOn(lc));hits.push({line:n,x1,y1,x2,y2,r});return}
+arrow(c,x1,y1,x2,y2,u,col,f);let t=Math.atan2(y2-y1,x2-x1);if(t>Math.PI/2+.01)t-=Math.PI;if(t<-Math.PI/2+.01)t+=Math.PI;
+box(c,[lineText(w,l)],(x1+x2)/2,(y1+y2)/2,u,t,'#fff','#111');hits.push({line:n,x1,y1,x2,y2})});
+for(const e of w.els){if(!e.pin)continue;const[x,y,lx,ly]=pinPts(w,e,u),col=e.c||PAL[0];leader(c,x,y,lx,ly,u,col,.6);
+const r=box(c,[nameOf(w,e)+(e.cat?' '+e.cat:'')+'  '+sizeOf(e),'X '+show(e,'x')+'  Y '+show(e,'z')],lx,ly,u,0,'#ffd83d','#111');hits.push({el:e.id,x1:x,y1:y,x2:lx,y2:ly,r})}
+return hits}
+function thumb(){const cv=$('#thumb'),w=S.walls[wi],i=wi;if(!cv||!w.photo)return;loadImg(w.photo).then(im=>{if(!cv.isConnected||i!==wi)return;cv.width=w.pw;cv.height=w.ph;const c=cv.getContext('2d');c.drawImage(im,0,0,w.pw,w.ph);paint(c,i,Math.max(w.pw,w.ph)/800)}).catch(()=>{})}
+/* marked photo with a footer line, as Site Measure sends it */
+async function markedCanvas(i,w=S.walls[i],letter=W[i]){const im=await loadImg(w.photo),u=Math.max(w.pw,w.ph)/900,cv=document.createElement('canvas');cv.width=w.pw;cv.height=w.ph+Math.round(46*u);const c=cv.getContext('2d');
+c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,w.pw,w.ph);paint(c,i,u,w);c.fillStyle='#111';c.textAlign='left';c.textBaseline='middle';c.font=`${22*u}px system-ui,sans-serif`;
+c.fillText([P.name,roomName(S,Math.max(0,P.rooms.indexOf(S))),'牆 '+letter,w.date,'unit: mm'].filter(Boolean).join('  ·  '),14*u,w.ph+23*u,cv.width-28*u);return cv}
+const marked=async i=>(await markedCanvas(i)).toDataURL('image/jpeg',.88);
+
+/* editor state */
+const ed={img:null,tool:null,pts:[],cursor:null,step:'p1',sel:null,text:'',hits:[],history:[],view:{k:1,x:0,y:0}};
+let gest=null,multi=false,lastTap=null;const pointers=new Map,lp={timer:0,active:false,sx:0};
+const cv=$('#cv'),ctx=cv.getContext('2d'),dpr=()=>window.devicePixelRatio||1;
+const snap=()=>{const w=S.walls[wi];ed.history.push(JSON.stringify([w.w,w.hl,w.hr,w.els,w.lines,w.ex||{}]))};
+const toolName=t=>t.el?TYPES[t.el]:t.tag?'Tag 標籤':t.k==='n'?'↔ Length 長度':NO[ORDER.indexOf(t.k)]+' '+WALL[t.k];
+const isAdd=()=>!!ed.tool&&!!(ed.tool.k||ed.tool.el||ed.tool.tag);
+const wantsPoint=()=>!!ed.tool&&(!!ed.tool.move||(isAdd()&&ed.step!=='enter'));
+function setTool(t){ed.tool=t;ed.pts=[];ed.cursor=null;ed.step='p1';ed.sel=null;ed.text='';lp.active=false;edUI()}
+const selLine=()=>ed.sel?.line!=null?S.walls[wi].lines[ed.sel.line]:null;
+const selEl=()=>ed.sel?.el?S.walls[wi].els.find(e=>e.id===ed.sel.el):null;
+const photoWalls=()=>S.walls.map((w,i)=>w.photo?i:-1).filter(i=>i>=0);
+function edUI(){const t=ed.tool,wall=S.walls[wi],mark=selLine()||selEl(),c=mark?mark.c||PAL[0]:sty.c,th=selLine()?selLine().t??1:sty.w,list=photoWalls(),at=list.indexOf(wi);
+$('#edtitle').textContent='牆 '+W[wi];$('#eddate').textContent='📅 '+(wall.date||'日期');$('#edprev').disabled=at<=0;$('#ednext').disabled=at<0||at>=list.length-1;
+$('#swatch').innerHTML=PAL.map(p=>`<button class="sw" data-col="${p}" aria-label="顏色" aria-pressed="${p===c}" style="background:${p}"></button>`).join('')+'<span class="gap"></span>'+WF.map((f,i)=>`<button class="wd" data-th="${i}" aria-label="粗幼 ${i+1}" aria-pressed="${i===th}"><i style="height:${[2,4,7,11][i]}px"></i></button>`).join('');
+$('#dimbar').innerHTML=ORDER.map((k,i)=>`<button data-dim="${k}" aria-pressed="${t?.k===k}">${NO[i]} ${WALL[k]}${wall[k]?' ✓':''}</button>`).join('');
+$('#objbar').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-obj="${k}" aria-pressed="${t?.el===k}">＋${v}</button>`).join('');
+document.querySelectorAll('#toolbar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==='len'?t?.k==='n':b.dataset.tool==='tag'?!!t?.tag:!!(t?.edit||t?.move)));
+panel();draw()}
+const pbtn=(a,text,cls='')=>`<button type="button" data-p="${a}" class="${cls}">${text}</button>`;
+const lblRow=cur=>`<div class="lbl"><span class="mute">Label box 標籤框</span>${LBL.map(c=>`<button type="button" class="sw" data-lbl="${c}" aria-label="標籤框顏色" aria-pressed="${c===cur}" style="background:${c}"></button>`).join('')}</div>`;
+/* the bottom card: tells what the next tap does, takes the value, edits a mark */
+function panel(){const box=$('#panel'),t=ed.tool,w=S.walls[wi];let h='';
+if(!t)h='';
+else if(t.move)h=pbtn('cancel','Cancel 取消');
+else if(isAdd()){
+if(ed.step==='p1')h='';
+else if(ed.step==='p2')h=pbtn('cancel','Cancel 取消');
+else h=(t.tag?`<div class="mute">ENTER LABEL 輸入標籤</div>${tagPicker('id="pv" placeholder="Label 標籤"',ed.text)}${lblRow(sty.lc)}`:field('ENTER LENGTH 輸入長度 (mm)',t.k==='n'?'':raw(w,t.k)??'','id="pv"'))+`<div class="row">${pbtn('cancel','Cancel 取消')}${pbtn('finish','FINISH','pri')}</div>`}
+else{const l=selLine(),e=selEl(),chips=w.lines.map((l,n)=>`<button type="button" data-pick="l${n}" class="${ed.sel?.line===n?'on':''}" style="border-left:8px solid ${l.c||PAL[0]}">${l.k==='tag'?'🏷 ':''}${esc(lineText(w,l))}</button>`).join('')+w.els.filter(e=>e.pin).map(e=>`<button type="button" data-pick="e${e.id}" class="${ed.sel?.el===e.id?'on':''}" style="border-left:8px solid ${e.c||PAL[0]}">${esc(nameOf(w,e))}</button>`).join('');
+h=chips?`<div class="chips">${chips}</div>`:'<div class="mute">尚未有標記。</div>';
+if(l){const tag=l.k==='tag';h+=(tag?tagPicker('id="pv"',l.text)+lblRow(l.lc||LBL[0]):field('Length 長度 (mm)',(l.k==='n'?raw(l,'v'):raw(w,l.k))??'','id="pv"'))+`<div class="row">${pbtn('m1',tag?'Move item 移動目標點':'Move point 1 移動起點')}${pbtn('m2',tag?'Move label 移動標籤':'Move point 2 移動終點')}</div><div class="row">${pbtn('del','Delete 刪除','bad')}${pbtn('finish','FINISH','pri')}</div>`}
+else if(e)h+=`<div class="mute">${esc(nameOf(w,e))}${e.cat?' '+esc(e.cat):''}　${totalOf(e)}　位置 ${q_(e.x)}, ${q_(e.z)}${e.t==='door'?'　'+doorDir(e):''}</div><div class="row">${pbtn('form','修改尺寸及資料')}</div><div class="row">${pbtn('m1','Move item 移動目標點')}${pbtn('m2','Move label 移動標籤')}</div><div class="row">${pbtn('del','Delete 刪除','bad')}${pbtn('finish','FINISH','pri')}</div>`}
+box.innerHTML=h;box.hidden=!h;box.classList.toggle('mini',!!t&&(!!t.move||(isAdd()&&ed.step==='p2')))}
+/* preview of a point being moved: change, paint, put back */
+function preview(){const t=ed.tool,c=ed.cursor,w=S.walls[wi];if(!t?.move||!c)return()=>{};const n=[c.x/w.pw,c.y/w.ph],{line,el,part}=t.move;
+if(el){const e=w.els.find(e=>e.id===el),old=[e.pin,e.lp],[,,lx,ly]=pinPts(w,e,Math.max(w.pw,w.ph)/1200);if(part===1){e.lp=e.lp||[lx/w.pw,ly/w.ph];e.pin=n}else e.lp=n;return()=>{[e.pin,e.lp]=old}}
+const l=w.lines[line],old=l.p;l.p=part===1?[...n,old[2],old[3]]:[old[0],old[1],...n];return()=>{l.p=old}}
+function cross(c,x,y,d,s){c.save();c.setTransform(1,0,0,1,0,0);c.lineCap='round';for(const[lw,col]of[[5*d,'#fff'],[2*d,'#e5141b']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.moveTo(x-s,y);c.lineTo(x+s,y);c.moveTo(x,y-s);c.lineTo(x,y+s);c.stroke()}c.restore()}
+function scene(c){const w=S.walls[wi],undo=preview();c.drawImage(ed.img,0,0,w.pw,w.ph);ed.hits=paint(c,wi,.5*dpr()/ed.view.k);
+const u=Math.max(w.pw,w.ph)/1200,p=ed.pts[0];
+if(isAdd()&&p){const q=ed.step==='enter'?ed.pts[1]:ed.cursor;if(q){if(ed.tool.k)arrow(c,p.x,p.y,q.x,q.y,u,sty.c,WF[sty.w]);else{leader(c,p.x,p.y,q.x,q.y,u,sty.c,WF[sty.w]);if(ed.tool.tag)box(c,[ed.text||'…'],q.x,q.y,u,0,sty.lc,inkOn(sty.lc))}}c.fillStyle=sty.c;c.beginPath();c.arc(p.x,p.y,8*u,0,7);c.fill()}
+const h=ed.sel&&ed.hits.find(h=>ed.sel.el?h.el===ed.sel.el:h.line===ed.sel.line);if(h){c.lineWidth=4*u;c.strokeStyle='#00c8ff';for(const[x,y]of[[h.x1,h.y1],[h.x2,h.y2]]){c.beginPath();c.arc(x,y,24*u,0,7);c.stroke()}}
+undo()}
+function draw(){if($('#editor').hidden||!ed.img)return;const d=dpr(),v=ed.view,r=cv.getBoundingClientRect();
+if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(v.k,0,0,v.k,v.x,v.y);scene(ctx);
+const c=ed.cursor;if(c&&wantsPoint())cross(ctx,c.x*v.k+v.x,c.y*v.k+v.y,d,22*d);
+if(lp.active&&c){const R=72*d,z=Math.max(v.k*3,d),cx=lp.sx<cv.width/2?cv.width-R-10*d:R+10*d,cy=R+10*d;
+ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle='#000';ctx.fill();ctx.clip();ctx.setTransform(z,0,0,z,cx-c.x*z,cy-c.y*z);scene(ctx);ctx.restore();
+ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=3*d;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();ctx.restore();cross(ctx,cx,cy,d,26*d)}}
+function fit(){const w=S.walls[wi],d=dpr(),r=cv.getBoundingClientRect(),W_=r.width*d,H_=r.height*d,k=Math.min(W_/w.pw,H_/w.ph);ed.view={k,x:(W_-w.pw*k)/2,y:(H_-w.ph*k)/2};draw()}
+function zoomAt(f,sx,sy){const v=ed.view,w=S.walls[wi],min=Math.min(cv.width/w.pw,cv.height/w.ph)*.8,k=Math.max(min,Math.min(min*30,v.k*f));v.x=sx-(sx-v.x)*k/v.k;v.y=sy-(sy-v.y)*k/v.k;v.k=k;draw()}
+async function openEditor(tool){const w=S.walls[wi];if(!w.photo)return;try{ed.img=await loadImg(w.photo)}catch(e){$('#msg').textContent='相片無法讀取。';return}
+ed.history=[];pointers.clear();gest=null;multi=false;$('#editor').hidden=false;$('#info-ov').hidden=true;document.body.style.overflow='hidden';setTool(tool||(w.lines.length||w.els.some(e=>e.pin)?{edit:1}:null));fit()}
+function closeEditor(){$('#editor').hidden=true;document.body.style.overflow='';ed.tool=null;render()}
+
+/* forms */
+let form=null;
+const closeSheet=()=>{$('#sheet').hidden=true;$('#sheet').innerHTML='';form=null};
+function openSheet(html,ok,extra={}){form={ok,extra};const b=$('#sheet');b.innerHTML=`<form class="card" autocomplete="off">${html}</form>`;b.hidden=false;const f=b.querySelector('input');if(f){f.focus();f.select()}}
+const actions=(extra='')=>`<div class="row">${extra}<button type="button" data-x="cancel">取消</button><button class="pri" type="submit">儲存</button></div>`;
+const depthName=t=>DOORWAY(t)?'牆身深':t==='window'?'窗邊石深':LABEL.d;
+const frameText=v=>v>0?'門套度 = '+(Math.round((v+5)*10)/10)+' mm（牆身深 + 5）':'門套度 = 牆身深 + 5 mm';
+function objForm(draft,isNew){const w=S.walls[wi],e={...draft},nd=need(e),inp=(label,k)=>field(label,raw(e,k),`name="${k}"`);
+openSheet(`<h2>牆 ${W[wi]} · ${esc(nameOf(w,draft))}</h2><span class="mute">尺寸 mm${PRESET[e.t]?'（已填預設值，可改）':''}</span><div class="three">${nd.filter(k=>k!=='x'&&k!=='z').map((k,i)=>inp(NO[i]+' '+(k==='d'?depthName(e.t):LABEL[k]),k)).join('')}</div>${e.t==='door'?`<span class="mute" id="frameHint">${frameText(e.d)}</span>`:e.t==='window'?'<span class="mute">窗邊石深：訂造窗邊石的深度，不計鋁窗框。</span>':e.t==='opening'?'<span class="mute">通道：沒有門扇和門框的洞口，可在「全屋」連接兩間房。</span>':''}
+<span class="mute">位置 mm：物件左下角。X 由牆左邊起，Y 由地面起</span><div class="three">${inp('④ X','x')}${inp('⑤ Y','z')}</div>
+${e.t==='single'||e.t==='double'?`<div class="catbox"><span class="mute">類別／標籤（可選）</span>${tagPicker('name="cat" aria-label="類別"',e.cat)}</div>`:''}${e.t==='door'?dirField(e):''}
+${actions(isNew?'':`${w.photo?'<button type="button" data-x="move">移動標籤</button>':''}<button type="button" data-x="del">刪除</button>`)}`,
+data=>{snap();for(const k of nd)setV(draft,k,data.get(k));if(data.has('cat'))draft.cat=data.get('cat').trim();if(data.has('dir')){const[s,m]=data.get('dir').split('-');draft.swing=s;draft.push=m==='push';syncDoor(S.id,draft)}if(isNew)w.els.push(draft);save();done()},
+{del:()=>{snap();w.els=w.els.filter(a=>a!==draft);save();done()},move:()=>{closeSheet();const t={move:{el:draft.id,part:2}};$('#editor').hidden?openEditor(t):setTool(t)}})}
+function done(){closeSheet();if($('#editor').hidden)render();else{if(ed.tool?.el)ed.tool={edit:1};ed.sel=null;edUI()}}
+function nextDim(k){const i=ORDER.indexOf(k);setTool(i>=0&&i<2?{k:ORDER[i+1]}:null)}
+function confirmPoint(){const t=ed.tool,c=ed.cursor,w=S.walls[wi];if(!t||!c||!wantsPoint())return;const n=[c.x/w.pw,c.y/w.ph];
+if(t.move){const{line,el,part}=t.move;snap();if(el){const e=w.els.find(e=>e.id===el);if(e){if(!e.pin)e.pin=n;const[,,lx,ly]=pinPts(w,e,Math.max(w.pw,w.ph)/1200);if(part===1){e.lp=e.lp||[lx/w.pw,ly/w.ph];e.pin=n}else e.lp=n}}else{const l=w.lines[line];l.p=part===1?[...n,l.p[2],l.p[3]]:[l.p[0],l.p[1],...n]}
+save();setTool({edit:1});ed.sel=el?{el}:{line};edUI();return}
+if(ed.step==='p1'){ed.pts=[{...c}];ed.cursor=null;ed.step='p2';edUI();return}
+ed.pts[1]={...c};ed.cursor=null;
+if(t.el){const a=ed.pts[0],d=obj(t.el,{pin:[a.x/w.pw,a.y/w.ph],lp:n,c:sty.c});ed.pts=[];ed.step='p1';edUI();objForm(d,true);return}
+ed.step='enter';edUI();if(!t.tag)$('#pv')?.focus()}
+function finish(){const t=ed.tool,w=S.walls[wi],v=($('#pv')?.value??'').trim();
+if(isAdd()){const[a,b]=ed.pts,p=[a.x/w.pw,a.y/w.ph,b.x/w.pw,b.y/w.ph];
+if(t.tag){if(!v){$('#pv').focus();return}snap();w.lines.push({k:'tag',v:null,text:v.slice(0,40),p,c:sty.c,t:sty.w,lc:sty.lc});save();setTool({tag:1});return}
+const r=parse(v);if(!r.v){$('#pv').focus();return}snap();if(t.k!=='n'){setV(w,t.k,v,false);w.lines=w.lines.filter(l=>l.k!==t.k)}w.lines.push({k:t.k,v:r.v,ex:t.k==='n'&&r.ex?{v:r.ex}:undefined,p,c:sty.c,t:sty.w});save();nextDim(t.k);return}
+const l=selLine();if(l){if(l.k==='tag'){if(!v){$('#pv').focus();return}if(v!==l.text){snap();l.text=v.slice(0,40)}}
+else{const r=parse(v),old=String((l.k==='n'?raw(l,'v'):raw(w,l.k))??'');if(!r.v){$('#pv').focus();return}if(v!==old){snap();setV(l.k==='n'?l:w,l.k==='n'?'v':l.k,v,false);if(l.k!=='n')l.v=r.v}}save()}
+ed.sel=null;edUI()}
+function panelAction(a){const w=S.walls[wi],l=selLine(),e=selEl();
+if(a==='cancel')setTool(ed.tool?.move?{edit:1}:null);
+else if(a==='finish')finish();
+else if(a==='m1'||a==='m2'){const part=a==='m1'?1:2;setTool({move:l?{line:w.lines.indexOf(l),part}:{el:e.id,part}})}
+else if(a==='form')objForm(e,false);
+else if(a==='del'){if(l){snap();w.lines.splice(w.lines.indexOf(l),1);save();ed.sel=null;edUI()}else if(e)openSheet(`<h2>刪除 ${esc(nameOf(w,e))}？</h2><p class="mute">物件和它的尺寸會一併刪除。</p><div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="yes">刪除</button></div>`,()=>{},{yes:()=>{snap();w.els=w.els.filter(x=>x!==e);save();closeSheet();ed.sel=null;ed.tool={edit:1};edUI()}})}}
+function tapMark(p){const near=28*dpr()/ed.view.k;
+for(const h of[...ed.hits].reverse()){const r=h.r,dx=h.x2-h.x1,dy=h.y2-h.y1,t=Math.max(0,Math.min(1,((p.x-h.x1)*dx+(p.y-h.y1)*dy)/(dx*dx+dy*dy||1)));
+if((r&&p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)||Math.hypot(p.x-h.x1-t*dx,p.y-h.y1-t*dy)<near){ed.tool={edit:1};ed.sel=h.el?{el:h.el}:{line:h.line};edUI();return}}
+if(ed.sel){ed.sel=null;edUI()}}
+function askDate(){const i=wi,w=S.walls[i],iso=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+openSheet(`<h2>相片日期</h2><div class="row">${[0,1,2,3,7].map(n=>`<button type="button" data-day="${iso(n)}">${n?n+' 天前':'今日'}</button>`).join('')}</div><label>Date 日期<input type="date" name="date" value="${w.date||iso(0)}" required></label>${actions()}`,data=>{if(/^\d{4}-\d\d-\d\d$/.test(data.get('date'))){w.date=data.get('date');save()}closeSheet();edUI()})}
+function askDeletePhoto(){const w=S.walls[wi];openSheet(`<h2>停用牆 ${W[wi]} 的相片？</h2><p class="mute">相片連同標記會移到「原始紀錄」保存，可隨時翻查或設回目前版本。已量的尺寸和物件清單不變。</p><div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="yes">停用</button></div>`,()=>{},{yes:()=>{archive(w,W[wi],'停用');w.photo=null;w.pw=w.ph=0;w.lines=[];w.els.forEach(e=>{e.pin=null;delete e.lp});delete w.date;save();closeSheet();closeEditor()}})}
+function gotoWall(d){const list=photoWalls(),to=list[list.indexOf(wi)+d];if(to==null)return;wi=to;openEditor()}
+async function sendPhoto(){try{const c=await markedCanvas(wi),url=c.toDataURL('image/jpeg',.9);give(['Site3D',safe(P.name||''),safe(roomName(S,cur)),'牆'+W[wi]].filter(Boolean).join('_')+'.jpg',new Blob([bytes(url)],{type:'image/jpeg'}))}catch(e){$('#msg').textContent='未能製作相片。'}}
+/* taps inside the editor and on tag lists; true when handled */
+function edClick(t,d){const w=S.walls[wi],list=t.closest('.tagpick');
+if('list'in d){const b=list.querySelector('.tplist');b.hidden=!b.hidden;if(!b.hidden)tagList(b)}
+else if(d.tp){tagPage=+d.tp;tagList(list.querySelector('.tplist'))}
+else if(d.tv!=null){const i=list.querySelector('input');i.value=d.tv;list.querySelector('.tplist').hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}))}
+else if('tm'in d||t.id==='tagbtn')manageTags();
+else if(d.day){const i=$('#sheet input[name="date"]');if(i)i.value=d.day}
+else if(d.col){const m=selLine()||selEl();if(m){snap();m.c=d.col;save()}else sty.c=d.col;keepText();edUI()}
+else if(d.th){const l=selLine();if(l){snap();l.t=+d.th;save()}else sty.w=+d.th;keepText();edUI()}
+else if(d.lbl){const l=selLine();if(l){snap();l.lc=d.lbl;save()}else sty.lc=d.lbl;keepText();edUI()}
+else if(d.dim)setTool(ed.tool?.k===d.dim?null:{k:d.dim});
+else if(d.obj)setTool(ed.tool?.el===d.obj?null:{el:d.obj});
+else if(d.tool==='len')setTool(ed.tool?.k==='n'?null:{k:'n'});
+else if(d.tool==='tag')setTool(ed.tool?.tag?null:{tag:1});
+else if(d.tool==='edit')setTool(ed.tool?.edit?null:{edit:1});
+else if(d.p!=null)panelAction(d.p);
+else if(d.pick){ed.sel=d.pick[0]==='l'?{line:+d.pick.slice(1)}:{el:d.pick.slice(1)};edUI()}
+else if(t.id==='edclose')closeEditor();
+else if(t.id==='edundo'){const s=ed.history.pop();if(s){[w.w,w.hl,w.hr,w.els,w.lines,w.ex]=JSON.parse(s);save();setTool(ed.tool?.edit||ed.tool?.move?{edit:1}:ed.tool)}}
+else if(t.id==='edfit')fit();
+else if(t.id==='edinfo')$('#info-ov').hidden=false;
+else if(t.id==='infoclose')$('#info-ov').hidden=true;
+else if(t.id==='edsend')sendPhoto();
+else if(t.id==='eddate')askDate();
+else if(t.id==='eddel')askDeletePhoto();
+else if(t.id==='edprev')gotoWall(-1);
+else if(t.id==='ednext')gotoWall(1);
+else return false;return true}
+/* a colour change redraws the panel: keep what has been typed */
+function keepText(){const i=$('#pv');if(!i)return;if(ed.tool?.tag)ed.text=i.value;const l=selLine();if(l?.k==='tag'&&i.value.trim())l.text=i.value.trim().slice(0,40)}
+
+/* gestures */
+function point(e){const r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)*cv.width/r.width,sy=(e.clientY-r.top)*cv.height/r.height;return{sx,sy,x:(sx-ed.view.x)/ed.view.k,y:(sy-ed.view.y)/ed.view.k}}
+const clampPt=p=>({x:Math.max(0,Math.min(S.walls[wi].pw,p.x)),y:Math.max(0,Math.min(S.walls[wi].ph,p.y))});
+function handleTap(p){const now=Date.now();
+if(wantsPoint()){if(lastTap&&now-lastTap.t<450&&Math.hypot(p.sx-lastTap.sx,p.sy-lastTap.sy)<80*dpr()){lastTap=null;confirmPoint();return}lastTap={t:now,sx:p.sx,sy:p.sy}}else if(!isAdd())tapMark(p)}
+const centre=()=>{const a=[...pointers.values()];return{x:a.reduce((s,p)=>s+p.sx,0)/a.length,y:a.reduce((s,p)=>s+p.sy,0)/a.length}};
+const pair=()=>{const[a,b]=[...pointers.values()];return{d:Math.hypot(a.sx-b.sx,a.sy-b.sy)||1,x:(a.sx+b.sx)/2,y:(a.sy+b.sy)/2}};
+cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=point(e);p.t=Date.now();p.sx0=p.sx;p.sy0=p.sy;pointers.set(e.pointerId,p);clearTimeout(lp.timer);
+if(pointers.size>=2){multi=true;lp.active=false;gest=pointers.size===2?{type:'zoom',...pair()}:{type:'pan3',...centre()};draw();return}
+if(multi)return;gest={type:'one'};
+if(wantsPoint())lp.timer=setTimeout(()=>{if(gest?.type==='one'){const p=[...pointers.values()][0];gest.type='cross';lp.active=true;lp.sx=p.sx;ed.cursor=clampPt(p);draw()}},260)};
+cv.onpointermove=e=>{const p=pointers.get(e.pointerId);if(!p||!gest)return;Object.assign(p,point(e));
+if(gest.type==='zoom'&&pointers.size===2){const n=pair();ed.view.x+=n.x-gest.x;ed.view.y+=n.y-gest.y;zoomAt(n.d/gest.d,n.x,n.y);gest={type:'zoom',...n}}
+else if(gest.type==='pan3'){const n=centre();ed.view.x+=n.x-gest.x;ed.view.y+=n.y-gest.y;gest={type:'pan3',...n};draw()}
+else if(gest.type==='cross'){lp.sx=p.sx;ed.cursor=clampPt(point(e));draw()}
+else if(gest.type==='one'&&Math.hypot(p.sx-p.sx0,p.sy-p.sy0)>10*dpr()){clearTimeout(lp.timer);gest={type:'pan',vx:ed.view.x,vy:ed.view.y,ox:p.sx,oy:p.sy}}
+else if(gest.type==='pan'){ed.view.x=gest.vx+p.sx-gest.ox;ed.view.y=gest.vy+p.sy-gest.oy;draw()}};
+cv.onpointerup=e=>{const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);if(pointers.size){gest=null;return}
+const g=gest,was=multi;gest=null;multi=false;clearTimeout(lp.timer);if(was)return;
+if(g?.type==='cross'){lp.active=false;draw();return}if(g?.type==='one'&&p&&Date.now()-p.t<350)handleTap(p)};
+cv.onpointercancel=e=>{pointers.delete(e.pointerId);clearTimeout(lp.timer);lp.active=false;if(!pointers.size){gest=null;multi=false}draw()};
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=point(e);zoomAt(Math.exp(-e.deltaY*.0015),p.sx,p.sy)},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',()=>{if(!$('#editor').hidden)draw()});
+
+document.addEventListener('mousedown',ev=>{if(ev.target.closest('.plus'))ev.preventDefault()});
+document.addEventListener('input',ev=>{const t=ev.target;if('calc'in t.dataset){t.closest('label').querySelector('.sum').textContent=sumText(t.value);if(t.name==='d'&&$('#frameHint'))$('#frameHint').textContent=frameText(parse(t.value).v)}});
+document.addEventListener('submit',ev=>{ev.preventDefault();if(form)form.ok(new FormData(ev.target))});
+const refresh=()=>{thumb();const o=$('#outline');if(o)o.innerHTML=outline(geom());const p=$('#probs');if(p)p.innerHTML=probHTML()};
+const probHTML=()=>{const g=geom();return[...(g.err?[g.err]:g.notes),...problems()].map(esc).join('<br>')};
+const guideHTML=()=>`<div class="guide"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>輸入指引</b><button id="gt">${guide?'收起':'展開'}</button></div>${guide?`<div class="gbody"><svg viewBox="0 0 92 74" width="92" height="74" aria-label="X 軸向右，Y 軸向上，左下角為 0"><path d="M14 68V8M14 8l-4 8M14 8l4 8" stroke="#2f55d4" stroke-width="2.5" fill="none"/><path d="M6 60H80M80 60l-8-4M80 60l-8 4" stroke="#e02424" stroke-width="2.5" fill="none"/><text x="22" y="14" font-size="12" fill="#2f55d4">Y</text><text x="83" y="64" font-size="12" fill="#e02424">X</text><text x="2" y="72" font-size="11" fill="currentColor">0</text></svg><div><p><b>X = 0</b> 牆左邊，<b>Y = 0</b> 地面</p><p>牆身：① 闊度 → ② 高(左) → ③ 高(右)，高度填一邊亦可</p><p>物件尺寸：① 長 → ② 高 → ③ 深</p><p>深：門／通道＝牆身深，窗＝窗邊石深</p><p>物件位置：④ X → ⑤ Y（物件左下角）</p><p>相片：長按放十字，雙擊確定</p><p>分段量度：545＋1780（按欄下「＋」）</p></div></div>`:''}</div>`;
+const PH=(w,k)=>k==='hl'&&w.hr?'同右 '+w.hr:k==='hr'&&w.hl?'同左 '+w.hl:'';
+const degText=i=>{const d=cornerDeg(i),c=S.corners[i];if(!c)return'';if(c.b&&c.deg==null&&d==null)return'b 要小於 '+2*(S.sideA||300);if(d!=null)return'= '+d+'°';const g=geom();return g.err?'預設 '+(c.base??90)+'°':'推算 '+g.ang[i].toFixed(1)+'°'};
+function cornerCard(){const n=S.corners.filter((c,i)=>cornerDeg(i)!=null).length;
+return`<div class="card"><div class="row" style="justify-content:space-between"><h2>牆角角度（選填，預設 90°）</h2><button id="cnr">${cnrOpen?'收起':n?'已量 '+n+' 角':'展開'}</button></div>${cnrOpen?`<div class="row" style="flex-wrap:nowrap"><svg viewBox="0 0 150 90" width="130" height="78" style="flex:none" aria-label="三角量度：兩邊 a，對邊 b，夾角 C"><path d="M8 30L75 82L142 12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 30L142 12" stroke="#e5342a" stroke-width="2.5"/><path d="M55 66Q76 48 92 64" fill="none" stroke="#1faa3c" stroke-width="2.5"/><g font-size="13" fill="currentColor"><text x="28" y="68">a</text><text x="112" y="62">a</text><text x="70" y="14" fill="#e5342a">b</text><text x="68" y="52" fill="#1faa3c">C</text></g></svg><p class="mute">由牆角沿兩面牆各量 a，再量兩點距離 b。或直接輸入角度。</p></div>
+<div class="grid">${field('a（兩邊相同）',raw(S,'sideA'),'data-s="sideA"')}</div>
+${S.corners.map((c,i)=>`<div class="cnr"><b>${cn(i)} ${c.out?'外':'內'}角</b>${field('b',raw(c,'b'),`data-cr="${i}" data-k="b"`)}<label>角度 °<input type="text" inputmode="decimal" value="${c.deg??''}" data-cr="${i}" data-k="deg" placeholder="${c.base??90}"></label><span class="sum" id="ang${i}">${degText(i)}</span></div>`).join('')}`:''}</div>`}
+/* not-to-scale plan from the corner types alone, so the shape can be set up before anything is measured */
+function sketch(){const n=S.walls.length,rad=Math.PI/180,T=S.corners.map((c,i)=>{const d=cornerDeg(i);return(c.out?-1:1)*(180-(d>0&&d<180?d:c.base??90))*rad}),fix=(2*Math.PI-T.reduce((a,b)=>a+b,0))/n;
+let h=0;const U=T.map(t=>{const u=[Math.cos(h),Math.sin(h)];h+=t+fix;return u}),L=S.walls.map((w,i)=>w.s||(i%2?3:4));
+for(let it=0;it<400;it++){let a=0,b=0,c=0,x=0,y=0;U.forEach(([p,q],i)=>{a+=p*p;b+=p*q;c+=q*q;x+=L[i]*p;y+=L[i]*q});const det=a*c-b*b;if(det<1e-9||Math.hypot(x,y)<1e-6)break;const u=(c*x-b*y)/det,v=(a*y-b*x)/det;L.forEach((l,i)=>L[i]=Math.max(.35,l-U[i][0]*u-U[i][1]*v))}
+const P=[[0,0]];for(let i=0;i<n-1;i++)P.push([P[i][0]+L[i]*U[i][0]*1000,P[i][1]+L[i]*U[i][1]*1000]);return P}
+function angleMarks(g,P,size){const n=P.length;return S.corners.map((c,i)=>{const o=P[(i+1)%n],unit=p=>{const x=p[0]-o[0],y=p[1]-o[1],l=Math.hypot(x,y)||1;return[x/l,y/l,l]},a=unit(P[i]),b=unit(P[(i+2)%n]),k=Math.min(size*.05,a[2]*.4,b[2]*.4),at=(x,y)=>(o[0]+x*k)+' '+(o[1]+y*k),
+d=cornerDeg(i),v=d??(g.err?c.base??90:Math.round(g.ang[i]*10)/10),right=Math.abs(v-90)<.5,bx=a[0]+b[0],by=a[1]+b[1],bl=Math.hypot(bx,by)||1;
+return`<g data-c="${i}" role="button" aria-label="${cn(i)} 角 ${v}°"><circle cx="${o[0]}" cy="${o[1]}" r="${size*.05}" fill="transparent"/><path d="${right?`M${at(a[0],a[1])}L${at(a[0]+b[0],a[1]+b[1])}L${at(b[0],b[1])}`:`M${at(a[0],a[1])}A${k} ${k} 0 0 ${a[0]*b[1]-a[1]*b[0]>0?1:0} ${at(b[0],b[1])}`}" fill="none" stroke="#1faa3c" stroke-width="${size*.011}"/>${!right||d!=null?`<text x="${o[0]+bx/bl*k*2.3}" y="${o[1]+by/bl*k*2.3}" font-size="${size*.038}" font-weight="${d!=null?700:400}" text-anchor="middle" dominant-baseline="central" fill="#1faa3c">${v}°</text>`:''}</g>`}).join('')}
+const axes=(x,y,size)=>{const l=size*.12,h=size*.022,f=size*.05,w=size*.012;return`<g aria-hidden="true" font-size="${f}" font-weight="700"><path d="M${x} ${y}h${l}M${x+l-h} ${y-h}L${x+l} ${y}l${-h} ${h}" fill="none" stroke="#e02424" stroke-width="${w}"/><path d="M${x} ${y}v${-l}M${x-h} ${y-l+h}L${x} ${y-l}l${h} ${h}" fill="none" stroke="#3153d4" stroke-width="${w}"/><text x="${x+l}" y="${y+f*1.1}" fill="#e02424">X</text><text x="${x+f*.5}" y="${y-l+f*.6}" fill="#3153d4">Y</text></g>`};
+function outline(g){const P=g.err?sketch():g.P,[x,y]=extent(P),size=Math.max(x[1]-x[0],y[1]-y[0]),out=Math.max(0,...S.walls.flatMap((w,i)=>w.els.filter(e=>e.t==='door'&&e.push).map(e=>w.w&&e.w?e.w/w.w*frame(P,i).L:frame(P,i).L*.3))),m=Math.max(size*.13,out+size*.03);
+return`<svg class="outline" viewBox="${[x[0]-m,y[0]-m,x[1]-x[0]+2*m+size*.18,y[1]-y[0]+2*m].map(Math.round).join(' ')}" role="img" aria-label="房間平面，紅色為牆 ${W[wi]}">`+P.map((a,i)=>{const b=P[(i+1)%P.length],f=frame(P,i),n=P.length,into=S.corners[i].out||S.corners[(i+n-1)%n].out,t=f.at(f.L/2,into?size*.06:-size*.072),w=S.walls[i],col=i===wi?'#e02424':'currentColor';
+return`<g data-w="${i}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="${size*.09}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${size*(i===wi?.022:.01)}" stroke-linecap="round"/><text x="${t[0]}" y="${t[1]}" font-size="${size*(P.length>8?.05:.065)}" text-anchor="middle" dominant-baseline="central" fill="${col}">${W[i]}${w.w&&hL(w)?'✓':''}</text></g>`}).join('')+outlineHoles(P,size)+angleMarks(g,P,size)+axes(x[1]+size*.13,y[0]+size*.1,size)+`</svg><p class="mute" style="text-align:center;margin:0">${g.err?'示意圖，未按比例':'按實量尺寸'}　✓ = 已填尺寸</p>`}
+function shapeCard(){const n=S.walls.length,full=k=>n+k>MAXW?'disabled':'',corner90=S.corners[wi].out||S.corners[wi].base?'disabled':'';return`<div class="card"><h2>房間平面（${n} 面牆）</h2><p class="mute">先定好房間形狀，再逐面牆拍照和量度。點圖上的牆可跳到該面；點綠色角位可改角度。</p>
+<div id="outline">${outline(geom())}</div>
+<p class="mute">改形狀（在紅色的牆 ${W[wi]}）</p><div class="shapes"><button data-shape="cut" ${full(2)||corner90}>${ICON.cut}缺角（L 形）</button><button data-shape="slant" ${full(1)||corner90}>${ICON.slant}斜牆</button><button data-shape="recess" ${full(4)}>${ICON.recess}凹位</button><button data-shape="column" ${full(4)}>${ICON.column}柱位（凸出）</button></div>
+${shapeUndo.length||n!==4||S.corners.some(c=>c.out)?`<div class="row">${shapeUndo.length?'<button id="shundo" style="flex:1">↶ 復原形狀</button>':''}${n!==4||S.corners.some(c=>c.out)?'<button id="reset4" style="flex:2">↺ 回到基本 4 面牆</button>':''}</div>`:''}</div>`}
+const icon=(d,red)=>`<svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="${red}" fill="none" stroke="#e02424" stroke-width="3.4"/></svg>`;
+const ICON={cut:icon('M5 4H23V15H35V26H5Z','M23 4V15H35'),slant:icon('M5 4H25L35 14V26H5Z','M25 4L35 14'),recess:icon('M5 9H14V3H26V9H35V26H5Z','M14 9V3H26V9'),column:icon('M5 4H14V12H26V4H35V26H5Z','M14 4V12H26V4')};
+function wallTools(){const c=S.corners[wi];return`<div class="turn"><p><b>牆 ${W[wi]} 右邊的牆角（${cn(wi)}）</b></p><div class="row"><button data-out="0" class="${c.out?'':'on'}" style="flex:1">內角（一般牆角）</button><button data-out="1" class="${c.out?'on':''}" style="flex:1">外角（凸出的角）</button></div></div>`}
+const copyShape=()=>({wi,old:(S.old||[]).slice(),walls:S.walls.map(w=>({...w,lines:w.lines.slice()})),corners:S.corners.map(c=>({...c}))});
+const corner=out=>({...newCorner(),out});
+/* a feature adds walls in pairs, so inner and outer corners always still close the room */
+function addShape(kind){const prev=copyShape(),n=S.walls.length,i=wi,X=S.walls[i],N=S.walls[(i+1)%n],len=(w,k)=>w.s||(k%2?3:4),sx=len(X,i),sy=len(N,(i+1)%n),lost=[];
+S.walls.forEach((w,k)=>w.s=len(w,k));
+const resize=(w,v)=>{w.s=v;if(w.w){if(w.lines.some(l=>l.k==='w'))archive(w,W[S.walls.indexOf(w)],'改牆形前');w.w=null;if(w.ex)delete w.ex.w;w.lines=w.lines.filter(l=>l.k!=='w');lost.push(W[S.walls.indexOf(w)])}};
+if(kind==='slant'){const a=Math.min(sx,sy)*.35;resize(X,sx-a);resize(N,sy-a);S.walls.splice(i+1,0,newWall(a*Math.SQRT2));const half=()=>({...newCorner(),base:135});S.corners.splice(i,1,half(),half())}
+else if(kind==='cut'){const a=sx*.4,b=sy*.4;resize(X,sx-a);resize(N,sy-b);S.walls.splice(i+1,0,newWall(b),newWall(a));S.corners.splice(i,1,corner(false),corner(true),corner(false))}
+else{const t=Math.max(1,sx/3),d=1;resize(X,t);S.walls.splice(i+1,0,newWall(d),newWall(t),newWall(d),newWall(t));S.corners.splice(i,0,...(kind==='recess'?[true,false,false,true]:[false,true,true,false]).map(corner))}
+keepUndo(prev);render();if(lost.length)$('#msg').textContent='牆 '+lost.join('、')+' 已分段或縮短，請重新量闊度。'}
+/* every other edit goes through save(), which empties the history, so undo never throws away typed data */
+function keepUndo(prev){const h=shapeUndo;save();shapeUndo=[...h,prev].slice(-30)}
+function undoShape(){const h=shapeUndo,p=h.at(-1);if(!p)return;S.walls=p.walls;S.corners=p.corners;S.old=p.old;wi=p.wi;save();shapeUndo=h.slice(0,-1);render()}
+/* back to a rectangle: a wall with records stays on its side of the plan (top A, right B, bottom C, left D) */
+const records=w=>(w.photo?8:0)+w.els.length*2+(w.w?1:0)+(hL(w)?1:0)+w.lines.length;
+function rectangle(){let h=0;const slot=[null,null,null,null],dropped=[];S.walls.forEach((w,i)=>{const q=((Math.round(h/90)%4)+4)%4;h+=(S.corners[i].out?-1:1)*(180-(S.corners[i].base??90));if(!records(w))return;const old=slot[q];if(!old||records(w)>records(old.w)){if(old)dropped.push(old.i);slot[q]={w,i}}else dropped.push(i)});return{slot,dropped:dropped.sort((a,b)=>a-b)}}
+function askReset(){const{slot,dropped}=rectangle(),kept=slot.map((x,q)=>x?'原牆 '+W[x.i]+' → 牆 '+W[q]:null).filter(Boolean);
+openSheet(`<h2>回到基本 4 面牆？</h2>${kept.length?`<p>保留有資料的牆：${kept.join('、')}</p>`:''}${dropped.length?`<p class="warn">以下牆的尺寸會刪除（相片移到原始紀錄）：牆 ${dropped.map(i=>W[i]).join('、')}</p>`:''}<p class="mute">做完可按「復原形狀」取消。</p><div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="yes">回到 4 面牆</button></div>`,()=>{},{yes:resetShape})}
+function resetShape(){const prev=copyShape(),{slot,dropped}=rectangle();dropped.forEach(i=>archive(S.walls[i],W[i],'改牆形'));S.walls=slot.map(x=>x?{...x.w,s:null}:newWall());S.corners=Array.from({length:4},newCorner);wi=0;keepUndo(prev);closeSheet();render()}
+function addWall(){const prev=copyShape();S.walls.splice(wi+1,0,newWall(2));S.corners.splice(wi,0,newCorner());wi++;keepUndo(prev);render()}
+function delWall(){const prev=copyShape();S.walls.splice(wi,1);S.corners.splice(wi,1);const n=S.walls.length;S.corners[(wi+n-1)%n]=newCorner();wi=Math.min(wi,n-1);keepUndo(prev);closeSheet();render()}
+function capture(){const w=S.walls[wi];
+let h=guideHTML()+`${roomCard()}
+${shapeCard()}
+${cornerCard()}
+<div class="row">${S.walls.map((a,i)=>{return`<button data-w="${i}" class="${i===wi?'on':''}" style="flex:1;min-width:4.6em">牆 ${W[i]}${a.photo&&a.w&&hL(a)?' ✓':''}</button>`}).join('')}</div>
+<div class="card"><p class="mute">面向牆 ${W[wi]}${wi?'（沿牆向右走的下一面）':'（建議由入門對面開始，之後沿牆向右走）'}。先拍照作紀錄。</p>
+<div class="grid"><label class="pick">📷 ${w.photo?'覆尺重拍':'拍照'}<input type="file" accept="image/*" capture="environment" id="cam"></label><label class="pick">🖼 從相簿揀<input type="file" accept="image/*" id="file"></label></div>`;
+if(w.photo)h+=`<button class="pri" id="opened">✎ 標示相片（尺寸、物件標籤）</button><canvas id="thumb" role="img" aria-label="牆 ${W[wi]} 標示相片，點按開啟標示"></canvas>`;
+h+=`<div class="walls">${ORDER.map((k,i)=>field(NO[i]+' '+WALL[k],raw(w,k),`data-wf="${k}" placeholder="${PH(w,k)}"`)).join('')}</div>${wallTools()}</div>
+<div class="card"><h2>牆 ${W[wi]} 物件清單（${w.els.length}）</h2>`;
+if(w.els.length)h+=`<div class="list"><div class="li head"><span>物件</span><span>長×高×深</span><span>位置 X, Y</span></div>${w.els.map(e=>`<button class="li" data-edit="${e.id}"><span>${esc(nameOf(w,e))}${e.cat?'<br><small>'+esc(e.cat)+'</small>':''}</span><span>${totalOf(e)}</span><span>${q_(e.x)}, ${q_(e.z)}</span>${e.t==='door'?`<small class="parts">${doorDir(e)}${e.d?'・'+frameText(e.d):''}</small>`:''}${e.ex&&parts(e)?`<small class="parts">分段：${esc(parts(e))}</small>`:''}</button>`).join('')}</div><p class="mute">點一行可修改或刪除。</p>`;
+else h+=`<p class="mute">未有物件。${w.photo?'在「標示相片」內加標籤，或用下面按鈕直接輸入。':'用下面按鈕加入。'}</p>`;
+return h+`<div class="row">${Object.entries(TYPES).map(([k,v])=>`<button data-add="${k}">＋${v}</button>`).join('')}</div></div>${oldCard()}<p class="warn" id="probs">${probHTML()}</p>`}
+const bytes=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));
+const b64=u8=>{let t='';for(let i=0;i<u8.length;i+=32768)t+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(t)};
+const README=`Site 3D 備份檔（整個工程）
+
+這一個 ZIP 就是完整備份。
+還原：在 Site 3D「匯出」頁 →「由備份還原」→ 直接揀這個 ZIP（不用解壓）。
+
+要看資料才解壓：
+  全屋       全屋平面圖 (SVG、DXF) 及全屋 3D (dae)
+  rooms      每間房一個資料夾：photos 相片、drawings 圖紙、SketchUp 模型
+  面積統計.csv 各房間牆身、天花、地板面積及地腳線 (Excel 可開)
+  data.json  還原用資料，請勿改動
+
+房間要量妥所有牆的闊度和高度才會生成圖紙。
+`;
+const safe=t=>t.replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/ +/g,'_');
+let busy=false;
+async function exportZip(){if(busy)return;busy=true;const cover=$('#busy'),keep=S;cover.hidden=false;try{const files=[['說明.txt',README]],data=JSON.parse(JSON.stringify({app:'site3d',...meta(),rooms:P.rooms}));
+for(let k=0;k<P.rooms.length;k++){S=P.rooms[k];const dir='rooms/'+(k+1)+'_'+(safe(S.name)||'room')+'/',g=geom();cover.textContent='打包中… '+(k+1)+'/'+P.rooms.length;
+for(let i=0;i<S.walls.length;i++)if(S.walls[i].photo){const n=dir+'photos/wall_'+W[i];files.push([n+'.jpg',bytes(S.walls[i].photo)]);data.rooms[k].walls[i].photo=n+'.jpg';files.push([n+'_marked.jpg',bytes(await marked(i))])}
+for(let j=0;j<(S.old?.length||0);j++){const o=S.old[j],n=dir+'原始紀錄/wall_'+o.wall+'_'+(j+1);cover.textContent='打包中… 原始紀錄 '+(j+1);files.push([n+'.jpg',bytes(o.photo)]);data.rooms[k].old[j].photo=n+'.jpg';files.push([n+'_marked.jpg',bytes((await markedCanvas(0,o,o.wall)).toDataURL('image/jpeg',.88))])}
+if(!g.err){const dr=[['plan',plan(g)],...S.walls.map((_,i)=>['elevation_'+W[i],elevation(i)])];files.push([dir+'drawings/room.pdf',pdf(roomPages(S,170))]);files.push(...dr.map(([n,d])=>[dir+'drawings/'+n+'.svg',svg(d)]),[dir+'drawings/room_CAD.dxf',dxf(dr.map(([n,d])=>({d,layer:n.toUpperCase()})))],[dir+'SketchUp/room.dae',dae(g)],[dir+'SketchUp/room_SketchUp.dxf',dxf(dr.map(([n,d])=>({d:forSketchUp(d),layer:n.toUpperCase()})))])}}
+S=keep;const h=house();if(h.rooms.length){const d=housePlan(h);files.push(['全屋/全屋平面圖.svg',svg(d)],['全屋/全屋_CAD.dxf',dxf([{d,layer:'HOUSE'}])],['全屋/全屋_SketchUp.dxf',dxf([{d:forSketchUp(d),layer:'HOUSE'}])],['全屋/全屋.dae',daeRooms(h.rooms.map(x=>({r:x.r,g:{...x.g,P:x.P},pre:roomName(x.r,P.rooms.indexOf(x.r))+' '})),P.name||'全屋')])}
+files.push(['面積統計.csv',areaCSV()]);files.push(['data.json',JSON.stringify(data)],['SketchUp匯入說明.txt',HOWTO]);
+const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('#msg').textContent='';S=keep;const sig=signature(),ok=await give(['Site3D',safe(P.name||P.rooms[0].name),day].filter(Boolean).join('_')+'.zip',zip(files));if(ok)try{localStorage.setItem('site3d_backed_'+PID,sig)}catch(e){}return ok}catch(e){$('#msg').textContent='打包失敗，請重試。'}finally{S=keep;busy=false;cover.hidden=true}}
+/* reads our ZIP, also one that was unzipped and zipped again (compressed, inside a folder) */
+async function unzip(file){const u=new Uint8Array(await file.arrayBuffer()),v=new DataView(u.buffer),dec=new TextDecoder();let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+const m=new Map;let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i>0;i--){if(v.getUint32(p,true)!==0x02014b50)throw 0;const nl=v.getUint16(p+28,true),off=v.getUint32(p+42,true),start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+m.set(dec.decode(u.subarray(p+46,p+46+nl)),{method:v.getUint16(p+10,true),raw:u.subarray(start,start+v.getUint32(p+20,true))});p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+return{names:[...m.keys()],async get(n){const f=m.get(n);if(!f)throw 0;if(f.method===0)return f.raw;if(f.method!==8)throw 0;return new Uint8Array(await new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}}}
+async function readBackup(f){const head=new Uint8Array(await f.slice(0,2).arrayBuffer());if(head[0]!==80||head[1]!==75)return JSON.parse(await f.text());
+const z=await unzip(f),key=z.names.find(n=>/(^|\/)data\.json$/.test(n)&&!n.startsWith('__MACOSX'));if(!key)throw 0;const root=key.slice(0,-9),v=JSON.parse(new TextDecoder().decode(await z.get(key)));
+for(const r of v.rooms||[v])for(const w of[...(r&&r.walls||[]),...(r&&r.old||[])])if(w&&typeof w.photo==='string'&&/^(rooms|photos)\//.test(w.photo))w.photo='data:image/jpeg;base64,'+b64(await z.get(root+w.photo));return v}
+/* a backup made before v14 holds a single room */
+function restore(v){const rooms=Array.isArray(v&&v.rooms)?v.rooms:[v];if(!rooms.length||!rooms.every(valid))throw 0;project(Array.isArray(v.rooms)?v:{},rooms);saveAll();tab=0;wi=0;cnrOpen=false;closeSheet();render();$('#msg').textContent='已由備份還原：'+P.rooms.length+' 個房間。'}
+function render(){$('#ex').hidden=!S.example;$('#tabs').innerHTML=[[0,'拍照標註'],[1,'圖紙'],[3,'3D'],[6,'面積'],[5,'全屋'],[4,'匯出']].map(([i,t])=>`<button data-t="${i}" class="${i===tab?'on':''}">${t}</button>`).join('');$('#rooms').innerHTML=S.example?'':roomBar();
+const g=geom(),V=$('#view');let h='';
+if(tab===0)h=capture();
+else if(tab===5)h=houseView();
+else if(tab===6)h=areaView();
+else if(tab===4)h=`<div class="card"><h2>匯出</h2>${dl?`${g.err?`<p class="warn">${esc(g.err)}（圖紙未能生成，仍可匯出相片）</p>`:''}<button class="pri" id="xzip">下載備份 ZIP（全部資料）</button><p class="mute">一個檔案包齊相片、標註、3D 及圖紙，亦可直接用來還原。<br>SketchUp：解壓後用 File → Import 開啟 <b>SketchUp</b> 資料夾內的 <b>room.dae</b>。</p>`:'<p class="mute">此畫面暫時不能下載檔案。請在 claude.ai 開啟此頁。</p>'}<label>由備份還原（會取代現有資料）<input type="file" accept=".zip,.json,application/zip,application/json" id="restore"></label><button id="clear">刪除整個工程，重新開始</button><p class="mute">資料只存於這部手機的瀏覽器，不會自動同步。每日收工前請下載備份。</p></div>`;
+else if(g.err)h=`<div class="card">${tab===1?outline(g):''}<p class="warn">${esc(g.err)}</p><button data-t="0">返回填寫</button></div>`;
+else if(tab===1)h=`<div class="card"><button class="pri" id="xpdf" ${dl?'':'disabled'}>傳送／下載 PDF（平面＋立面）</button><p class="mute">A3 直度，本房間的平面圖、立面圖和面積合在一起。點圖放大。</p></div><div id="pages"></div><p class="warn">${probHTML()}</p>`;
+else h=`<div class="view3d"><canvas id="cv3d"></canvas><div class="vm"><button data-view="1" class="${persp?'on':''}">透視</button><button data-view="0" class="${persp?'':'on'}">平行</button></div></div>`+'<p class="mute">用手指拖動旋轉。原點 0 = 牆 A 左下角；X 沿牆 A，Y 向上，Z 向房內。</p><p class="warn">'+probHTML()+'</p>';
+V.innerHTML=h;if(tab===0)thumb();if($('#pages'))$('#pages').append(...roomPages(S,120,true));const cv=$('#cv3d');if(cv){draw3d(cv,g);let last=null;cv.onpointerdown=e=>{last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;cv.onpointermove=e=>{if(!last)return;az+=(e.clientX-last[0])*.01;el=Math.min(1.5,Math.max(.15,el+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];draw3d(cv,g)}}}
+const reset=()=>{closeSheet()};
+document.addEventListener('click',ev=>{if(ev.target.id==='thumb'){openEditor();return}
+const pv=ev.target.closest('.pv');if(pv){pv.classList.toggle('zoom');return}
+const ang=ev.target.closest('g[data-c]');if(ang){const i=+ang.dataset.c;cnrOpen=true;tab=0;render();const inp=$(`input[data-cr="${i}"][data-k="deg"]`);if(inp){const row=inp.closest('.cnr');row.classList.add('hit');inp.focus({preventScroll:true});row.scrollIntoView({block:'center'})}return}
+const seg=ev.target.closest('g[data-w]');if(seg){wi=+seg.dataset.w;if(tab!==0){tab=0}render();return}
+const t=ev.target.closest('button');if(!t)return;const w=S.walls[wi],d=t.dataset;
+if('plus'in d){ev.preventDefault();const i=t.closest('label').querySelector('input');if(i.value&&!/[+＋]\s*$/.test(i.value))i.value+='+';i.focus();i.setSelectionRange(i.value.length,i.value.length);return}
+if(edClick(t,d))return;
+if(d.x){if(d.x==='cancel'){closeSheet();if(!$('#editor').hidden)setTool(null)}else form.extra[d.x]()}
+else if(d.view){persp=d.view==='1';render()}
+else if(d.t){tab=+d.t;render();scrollTo(0,0)}
+else if(d.w){wi=+d.w;render()}
+else if(d.room){openRoom(+d.room);render()}
+else if(t.id==='addroom')askRoom();
+else if(t.id==='delroom'){const n=roomPhotos(S),name=esc(roomName(S,cur));if(n)guard('刪除「'+name+'」？','這個房間的 '+n+' 張原始相片、尺寸和物件會永久刪除。',n,deleteRoom);else openSheet(`<h2>刪除「${name}」？</h2><p>這個房間的尺寸和物件會一併刪除。</p><div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="yes">刪除</button></div>`,()=>{},{yes:deleteRoom})}
+else if(d.go){openRoom(+d.go);tab=0;render();scrollTo(0,0)}
+else if(d.unlink){P.links.splice(+d.unlink,1);save();render()}
+else if(d.out){S.corners[wi].out=d.out==='1';save();render()}
+else if(t.id==='addw')addWall();
+else if(d.shape)addShape(d.shape);
+else if(t.id==='shundo')undoShape();
+else if(t.id==='reset4')askReset();
+else if(t.id==='delw')openSheet(`<h2>刪除牆 ${W[wi]}？</h2><p>這面牆的相片、尺寸和物件會一併刪除，之後的牆會重新編號。</p>${'<div class="row"><button type="button" data-x="cancel">取消</button><button type="button" class="pri" data-x="yes">刪除</button></div>'}`,()=>{},{yes:delWall});
+else if(d.add)objForm(obj(d.add),true);
+else if(d.edit)objForm(w.els.find(e=>e.id===d.edit),false);
+else if(t.id==='opened')openEditor();
+else if(t.id==='oldbtn'){showOld=!showOld;render()}
+else if(d.oview)viewOld(+d.oview);
+else if(d.ouse)useOld(+d.ouse);
+else if(d.odel)delOld(+d.odel);
+else if(t.id==='cnr'){cnrOpen=!cnrOpen;render()}
+else if(t.id==='gt'){guide=!guide;render()}
+else if(t.id==='start'){newProject();render()}
+else if(t.id==='clear'){const n=P.rooms.reduce((a,r)=>a+roomPhotos(r),0);if(n)guard('清除本工程的 Site 3D 資料？','所有房間、'+n+' 張原始相片和尺寸會永久刪除。',n,()=>{newProject();render()});else{$('#confirm').hidden=false;scrollTo(0,0)}}
+else if(t.id==='yes'){$('#confirm').hidden=true;newProject();render()}
+else if(t.id==='no')$('#confirm').hidden=true;
+else if(t.id==='xzip')exportZip();
+else if(t.id==='xpdf')sendPDF(false);
+else if(t.id==='xhouse')sendPDF(true)});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset,w=S.walls[wi];
+if(t.closest('#panel')){if(ed.tool?.tag&&t.id==='pv'){ed.text=t.value;draw()}return}
+if(t.closest('#sheet')||t.closest('#tagmgr'))return;if(t.tagName==='SELECT'&&!d.e)return;if(d.p){P.name=t.value;save();return}
+if(d.cr){const c=S.corners[+d.cr],o=d.k==='b'?'deg':'b';setV(c,d.k,t.value,false);if(t.value){setV(c,o,'');const x=document.querySelector(`[data-cr="${d.cr}"][data-k="${o}"]`);if(x){x.value='';const m=x.closest('label').querySelector('.sum');if(m)m.textContent=''}}}else if(d.s==='name')S.name=t.value;else if(d.s)setV(S,d.s,t.value,false);else if(d.wf)setV(w,d.wf,t.value,false);else if(d.e){const e=w.els.find(e=>e.id===d.e);if(!e)return;e[d.f]=d.f==='swing'||d.f==='cat'?t.value:num(t.value)}else return;save();refresh();
+document.querySelectorAll('[data-wf]').forEach(x=>x.placeholder=PH(w,x.dataset.wf));if(cnrOpen)for(let i=0;i<S.walls.length;i++){const m=$('#ang'+i);if(m)m.textContent=degText(i)}});
+document.addEventListener('change',ev=>{const t=ev.target,f=t.files&&t.files[0];
+if(t.id==='rtype'){const auto=!S.name||S.name===S.type||S.name.startsWith(S.type+' ');S.type=t.value;if(auto&&t.value){S.name='';S.name=nextName(t.value,t.value==='睡房')}save();render()}
+if(t.id==='pack')applyPack(t.value);
+if(t.dataset.link&&t.value)linkDoors(t.dataset.link,t.value);
+if((t.id==='file'||t.id==='cam')&&f){const i=wi,url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const w=S.walls[i];archive(w,W[i],'覆尺重拍');w.photo=c.toDataURL('image/jpeg',.82);w.date=today();w.pw=c.width;w.ph=c.height;w.lines=[];w.els.forEach(e=>{e.pin=null;delete e.lp});URL.revokeObjectURL(url);save();wi=i;render();openEditor(w.w&&w.hl&&w.hr?null:{k:'w'})};im.onerror=()=>{$('#msg').textContent='讀不到這張相片，請改用 JPEG。'};im.src=url}
+if(t.id==='restore'&&f)readBackup(f).then(v=>{const rooms=Array.isArray(v&&v.rooms)?v.rooms:[v];if(!rooms.length||!rooms.every(valid))throw 0;guard('以備份取代現有工程？','現有工程的原始相片和尺寸會被備份檔的內容取代。',P.rooms.reduce((a,r)=>a+roomPhotos(r),0),()=>restore(v));t.value=''}).catch(()=>{$('#msg').textContent='這不是本 App 的備份檔，或檔案已損毀。'})});
+addEventListener('resize',()=>{if(tab===3)render()});
+render();load();
+
+window.s3dFlush=async()=>{if(dirty.size){clearTimeout(timer);await flush()}};
+window.s3dRefresh=()=>{fromHost();document.querySelectorAll('.tplist:not([hidden])').forEach(tagList)};
+new MutationObserver(()=>HOST.full(!$('#editor').hidden)).observe($('#editor'),{attributes:true,attributeFilter:['hidden']});
+addEventListener('pagehide',()=>{if(dirty.size){clearTimeout(timer);flush()}});
+</script>
+</body></html>

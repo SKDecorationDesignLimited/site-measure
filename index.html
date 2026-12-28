@@ -52,6 +52,8 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .ptabs button{flex:0 0 auto;min-width:80px;min-height:52px;padding:4px 10px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--tab);color:var(--mute);font-size:13px;line-height:1.3;white-space:pre-line}
 .ptabs button[aria-selected=true]{background:var(--bg);color:var(--fg);font-weight:700;min-height:58px;margin-bottom:-1px;border-bottom:1px solid var(--bg)}
 .ptab-body{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.tri2{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.tri2>*{min-height:56px;padding:6px 4px;font-size:14px;text-align:center;height:auto}
 .tri3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.tri3>*{min-height:56px;padding:6px 4px;font-size:14px;text-align:center;height:auto}
 .pit2{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .pcount{flex:0 0 32px;text-align:right;font-weight:700;font-size:18px}.pcount.zero{color:var(--mute);font-weight:400}
@@ -123,7 +125,22 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 .mgrow button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 .tkmain{flex:1;min-width:0;display:block;text-align:left;white-space:pre-line;border:0;background:none;padding:0;min-height:0;font-size:15px;line-height:1.4;color:var(--fg)}.tkmain.dn{text-decoration:line-through;opacity:.6}
 </style>
-<style>input[type=search],input[type=time]{box-sizing:border-box;width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}</style></head><body>
+<style>input[type=search],input[type=time]{box-sizing:border-box;width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}.mgrow button.navic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mgrow svg{width:24px;height:24px;flex:none}
+.ver{text-align:center}
+#s3d{position:fixed;inset:0;z-index:7;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#s3dtop{padding:8px 12px 6px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+#s3dtop .s3dsub{display:flex;gap:6px;align-items:center}
+#s3dtop .s3dsub b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#s3dtop .s3dsub button{font-size:12px;padding:4px 8px;min-height:34px}
+#s3d iframe{flex:1;min-height:0;width:100%;border:0}
+#s3d.full #s3dtop{display:none}
+.tedit{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.trow button{flex:0 0 auto}
+#tagmgr .trow input{flex:1;min-width:0}
+#sheet{z-index:10}
+#toast{z-index:11}
+</style></head><body>
 <main id="app"><p class="sub">Opening your projects…</p></main>
 <div id="editor" hidden>
   <div class="bar top"><button id="back" class="ic" aria-label="Done 完成" title="Done 完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="undo" class="ic" aria-label="Undo 復原" title="Undo 復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 3.5 9 8 13.5M4 9h9.5a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fit" class="ic" aria-label="Fit 全圖" title="Fit 全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg></button><button id="info" class="ic" aria-label="Information 說明" title="Information 說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.3" r="2" fill="#fff"/><path d="M12 11v7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button><span class="sp"></span><button id="send" class="pri">Send</button></div>
@@ -132,7 +149,7 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
   <div class="bar"><button data-tool="dim">↔ Length 長度</button><button data-tool="tag">Tag 標籤</button><button id="taskbtn" type="button">☑ Task 任務</button><button data-tool="edit">✎ Edit 修改</button><button id="del" class="bad">Delete 刪相</button></div>
   <div id="info-ov" hidden><div class="card"><div id="hint"></div><div id="info-list"></div><button id="info-close" type="button" class="pri">Close 關閉</button></div></div>
 </div>
-<div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="plib" class="ovl" hidden></div><div id="qpick" class="ovl" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
+<div id="s3d" hidden><div id="s3dtop"></div></div><div id="sheet" hidden></div><div id="tagmgr" hidden></div><div id="matmgr" class="mm" hidden></div><div id="settings" class="mm" hidden></div><div id="picker" hidden></div><div id="plib" class="ovl" hidden></div><div id="qpick" class="ovl" hidden></div><div id="preview" hidden></div><div id="toast" role="status" hidden></div>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -672,7 +689,7 @@ async function editProject(p){
     {k:'client',label:'Client 客戶（可揀舊客戶）',v:p?.client,list:[...new Set(projects.map(x=>x.client).filter(Boolean))],onpick:(val,inp)=>{const m=projects.find(x=>x.client===val&&(x.phone||x.address));if(m){if(!inp.phone.value&&m.phone)inp.phone.value=m.phone;if(!inp.address.value&&m.address)inp.address.value=m.address}}},{k:'phone',label:'Phone 電話',v:p?.phone,mode:'tel'},{k:'date',label:'Date 日期',type:'date',v:p?.date||today()},
     {k:'notes',label:'Notes 備註',type:'area',v:p?.notes}],{title:p?'Project details':'New project'});
   if(!v)return;
-  const o={...(p||{id:uid(),tags:clone(tagLib),mat:clone(matLib)}),...v};
+  const o={...(p||{id:uid()}),...v};
   try{await store.put('projects',o)}catch(e){return toast('Not saved. Please try again.')}
   projects=projects.filter(x=>x.id!==o.id).concat(o);
   p?showProject(o):openProject(o);
@@ -755,8 +772,98 @@ function openSettings(){
   draw();calcUsage();
 }
 
+/* ---------- Site 3D: one set of measuring data per project, in its own database ---------- */
+const s3d={
+  db:()=>new Promise((ok,no)=>{const r=indexedDB.open('sm-site3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
+  async read(pid){const d=await this.db();try{return await new Promise((ok,no)=>{const t=d.transaction('k'),st=t.objectStore('k');let out=null;
+    const m=st.get(pid+'/meta');m.onsuccess=()=>{if(!m.result)return;out={meta:m.result,rooms:[]};m.result.ids.forEach((id,i)=>{const q=st.get(pid+'/r:'+id);q.onsuccess=()=>{out.rooms[i]=q.result}})};
+    t.oncomplete=()=>{if(out)out.rooms=out.rooms.filter(Boolean);ok(out)};t.onerror=()=>no(t.error)})}finally{d.close()}},
+  async write(pid,data){const d=await this.db();try{await new Promise((ok,no)=>{const t=d.transaction('k','readwrite'),st=t.objectStore('k');
+    const q=st.getAllKeys();q.onsuccess=()=>{q.result.forEach(k=>{if(String(k).startsWith(pid+'/'))st.delete(k)});
+      if(!data)return;data.rooms.forEach(r=>st.put(r,pid+'/r:'+r.id));st.put({...data.meta,ids:data.rooms.map(r=>r.id)},pid+'/meta');st.put(Date.now(),pid+'/updated')};
+    t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}},
+  async updated(pid){const d=await this.db();try{return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(pid+'/updated');q.onsuccess=()=>ok(q.result||0);q.onerror=()=>ok(0)})}finally{d.close()}},
+  remove(pid){return this.write(pid,null)},
+  photos:d=>d?d.rooms.reduce((n,r)=>n+r.walls.filter(w=>w.photo).length+(r.old?.length||0),0):0
+};
+let frame3d=null,pid3d='';
+const flush3d=async()=>{try{await frame3d?.contentWindow?.s3dFlush?.()}catch(e){}};
+const tags3d=()=>{try{frame3d?.contentWindow?.s3dRefresh?.()}catch(e){}};
+function dropFrame(){frame3d?.remove();frame3d=null;pid3d=''}
+function closeSite3d(){const box=$('#s3d');if(!box||box.hidden)return;flush3d();box.hidden=true;box.classList.remove('full')}
+/* what the Site 3D page asks of Site Measure */
+window.sm3d={
+  tags:()=>tagLib,
+  project:pid=>projects.find(x=>x.id===pid),
+  mode:()=>look.mode,
+  full:on=>$('#s3d').classList.toggle('full',!!on),
+  version:()=>APP_VERSION
+};
+const NAVSVG={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>',
+  cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9l8 4.5 8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>'};
+/* HOME・報價・Site 3D・施工流程・發票收款 — the same row on every page of a project */
+function navRow(p,active){
+  const go=k=>()=>{if(projTab===k&&$('#s3d').hidden)return;if(k==='s3d')return openSite3d(p);projTab=k;showProject(p,true)};
+  const make=(k,label,icon)=>{const b=el('button',{type:'button',className:icon?'navic':'',onclick:k==='home'?showHome:go(k),ariaLabel:label||'HOME'});
+    if(icon)b.innerHTML=NAVSVG[icon];if(label&&k!=='home')b.append(el('span',{textContent:label}));b.dataset.nav=k;if(k!=='home')b.setAttribute('aria-selected',k===active);return b};
+  const m=Object.fromEntries(MGMT);
+  return el('div',{className:'mgrow'},make('home','HOME','home'),...(canManage()?[make('quote',m.quote)]:[]),make('s3d','Site 3D','cube'),...(canManage()?[make('flow',m.flow),make('pay',m.pay)]:[]));
+}
+function openSite3d(p){
+  current=p;const box=$('#s3d');
+  const tab=(k,t)=>el('button',{type:'button',textContent:t,onclick:()=>{projTab=k;showProject(p,true)}});
+  $('#s3dtop').replaceChildren(navRow(p,'s3d'),el('div',{className:'s3dsub'},el('b',{textContent:p.name}),tab('photo','工程管理'),tab('task','任務總表'),tab('rec','物料紀錄')));
+  if(!frame3d||pid3d!==p.id){dropFrame();pid3d=p.id;frame3d=el('iframe',{title:'Site 3D',src:'site3d.html?p='+encodeURIComponent(p.id)});frame3d.setAttribute('allow','web-share; camera');box.append(frame3d)}
+  else tags3d();
+  box.classList.remove('full');box.hidden=false;
+}
+/* deleting a project with measuring photos: a fresh backup first, then the word typed */
+async function guard3d(p){
+  await flush3d();const d=await s3d.read(p.id),n=s3d.photos(d);if(!n)return true;
+  let at=0;try{at=+localStorage.getItem('sm_bk_'+p.id)||0}catch(e){}
+  if(at<await s3d.updated(p.id)){
+    if(await confirmBox(`「${p.name}」有 ${n} 張 Site 3D 度尺原始相片。請先備份，才可刪除。`,'前往備份 Backup','取消 Cancel','pri'))backupDialog();
+    return false}
+  const v=await sheet([{k:'w',label:'請輸入「刪除」兩個字確認',req:true}],{title:`永久刪除 ${n} 張度尺原始相片？`});
+  return !!v&&v.w==='刪除';
+}
+async function s3dMerge(t,x){
+  await flush3d();const a=await s3d.read(t.id),b=await s3d.read(x.id);if(!b)return;
+  const out=a?{meta:{...a.meta,links:[...(a.meta.links||[]),...(b.meta.links||[])]},rooms:[...a.rooms,...b.rooms]}:b;
+  await s3d.write(t.id,out);await s3d.remove(x.id);dropFrame();
+}
+/* restore: the backup wins, but a photo that exists only on this phone is kept under 原始紀錄 */
+async function s3dRestore(pid,data){
+  if(!data?.meta||!Array.isArray(data.rooms)||!data.rooms.every(r=>r&&Array.isArray(r.walls)))throw new Error('bad Site 3D data');
+  await flush3d();const now=await s3d.read(pid);
+  if(now){const have=new Set(data.rooms.flatMap(r=>[...r.walls,...(r.old||[])].map(w=>w.photo).filter(Boolean)));
+    const at=today()+' '+nowHM();
+    for(const r of now.rooms){const t=data.rooms.find(x=>x.id===r.id);
+      const lost=[...r.walls.map((w,i)=>({...w,wall:String.fromCharCode(65+i),why:'還原前版本',at})),...(r.old||[])].filter(w=>w.photo&&!have.has(w.photo));
+      if(!lost.length)continue;
+      if(t)t.old=[...lost,...(t.old||[])];else data.rooms.push(r)}}
+  await s3d.write(pid,data);
+}
+/* first start of V28: nothing a project had of its own (tags, material lists) is dropped */
+async function mergeOldSettings(tg,mt){
+  if(tg?.merged)return;
+  const builtin=new Set(DEFAULTS.flat());
+  for(const p of projects){
+    if(Array.isArray(p.tags))p.tags.forEach((set,i)=>{const to=tagLib[i];if(!to)return;for(const t of set.list||[])if(t&&!builtin.has(t)&&!to.list.includes(t))to.list.push(t)});
+  }
+  let changed=false;
+  for(const p of projects){const m=p.mat;if(!validMat(m))continue;
+    for(const l of m.locs)if(l&&!matLib.locs.includes(l)){matLib.locs.push(l);changed=true}
+    for(const c of m.cats){const to=matLib.cats.find(x=>x.id===c.id);
+      if(!to){matLib.cats.push(clone(c));changed=true;continue}
+      for(const it of c.items)if(!to.items.some(y=>(y.code||'')===(it.code||'')&&y.name===it.name)){to.items.push({...it});changed=true}}}
+  if(changed)await store.put('projects',{id:'__mats__',name:'__mats__',date:'',locs:matLib.locs,cats:matLib.cats});
+  for(const p of projects)if(p.tags){delete p.tags;await store.put('projects',p)}
+  await saveTags();
+}
+
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=26;
+const APP_VERSION=28;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
@@ -824,21 +931,29 @@ function bkBar(){
 }
 const PART_MB=40;
 async function backupPlan(list){
+  await flush3d();const taken=Date.now();
   const parts=[];let cur=null,skipped=0;
   for(const p of list)for(const ph of await store.photos(p.id)){
     let size=0;try{size=(await store.getImage(ph.img))?.size||0}catch(e){}
     if(!size){skipped++;continue}
-    if(!cur||(cur.photos.length&&cur.size+size>PART_MB*1048576)){cur={photos:[],size:0};parts.push(cur)}
+    if(!cur||(cur.photos.length&&cur.size+size>PART_MB*1048576)){cur={photos:[],s3d:[],size:0};parts.push(cur)}
     cur.photos.push(ph);cur.size+=size;
   }
-  if(!parts.length)parts.push({photos:[],size:0});
-  return {parts,skipped};
+  for(const p of list){
+    const d=await s3d.read(p.id);if(!d||!d.rooms.length)continue;
+    const blob=new Blob([JSON.stringify(d)],{type:'application/json'});
+    if(!cur||((cur.photos.length||cur.s3d.length)&&cur.size+blob.size>PART_MB*1048576)){cur={photos:[],s3d:[],size:0};parts.push(cur)}
+    cur.s3d.push({pid:p.id,blob,n:s3d.photos(d)});cur.size+=blob.size;
+  }
+  if(!parts.length)parts.push({photos:[],s3d:[],size:0});
+  return {parts,skipped,taken};
 }
 async function buildPart(plan,i,list,id){
   const pt=plan.parts[i],files=[],ok=[];
   for(const ph of pt.photos){try{const blob=await store.getImage(ph.img);if(blob&&blob.size){files.push({name:`images/${ph.img}.jpg`,blob});ok.push(ph)}}catch(e){}}
+  for(const x of pt.s3d)files.push({name:`site3d/${x.pid}.json`,blob:x.blob});
   const ps=list.filter(p=>ok.some(x=>x.pid===p.id)||(i===0&&!plan.parts.some(q=>q.photos.some(x=>x.pid===p.id))));
-  const manifest={app:'site-measure',version:2,made:new Date().toISOString(),id,part:i+1,parts:plan.parts.length,library:tagLib,matLib,prices:priceRec(),company:coRec(),projects:ps,photos:ok};
+  const manifest={app:'site-measure',version:2,made:new Date().toISOString(),id,part:i+1,parts:plan.parts.length,library:tagLib,matLib,prices:priceRec(),company:coRec(),projects:ps,photos:ok,site3d:pt.s3d.map(x=>({pid:x.pid,file:`site3d/${x.pid}.json`,photos:x.n}))};
   files.unshift({name:'manifest.json',blob:new Blob([JSON.stringify(manifest)],{type:'application/json'})});
   const zip=await makeZip(files);
   const chk=await readZip(zip);
@@ -851,18 +966,18 @@ function backupDialog(direct){
   const start=async(list,label)=>{
     box.replaceChildren(el('div',{className:'card'},el('p',{textContent:'Checking photos… 檢查相片中'})));
     let plan;try{plan=await backupPlan(list)}catch(e){box.hidden=true;return toast('Backup failed: '+(e.message||e))}
-    const id=uid(),date=today(),n=plan.parts.length,done=new Set(),note=el('p',{className:'sub',style:'margin:0',textContent:`${plan.parts.reduce((k,x)=>k+x.photos.length,0)} photos in ${n} file(s). Save every file, one at a time. 共 ${n} 個檔案，請逐個儲存。${plan.skipped?` (${plan.skipped} unreadable photos skipped 略過無法讀取的相片)`:''}`});
+    const id=uid(),date=today(),n=plan.parts.length,done=new Set(),note=el('p',{className:'sub',style:'margin:0',textContent:`${plan.parts.reduce((k,x)=>k+x.photos.length,0)} photos (+ Site 3D 度尺相片 ${plan.parts.reduce((k,x)=>k+x.s3d.reduce((a,y)=>a+y.n,0),0)}) in ${n} file(s). Save every file, one at a time. 共 ${n} 個檔案，請逐個儲存。${plan.skipped?` (${plan.skipped} unreadable photos skipped 略過無法讀取的相片)`:''}`});
     const rows=plan.parts.map((pt,i)=>{
       const st=el('span',{className:'sub',style:'min-width:1.5em;text-align:center'}),b=el('button',{type:'button',className:'pri',textContent:'Save 儲存'});
       const name=`SiteMeasure ${label} ${date} part ${i+1} of ${n}.zip`;
       b.onclick=async()=>{
         b.disabled=true;st.textContent='…';
         try{const z=await buildPart(plan,i,list,id);if(await deliver(z,name)){done.add(i);st.textContent='✓';b.textContent='Again 再存';
-          if(done.size===n){try{localStorage.setItem('sm_backup',date);localStorage.setItem('sm_backup_t',nowHM())}catch(_){}note.textContent='全部儲存完成 ✓ 請到「檔案」App → iCloud Drive 確認 '+n+' 個檔案都在。'}}else st.textContent=''}
+          if(done.size===n){try{for(const p of list)localStorage.setItem('sm_bk_'+p.id,plan.taken);localStorage.setItem('sm_backup',date);localStorage.setItem('sm_backup_t',nowHM())}catch(_){}note.textContent='全部儲存完成 ✓ 請到「檔案」App → iCloud Drive 確認 '+n+' 個檔案都在。'}}else st.textContent=''}
         catch(e){st.textContent='⚠';toast('Backup failed: '+(e.message||e))}
         b.disabled=false;
       };
-      return el('div',{style:'display:flex;gap:8px;align-items:center'},el('span',{style:'flex:1;min-width:0',textContent:`${i+1}/${n} · ${pt.photos.length} 張 · ${(pt.size/1048576).toFixed(1)} MB`}),st,b);
+      return el('div',{style:'display:flex;gap:8px;align-items:center'},el('span',{style:'flex:1;min-width:0',textContent:`${i+1}/${n} · ${pt.photos.length} 張${pt.s3d.length?' + 度尺 '+pt.s3d.reduce((k,x)=>k+x.n,0)+' 張':''} · ${(pt.size/1048576).toFixed(1)} MB`}),st,b);
     });
     box.replaceChildren(el('div',{className:'card',style:'display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto'},el('h3',{textContent:'Backup 備份',style:'margin:0'}),note,el('p',{className:'sub',style:'margin:0;white-space:pre-line',textContent:'每個檔案按「儲存」→ 選「儲存到檔案」→ iCloud Drive → 建立「度尺備份」資料夾。\n全部檔案都存好後才算完成。'}),...rows,el('button',{type:'button',textContent:'Close 關閉',onclick:close})));
   };
@@ -901,7 +1016,7 @@ async function doRestore(fs){
     const groups=new Map;for(const x of zs)if(x.m.id){const g=groups.get(x.m.id)||{have:0,need:x.m.parts};g.have++;groups.set(x.m.id,g)}
     const miss=[...groups.values()].filter(g=>g.have<g.need).map(g=>`${g.have}/${g.need}`);
     const warn=(miss.length?`\n⚠ Some parts are missing (${miss.join(', ')}). 缺少部分檔案。`:'')+(errs.length?`\n⚠ ${errs.length} file(s) could not be read 有 ${errs.length} 個檔案無法讀取。`:'');
-    if(!await confirmBox(`Restore ${np} projects and ${total} photos from ${zs.length} file(s)? Projects with the same ID are replaced, other projects stay. 還原 ${np} 個專案、${total} 張相片？相同的專案會被取代，其他專案保留。${warn}`,'Restore 還原','Cancel 取消','pri'))return;
+    if(!await confirmBox(`Restore ${np} projects and ${total} photos from ${zs.length} file(s)? Projects with the same ID are replaced, other projects stay. 還原 ${np} 個專案、${total} 張相片？相同的專案會被取代，其他專案保留。${zs.some(x=>x.m.site3d?.length)?'\nSite 3D 度尺資料一併還原；手機上較新的度尺相片會移到「原始紀錄」保留。':''}${warn}`,'Restore 還原','Cancel 取消','pri'))return;
     let n=0,bad=0;
     for(const {z,m} of zs){
       for(const p of m.projects){
@@ -915,12 +1030,14 @@ async function doRestore(fs){
         }
         await store.put('projects',p);
       }
+      for(const x of m.site3d||[]){try{await s3dRestore(x.pid,JSON.parse(await(await z.blob(x.file)).text()))}catch(e){bad++}}
     }
+    dropFrame();
     const m=zs[zs.length-1].m;
-    if(Array.isArray(m.library)&&m.library.length===3){tagLib=m.library.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));await store.put('projects',{id:'__tags__',name:'__tags__',date:'',sets:tagLib})}
+    if(validSets(m.library)){tagLib=readSets(m.library);await saveTags()}
     if(validMat(m.matLib)){matLib={locs:m.matLib.locs,cats:m.matLib.cats};await store.put('projects',{id:'__mats__',name:'__mats__',date:'',locs:matLib.locs,cats:matLib.cats})}
     if(validPrices(m.prices)){applyPrices(m.prices);await savePrices()}if(m.company){applyCo(m.company);await saveCo()}
-    projects=(await store.projects()).filter(x=>!SPECIAL.has(x.id));imgCache.clear();showHome();
+    projects=(await store.projects()).filter(x=>!SPECIAL.has(x.id));if(zs.some(x=>!x.m.site3d))await mergeOldSettings();imgCache.clear();showHome();
     toast(bad||errs.length?`Restored with problems: ${bad} photos, ${errs.length} files unreadable 還原完成，${bad} 張相片、${errs.length} 個檔案無法讀取`:'Restore done 還原完成');
   }catch(e){toast('Could not restore: '+(e.message||e))}
 }
@@ -1602,7 +1719,7 @@ async function mergeProject(t){
         t.payments=(t.payments||[]).concat(x.payments||[]);t.tasks=(t.tasks||[]).concat(x.tasks||[]);t.team=[...new Set([...(t.team||[]),...(x.team||[])])];t.invDate={...(x.invDate||{}),...(t.invDate||{})};
         for(const k of ['client','phone','address'])if(!t[k]&&x[k])t[k]=x[k];
         if(x.notes&&x.notes!==t.notes)t.notes=[t.notes,x.notes].filter(Boolean).join('\n');
-        await store.put('projects',t);await store.remove('projects',x.id);
+        await s3dMerge(t,x);await store.put('projects',t);await store.remove('projects',x.id);
       }catch(e){toast('合併未能完成，請再試或先備份 Merge failed');return}
       projects=projects.filter(y=>y.id!==x.id);openProject(t);toast('已合併 Merged')}})),
     el('button',{type:'button',textContent:'Cancel',onclick:()=>box.hidden=true})));
@@ -1882,7 +1999,7 @@ const builtInMat=()=>({locs:[...DEFAULT_LOCS],cats:[{id:'elec',name:'電力(前)
 let matLib=builtInMat(),matCat=null,totOpen=false,pSave=Promise.resolve();
 const validMat=m=>m&&Array.isArray(m.locs)&&Array.isArray(m.cats);
 const matFor=p=>validMat(p&&p.mat)?p.mat:matLib;
-function ensureMat(p){if(!validMat(p.mat))p.mat=clone(matLib);if(!p.mat.recs)p.mat.recs={};return p.mat}
+function ensureMat(p){const recs=p.mat?.recs||{};p.mat={locs:matLib.locs,cats:matLib.cats,recs};return p.mat}
 const recFor=(p,id)=>{const m=ensureMat(p);return m.recs[id]||(m.recs[id]={locs:[],rows:[]})};
 const saveProject=p=>{pSave=pSave.then(()=>store.put('projects',p)).catch(()=>toast('Not saved. Please try again.'))};
 
@@ -1923,7 +2040,7 @@ function matRecordNodes(p){
     return card;
   });
   updateTotals();
-  return [m.cats.length?sel:el('p',{className:'sub',textContent:'No material list yet. Add one in Material 物料管理.'}),
+  return [m.cats.length?sel:el('p',{className:'sub',textContent:'No material list yet. 請在首頁「物料管理」新增。'}),
     ...(rec?[...blocks,el('button',{className:'pri',textContent:'+ 增加位置 Add location',onclick:()=>addLocation(p,rec)}),totals,el('button',{textContent:'Send list 傳送清單',onclick:()=>sendMat(p)})]:[])];
 }
 function showMatRecord(p){projTab='rec';showProject(p)}
@@ -1980,7 +2097,7 @@ function openPicker(p,cat,rec,loc){
       out.push(el('div',{className:'pit2'},el('span',{className:'pc',textContent:it.code||''}),el('span',{className:'pn',textContent:it.name}),plus,minus,count));
     }
     if(q.trim())out.push(el('button',{type:'button',className:'pit',onclick:()=>{rec.rows.push({id:uid(),loc,code:'',name:q.trim(),qty:1,note:''});saveProject(p);toast('Added 已加入：'+q.trim());search.value='';q='';draw()}},el('span',{className:'pn',textContent:`+ 自訂物料 Custom: ${q.trim()}`})));
-    if(!out.length)out.push(el('p',{className:'sub',textContent:'No materials. Add some in Material 物料管理.'}));
+    if(!out.length)out.push(el('p',{className:'sub',textContent:'No materials. 請在首頁「物料管理」新增。'}));
     list.replaceChildren(...out);
   };
   search.oninput=()=>{q=search.value;draw()};
@@ -2065,7 +2182,7 @@ async function exportMat(p){
 function manageMaterials(target,host){
   const isLib=target==='lib',box=host||$('#matmgr');let d=clone(isLib?matLib:matFor(target));delete d.recs;let tab='loc',ci=0;
   const close=()=>{if(host)manageMaterials(target,host);else{box.hidden=true;box.replaceChildren()}};
-  const usedRows=c=>isLib?0:(target.mat?.recs?.[c.id]?.rows.length||0);
+  const usedRows=c=>projects.reduce((n,p)=>n+(p.mat?.recs?.[c.id]?.rows.length||0),0);
   const draw=()=>{
     const keep=box.querySelector('.tl')?.scrollTop||0,keepY=window.scrollY;if(ci>=d.cats.length)ci=Math.max(0,d.cats.length-1);
     const tabs=el('div',{className:'mtabs'},...[['loc','位置 Locations'],['mat','物料 Materials']].map(([k,n])=>{const b=el('button',{type:'button',textContent:n,onclick:()=>{tab=k;draw()}});b.setAttribute('aria-pressed',k===tab);return b}));
@@ -2101,38 +2218,42 @@ function manageMaterials(target,host){
         toast('Saved 已儲存');if(host)manageMaterials(target,host);else close();
       }catch(e){toast('Not saved. Please try again.')}
     }}));
-    box.replaceChildren(el('header',{},el('h2',{textContent:'Material 物料管理'}),el('div',{className:'sub',textContent:isLib?'Default lists. New projects start with a copy. 預設清單，新專案會複製一份。':'Only for this project: '+target.name+' 只用於本專案'})),tabs,body,foot);
+    box.replaceChildren(el('header',{},el('h2',{textContent:'Material 物料管理'}),el('div',{className:'sub',textContent:isLib?'One list for all projects. 所有專案共用。':'Only for this project: '+target.name+' 只用於本專案'})),tabs,body,foot);
     box.hidden=false;body.scrollTop=keep;if(host)window.scrollTo(0,keepY);
   };
   draw();
 }
 /* ---------- tag management ---------- */
-function manageTags(target){
-  const isLib=target==='lib',box=$('#tagmgr');let sets=clone(tagSetFor(isLib?null:target));if(isLib)sets=clone(tagLib);let tab=0;
+function manageTags(){
+  const box=$('#tagmgr');let sets=clone(tagLib),tab=0;
   const close=()=>{box.hidden=true;box.replaceChildren()};
-  const draw=()=>{
-    const nav=el('nav',{},...SET_NAMES.map((n,i)=>{const b=el('button',{type:'button',textContent:n.replace(' ','\n'),style:'white-space:pre-line',onclick:()=>{tab=i;draw()}});b.setAttribute('aria-pressed',i===tab);return b}));
-    const rows=sets[tab].list.map((t,i)=>{const inp=el('input',{type:'text',id:'tg'+i,value:t,placeholder:'Tag '+(i+1)});inp.oninput=()=>{sets[tab].list[i]=inp.value};return el('div',{className:'trow'},el('span',{textContent:i+1}),inp)});
+  const ask=async(title,v)=>{const r=await sheet([{k:'n',label:'頁面名稱 Page name（例如：睡房）',v,req:true}],{title});return r&&r.n.slice(0,20)};
+  const draw=focusLast=>{
+    const keep=box.querySelector('.tl')?.scrollTop||0;
+    if(tab>=sets.length)tab=sets.length-1;const page=sets[tab];
+    const nav=el('nav',{},...sets.map((s,i)=>{const b=el('button',{type:'button',textContent:s.name.replace(' ','\n'),style:'white-space:pre-line',onclick:()=>{tab=i;draw()}});b.setAttribute('aria-pressed',i===tab);return b}),
+      el('button',{type:'button',textContent:'＋ 頁面',onclick:async()=>{const n=await ask('New page 新增頁面','');if(!n)return;sets.push({name:n,list:[]});tab=sets.length-1;draw()}}));
+    const tools=el('div',{className:'tedit'},
+      el('button',{type:'button',textContent:'改頁名',onclick:async()=>{const n=await ask('Rename page 改頁名',page.name);if(n){page.name=n;draw()}}}),
+      el('button',{type:'button',className:'bad',textContent:'刪除此頁',disabled:sets.length<2,onclick:async()=>{if(!await confirmBox(`刪除「${page.name}」頁及其中 ${page.list.filter(Boolean).length} 個標籤？`,'刪除 Delete','保留 Keep'))return;sets.splice(tab,1);draw()}}));
+    const rows=page.list.map((t,i)=>{const inp=el('input',{type:'text',id:'tg'+i,value:t,placeholder:'Tag '+(i+1),maxLength:40});inp.oninput=()=>{page.list[i]=inp.value};
+      return el('div',{className:'trow'},el('span',{textContent:i+1}),inp,el('button',{type:'button',className:'step bad',textContent:'✕',ariaLabel:'Delete tag 刪除標籤',onclick:()=>{page.list.splice(i,1);draw()}}))});
+    const add=el('button',{type:'button',textContent:'＋ 新增標籤 Add tag',onclick:()=>{page.list.push('');draw(true)}});
     const foot=el('footer',{},el('button',{type:'button',textContent:'Cancel 取消',onclick:close}),
-      el('button',{type:'button',textContent:'Reset page 重設本頁',onclick:()=>{sets[tab].list=pad(DEFAULTS[tab]);draw()}}));
-    if(!isLib)foot.append(el('button',{type:'button',textContent:'Copy default 複製預設',onclick:()=>{sets=clone(tagLib);draw();toast('Copied the default set. Press Save to keep it. 已複製預設，按 Save 儲存')}}));
-    foot.append(el('button',{type:'button',className:'pri',textContent:'Save 儲存',onclick:async()=>{
-      sets=sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list.map(t=>t.trim()))}));
-      try{
-        if(isLib){tagLib=sets;await store.put('projects',{id:'__tags__',name:'__tags__',date:'',sets})}
-        else{target.tags=sets;await store.put('projects',target)}
-        toast('Tags saved 標籤已儲存');close();
-      }catch(e){toast('Tags not saved. Please try again.')}
-    }}));
-    box.replaceChildren(el('header',{},el('h2',{textContent:'Tag management 標籤管理'}),el('div',{className:'sub',textContent:isLib?'Default set. New projects start with a copy. 預設標籤，新專案會複製一份。':'Only for this project: '+target.name+' 只用於本專案'})),
-      el('div',{className:'body'},nav,el('div',{className:'tl'},...rows)),foot);
-    box.hidden=false;
+      el('button',{type:'button',textContent:'Reset 重設預設',onclick:async()=>{if(await confirmBox('全部頁面和標籤重設為內建的三頁？','重設 Reset','取消 Cancel','pri')){sets=builtInSets();tab=0;draw()}}}),
+      el('button',{type:'button',className:'pri',textContent:'Save 儲存',onclick:async()=>{
+        tagLib=sets.map(x=>({name:x.name,list:x.list.map(t=>t.trim()).filter(Boolean)}));
+        try{await saveTags();toast('Tags saved 標籤已儲存');close();tags3d()}catch(e){toast('Tags not saved. Please try again.')}}}));
+    box.replaceChildren(el('header',{},el('h2',{textContent:'Tag management 標籤管理'}),el('div',{className:'sub',textContent:'All projects and Site 3D use these tags. 所有專案及 Site 3D 共用。'})),
+      el('div',{className:'body'},nav,el('div',{className:'tl'},tools,...rows,add)),foot);
+    box.hidden=false;box.querySelector('.tl').scrollTop=keep;
+    if(focusLast){const all=box.querySelectorAll('.trow input');all[all.length-1]?.focus()}
   };
   draw();
 }
 /* ---------- screens ---------- */
 function showHome(){
-  current=null;
+  current=null;closeSite3d();
   const list=el('div',{style:'display:flex;flex-direction:column;gap:8px'});
   const q=el('input',{type:'text',id:'search',placeholder:'Search name or address'});
   const fill=()=>{
@@ -2141,11 +2262,12 @@ function showHome(){
     if(!hit.length)list.append(el('p',{className:'sub',textContent:projects.length?'No project matches.':'No projects yet. Tap “New project” before you start measuring.'}));
   };
   q.oninput=fill;
-  $('#app').replaceChildren((()=>{const g=el('button',{className:'iconbtn',ariaLabel:'Settings 設定',title:'Settings 設定',onclick:openSettings});g.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';return el('div',{className:'cardhead'},el('h1',{textContent:'Site Measure 度尺'}),g)})(),el('button',{className:'pri',textContent:'+ New project',onclick:()=>editProject()}),el('div',{className:'row'},el('button',{textContent:'💲 Price library 單價庫',onclick:openPrices}),el('button',{textContent:'🏢 Company 公司資料',onclick:openCompany})),el('div',{className:'row'},el('button',{textContent:'🏷 Default tags 預設標籤',onclick:()=>manageTags('lib')}),el('button',{textContent:'Default material 預設物料',onclick:()=>manageMaterials('lib')})),(()=>{const b=el('button',{textContent:'💾 Backup 備份',onclick:backupDialog});return el('div',{className:'row'},b,el('button',{textContent:'♻ Restore 還原',onclick:restoreAll}))})(),q,list);
+  $('#app').replaceChildren((()=>{const g=el('button',{className:'iconbtn',ariaLabel:'Settings 設定',title:'Settings 設定',onclick:openSettings});g.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';return el('div',{className:'cardhead'},el('h1',{textContent:'Site Measure 度尺'}),g)})(),el('button',{className:'pri',textContent:'+ New project',onclick:()=>editProject()}),el('div',{className:'row'},el('button',{textContent:'💲 Price library 單價庫',onclick:openPrices}),el('button',{textContent:'🏢 Company 公司資料',onclick:openCompany})),el('div',{className:'row'},el('button',{textContent:'🏷 Tags 標籤管理',onclick:()=>manageTags()}),el('button',{textContent:'📦 Material 物料管理',onclick:()=>manageMaterials('lib')})),(()=>{const b=el('button',{textContent:'💾 Backup 備份',onclick:backupDialog});return el('div',{className:'row'},b,el('button',{textContent:'♻ Restore 還原',onclick:restoreAll}))})(),q,list);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   {const bb=bkBar();if(bb)$('#app').append(bb)}
-  $('#app').append(el('p',{className:'sub',textContent:backupNote()+' · v27'}));
+  $('#app').append(el('p',{className:'sub',textContent:backupNote()}));
   if(!store.cloud)$('#app').append(el('p',{className:'sub',textContent:store.persistent?'Saved on this device only. 資料只在這部手機；刪除 app 會連同全部資料一併刪除，請每日備份。':'This view cannot keep data. Projects are lost when you close it.'}));
+  $('#app').append(el('p',{className:'sub ver',textContent:'Site Measure · App Version v'+APP_VERSION}));
   fill();
 }
 async function openProject(p){
@@ -2165,16 +2287,17 @@ function photoTab(p){
   }
   const report=el('button',{textContent:'Send folder as PDF',disabled:!photos.length,onclick:()=>sendReport(p,report)});
   const some=el('button',{textContent:'Send selected photos as PDF 傳送所選相片',disabled:!photos.length,onclick:()=>selectPdf(p)});
-  return [el('div',{className:'tri3'},pick('📷 Take photo','pri',true),pick('From library','',false),el('button',{textContent:'🏷 Tags\n標籤管理',style:'white-space:pre-line;line-height:1.3',onclick:()=>manageTags(p)})),
+  return [el('div',{className:'tri2'},pick('📷 Take photo','pri',true),pick('From library','',false)),
     photos.length?grid:el('p',{className:'sub',textContent:'This folder is empty. Take a photo to start marking lengths.'}),
     some,report,el('button',{className:'bad',textContent:'Delete project',onclick:()=>deleteProject(p)})];
 }
 function mergeBtn(p){const b=el('button',{className:'iconbtn',ariaLabel:'Merge 合併項目',title:'Merge 合併項目',textContent:'⇄',style:'font-size:22px',onclick:()=>mergeProject(p)});return b}
 function showProject(p,fresh){
   current=p;const keep=fresh?0:window.scrollY;
+  closeSite3d();
   const edit=el('button',{className:'iconbtn',ariaLabel:'Edit details 修改專案資料',title:'Edit details 修改專案資料',onclick:()=>editProject(p)});
   edit.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>';
-  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','工程管理\n相片 Photos'],['task','任務總表\nTask List'],['rec','物料紀錄\nMaterial Record'],['mat','物料管理\nMaterial']].map(([k,t])=>{
+  const tabs=el('div',{className:'ptabs',role:'tablist'},...[['photo','工程管理\n相片 Photos'],['task','任務總表\nTask List'],['rec','物料紀錄\nMaterial Record']].map(([k,t])=>{
     const b=el('button',{type:'button',textContent:t,role:'tab',onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}));
   let body;
   if(projTab==='quote')body=quoteNodes(p);
@@ -2182,12 +2305,11 @@ function showProject(p,fresh){
   else if(projTab==='pay')body=payNodes(p);
   else if(projTab==='rec')body=matRecordNodes(p);
   else if(projTab==='flow')body=flowNodes(p);
-  else if(projTab==='mat'){const host=el('div',{className:'mm inline'});manageMaterials(p,host);body=[host]}
   else body=photoTab(p);
   $('#app').replaceChildren(
-    el('div',{className:'mgrow'},el('button',{textContent:'‹ Projects',onclick:showHome,style:'flex:0 0 auto;font-size:15px;padding:4px 12px'}),...(canManage()?MGMT.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{if(projTab!==k){projTab=k;showProject(p,true)}}});b.setAttribute('aria-selected',k===projTab);return b}):[])),
+    navRow(p,projTab),
     el('div',{className:'cardhead'},el('div',{style:'min-width:0'},el('h1',{textContent:p.name}),el('div',{className:'sub',textContent:[p.date,p.address,p.client].filter(Boolean).join(' · ')}),el('div',{className:'sub',textContent:p.notes||''})),el('div',{style:'display:flex;gap:4px'},mergeBtn(p),edit)),
-    tabs,el('div',{className:'ptab-body'},...body));
+    tabs,el('div',{className:'ptab-body'},...body),el('p',{className:'sub ver',textContent:'Site Measure · App Version v'+APP_VERSION}));
   {const bb=bkBar();if(bb)$('#app').prepend(bb)}
   {const sl=tabs.querySelector('[aria-selected=true]');if(sl)tabs.scrollLeft=Math.max(0,sl.offsetLeft-24)}
   window.scrollTo(0,keep);
@@ -2208,9 +2330,11 @@ async function addPhotos(files,date){
   showProject(p);if(last&&files.length===1)openEditor(last);
 }
 async function deleteProject(p){
+  if(!await guard3d(p))return;
   if(!await confirmBox(`${lastBackup()===today()?'':'⚠ 今日尚未備份！建議先備份。\n'}Delete “${p.name}” and all its photos? This cannot be undone.`))return;
   try{for(const ph of await store.photos(p.id)){await store.remove('photos',ph.id);await store.deleteImage(ph.img)}await store.remove('projects',p.id)}
   catch(e){return toast('Delete did not finish. Try again.')}
+  await s3d.remove(p.id).catch(()=>{});dropFrame();
   projects=projects.filter(x=>x.id!==p.id);showHome();
 }
 async function progressPages(p,list){
@@ -2309,10 +2433,13 @@ const DEFAULTS=[
  ['來水 Water in','去水 Drain','電掣 13A 單蘇','電掣 13A 孖蘇','電掣 20A 曲架','電器 雪櫃 Fridge','電器 抽油煙機 Hood','電器 爐頭 Hob','電器 焗爐 Oven','電器 洗衣機 Washer','電器 洗碗碟機 Dishwasher','電器 熱水爐 Heater','煤氣喉 Gas','抽氣扇 Exhaust fan','燈掣 Light switch'],
  ['來水 Water in','去水 Drain','電掣 13A 單蘇','電掣 13A 孖蘇','電掣 20A 曲架','座廁 WC','洗手盆 Basin','花灑 Shower','浴缸 Bath','浴室櫃 Vanity','抽氣扇 Exhaust fan','浴室暖風機 Heater','熱水爐 Water heater','地漏 Floor drain','燈掣 Light switch']];
 const clone=o=>JSON.parse(JSON.stringify(o));
-const pad=l=>(Array.isArray(l)?l.map(x=>String(x||'')):[]).concat(Array(15).fill('')).slice(0,15);
+const pad=l=>(Array.isArray(l)?l.map(x=>String(x||'').slice(0,40)):[]);
 const builtInSets=()=>SET_NAMES.map((name,i)=>({name,list:pad(DEFAULTS[i])}));
 let tagLib=builtInSets(),tagTab=0;
-const tagSetFor=p=>p&&Array.isArray(p.tags)&&p.tags.length===3?p.tags:tagLib;
+const tagSetFor=()=>tagLib;
+const validSets=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&Array.isArray(x.list));
+const readSets=a=>a.map((x,i)=>({name:String(x.name||SET_NAMES[i]||'頁 '+(i+1)).slice(0,20),list:pad(x.list).filter(t=>t.trim())}));
+const saveTags=()=>store.put('projects',{id:'__tags__',name:'__tags__',date:'',sets:tagLib,merged:true});
 const LBL=['#ffd83d','#ffffff','#e5141b','#1e6fe8','#1faa3c','#111111'];
 const isAdd=()=>tool==='dim'||tool==='tag';
 const wantsPoint=()=>!!moving||(isAdd()&&(step==='p1'||step==='p2'));
@@ -2346,7 +2473,8 @@ function select(m){commitText();sel=m;selSnap=JSON.stringify(ph.marks);ui()}
 function tagField(inp,onPick){
   const sets=tagSetFor(current),list=el('div',{hidden:true,style:'display:flex;flex-direction:column;gap:6px'}),tabs=el('div',{className:'chips'}),items=el('div',{className:'chips'});
   const draw=()=>{
-    tabs.replaceChildren(...sets.map((st,i)=>{const b=el('button',{type:'button',textContent:SET_NAMES[i],onclick:()=>{tagTab=i;draw()}});b.setAttribute('aria-pressed',i===tagTab);return b}));
+    if(tagTab>=sets.length)tagTab=0;
+    tabs.replaceChildren(...sets.map((st,i)=>{const b=el('button',{type:'button',textContent:st.name,onclick:()=>{tagTab=i;draw()}});b.setAttribute('aria-pressed',i===tagTab);return b}));
     const tags=sets[tagTab].list.filter(Boolean);
     items.replaceChildren(...(tags.length?tags.map(t=>el('button',{type:'button',textContent:t,onclick:()=>{onPick(t);list.hidden=true}})):[el('span',{className:'sub',textContent:'No tags on this page. Add some in Tag management 此頁沒有標籤'})]));
   };
@@ -2550,8 +2678,9 @@ $('#del').onclick=async()=>{
 async function start(){
   try{await navigator.storage?.persist?.()}catch(e){}
   store=await localStore();
-  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__'),pr=projects.find(x=>x.id==='__prices__'),co=projects.find(x=>x.id==='__co__');projects=projects.filter(x=>!SPECIAL.has(x.id));if(validPrices(pr))applyPrices(pr);else applyRefs();applyCo(co);if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&Array.isArray(tg.sets)&&tg.sets.length===3)tagLib=tg.sets.map((x,i)=>({name:SET_NAMES[i],list:pad(x.list)}));
-    else if(tg&&Array.isArray(tg.list)){const old=pad(tg.list),was=pad(['插座 Socket','燈掣 Switch','電箱 DB box','對講機 Intercom','窗 Window','門 Door','橫樑 Beam','水喉 Pipe']);if(JSON.stringify(old)!==JSON.stringify(was))tagLib[0].list=old}
+  try{projects=await store.projects();const tg=projects.find(x=>x.id==='__tags__'),mt=projects.find(x=>x.id==='__mats__'),pr=projects.find(x=>x.id==='__prices__'),co=projects.find(x=>x.id==='__co__');projects=projects.filter(x=>!SPECIAL.has(x.id));if(validPrices(pr))applyPrices(pr);else applyRefs();applyCo(co);if(validMat(mt))matLib={locs:mt.locs,cats:mt.cats};if(tg&&validSets(tg.sets))tagLib=readSets(tg.sets);
+    else if(tg&&Array.isArray(tg.list)){const old=pad(tg.list),was=pad(['插座 Socket','燈掣 Switch','電箱 DB box','對講機 Intercom','窗 Window','門 Door','橫樑 Beam','水喉 Pipe']);if(JSON.stringify(old)!==JSON.stringify(was))tagLib[0].list=old.filter(Boolean)}
+    await mergeOldSettings(tg,mt);
     showHome();store.migrate?.().catch(()=>{})}
   catch(e){$('#app').replaceChildren(el('p',{textContent:'Could not load your projects. Please try again.'}),el('button',{textContent:'Try again',onclick:start}))}
 }
