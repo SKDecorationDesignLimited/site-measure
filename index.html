@@ -128,6 +128,7 @@ input[type=text],input[type=date],textarea{display:block;box-sizing:border-box;w
 <style>input[type=search],input[type=time]{box-sizing:border-box;width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}.mgrow button.navic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .mgrow svg{width:24px;height:24px;flex:none}
 .ver{text-align:center}
+html.s3d-on,html.s3d-on body{overflow:hidden;height:100%;overscroll-behavior:none}html.s3d-on #app{display:none}
 #s3d{position:fixed;inset:0;z-index:7;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #s3dtop{padding:8px 12px 6px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
 #s3dtop .s3dsub{display:flex;gap:6px;align-items:center}
@@ -790,7 +791,7 @@ let frame3d=null,pid3d='';
 const flush3d=async()=>{try{await frame3d?.contentWindow?.s3dFlush?.()}catch(e){}};
 const tags3d=()=>{try{frame3d?.contentWindow?.s3dRefresh?.()}catch(e){}};
 function dropFrame(){frame3d?.remove();frame3d=null;pid3d=''}
-function closeSite3d(){const box=$('#s3d');if(!box||box.hidden)return;flush3d();box.hidden=true;box.classList.remove('full')}
+function closeSite3d(){const box=$('#s3d');if(!box||box.hidden)return;flush3d();box.hidden=true;box.classList.remove('full');document.documentElement.classList.remove('s3d-on')}
 /* what the Site 3D page asks of Site Measure */
 window.sm3d={
   tags:()=>tagLib,
@@ -816,6 +817,8 @@ function openSite3d(p){
   if(!frame3d||pid3d!==p.id){dropFrame();pid3d=p.id;frame3d=el('iframe',{title:'Site 3D',src:'site3d.html?p='+encodeURIComponent(p.id)});frame3d.setAttribute('allow','web-share; camera');box.append(frame3d)}
   else tags3d();
   box.classList.remove('full');box.hidden=false;
+  /* the project page behind must not scroll into view when the keyboard opens */
+  document.documentElement.classList.add('s3d-on');scrollTo(0,0);
 }
 /* deleting a project with measuring photos: a fresh backup first, then the word typed */
 async function guard3d(p){
@@ -863,7 +866,7 @@ async function mergeOldSettings(tg,mt){
 }
 
 /* ---------- backup / restore (plain zip, photos stored as .jpg) ---------- */
-const APP_VERSION=31;
+const APP_VERSION=34;
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u8=>{let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0};
 async function makeZip(files){
